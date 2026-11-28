@@ -719,7 +719,7 @@ main{flex:1;padding:2px 16px 30px}
 .td{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.55;margin-top:3px;letter-spacing:-.25px;word-break:break-word}
 .tsn{font-size:10px;font-weight:600;color:#a2907d;line-height:1.5;margin-top:3px;letter-spacing:-.2px;word-break:break-word}
 .chb{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
-.chb .ch{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:#a4968a;background:#f8f2e9;border:1px solid #efe4d4;border-radius:999px;padding:1px 6px;letter-spacing:-.2px;white-space:nowrap}
+.chb .ch{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:#a4968a;background:#f8f2e9;border:1px solid #efe4d4;border-radius:999px;padding:1px 6px;letter-spacing:-.2px;white-space:nowrap;text-decoration:none;cursor:pointer}
 .chb .ch i{font-style:normal;font-size:9px;color:#c3b4a0}
 .chb .ch.on{color:#2f7a55;background:#e5f5ec;border-color:#bfe3cf}
 .chb .ch.on i{color:#2f7a55}
@@ -2774,10 +2774,16 @@ function tamRowHTML(r, i){
             : title)
     +   '</div>'
     +   '<div class="chb">'
-    +     ['자료','블로그','릴스','인스타','스레드'].map(function(nm, ci){
+    +     ['자료','블로그','릴스','인스타','스레드','클립'].map(function(nm, ci){
             var v = String(r[12 + ci] || '').trim();
-            var on = (v === '✓' || v === '✔' || v === 'O' || v === 'o');
-            return '<span class="ch' + (on ? ' on' : '') + '">' + nm + '<i>' + (on ? '✓' : '○') + '</i></span>';
+            var url = tamUrl(v);
+            var on = !!url || v === '✓' || v === '✔' || v === 'O' || v === 'o';
+            /* 블로그 셀에 체크만 있고 주소가 없으면 리뷰 열(r[11]) 주소로 연결 */
+            var href = url || ((ci === 1 && on && rev) ? rev : '');
+            var inner = nm + '<i>' + (on ? '✓' : '○') + '</i>';
+            return href
+              ? '<a class="ch on" href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + '</a>'
+              : '<span class="ch' + (on ? ' on' : '') + '">' + inner + '</span>';
           }).join('')
     +   '</div>'
     +   '<div class="tm">'
@@ -2792,7 +2798,6 @@ function tamRowHTML(r, i){
     +     (r[7] ? '<span>' + esc(r[7]) + '</span>' : '') + '</div>' : '')
     +   (r[8] ? '<div class="tsn">' + esc(r[8]) + '</div>' : '')
     +   (camp ? '<a class="tlink" href="' + esc(camp) + '" target="_blank" rel="noopener">캠페인 열기 ↗</a>' : '')
-    +   (rev ? '<a class="tlink" href="' + esc(rev) + '" target="_blank" rel="noopener">리뷰 보기 ↗</a>' : '')
     + '</div>'
     + '</div>';
 }
