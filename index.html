@@ -1092,8 +1092,8 @@ main{flex:1;padding:2px 16px 30px}
             <option value="0">0 대장 (체험단·설문 총괄)</option>
             <option value="1">1 첫째 (블로그·인스타)</option>
             <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·설문퀴즈)</option>
-            <option value="3">3 셋째 (체험단)</option>
-            <option value="4">4 넷째 (자리 비어 있음)</option>
+            <option value="3">3 넷째 (체험단)</option>
+            <option value="4">4 다섯째 (진심백조·블로그)</option>
           </select>
           <input type="text" id="repText" placeholder="끝난 결과만 한 줄로" maxlength="90">
         </div>
@@ -1125,7 +1125,7 @@ main{flex:1;padding:2px 16px 30px}
       </div>
       <div class="card tamcard" id="tamList"></div>
       <div class="bsmeta" id="tamMeta">시트에서 불러오는 중…</div>
-      <p class="hint">셋째(@no_3)가 공용 시트에 올린 체험단 현황을 그대로 읽어요 · 읽기 전용 · 제목을 누르면 네이버 플레이스, 플랫폼을 누르면 캠페인 페이지</p>
+      <p class="hint">넷째(@no_4)가 공용 시트에 올린 체험단 현황을 그대로 읽어요 · 읽기 전용 · 제목을 누르면 네이버 플레이스, 플랫폼을 누르면 캠페인 페이지</p>
     </section>
   </main>
 
@@ -1169,14 +1169,14 @@ var PEOPLE = [
     c:'#7cc9f0', cl:'#bde8fb', cd:'#54a9d6', shape:'blob',
     role:'빵꿀잼·트렌드노트·설문퀴즈', dutyShort:'빵꿀잼·트렌드노트 업로드, 공공 설문·퀴즈 응모',
     duty:'세 채널 업로드와 응모를 총괄하고 원고를 검수해요. 여기 적는 일은 대부분 캡틴에게로 와요.' },
-  { id:'3', name:'셋째', real:'', handle:'@no_3',
+  { id:'3', name:'넷째', real:'', handle:'@no_4', alias:['셋째'],
     c:'#f6a99e', cl:'#ffd2cb', cd:'#dc827a', shape:'blob',
     role:'체험단', dutyShort:'체험단 현황 관리·리뷰 발행 대행',
     duty:'받은 원고와 영상으로 체험단 리뷰 발행을 대행하고, 발행 링크를 회신해요.' },
-  { id:'4', name:'넷째', real:'', handle:'@no_4',
+  { id:'4', name:'다섯째', real:'', handle:'@no_5', alias:[],
     c:'#c9bce9', cl:'#e4dbf8', cd:'#a493d3', shape:'blob',
-    role:'자리 비어 있음', dutyShort:'아직 맡은 일 없음',
-    duty:'아직 맡은 일을 정하지 않았어요. 필요한 일을 적어 주면 이 자리에 차곡차곡 쌓여요.' }
+    role:'진심백조·블로그', dutyShort:'진심백조 블로그·인스타·스레드 콘텐츠와 소통',
+    duty:'진심백조 블로그·인스타·클립·스레드(@jinsim_swan)의 글·영상 콘텐츠와 댓글 소통을 맡아요.' }
 ];
 
 /* 이름 옆에 괄호로 맡은 일을 붙여 보여 줍니다 (HTML / 순수 텍스트) */
@@ -1308,6 +1308,24 @@ function person(id){
   for(var i=0;i<PEOPLE.length;i++){ if(PEOPLE[i].id === id) return PEOPLE[i]; }
   return PEOPLE[0];
 }
+/* 이름으로 피클 찾기 — 옛 이름(alias)도 같은 피클로 봅니다 (예: 시트의 '셋째' → 넷째) */
+function nameKey(s){ return String(s == null ? '' : s).replace(/\s+/g, ''); }
+function personByName(name){
+  var n = nameKey(name);
+  if(!n) return null;
+  for(var i=0;i<PEOPLE.length;i++){
+    var p = PEOPLE[i];
+    if(n === nameKey(p.name) || n === p.id) return p;
+    var al = p.alias || [];
+    for(var j=0;j<al.length;j++){ if(n === nameKey(al[j])) return p; }
+  }
+  return null;
+}
+/* 화면에 보여 줄 이름 — 옛 이름이면 지금 이름으로 */
+function dispName(name){
+  var p = personByName(name);
+  return p ? p.name : String(name == null ? '' : name);
+}
 function toast(msg){
   var t = $('#toast');
   t.textContent = msg;
@@ -1367,7 +1385,7 @@ function taskCountText(pid){
 }
 
 /* =========================================================
-   6) 오피스 씬 — 다섯 자리(0·1·2·3·4)
+   6) 오피스 씬 — 다섯 자리(0 대장·1 첫째·2 둘째·3 넷째·4 다섯째)
    ========================================================= */
 /* 캐릭터가 앉는 자리(%) — 다섯 자리 모두 같은 크기 */
 var SEAT = {
@@ -2034,8 +2052,8 @@ function renderRoutines(){
   if(!box) return;
   if(!routineRows){ box.innerHTML = '<div class="empty">루틴을 불러오는 중이에요</div>'; return; }
   box.innerHTML = PEOPLE.map(function(p){
-    var key = p.name.replace(/\s+/g, '');
-    var list = routineRows.filter(function(r){ return String(r[0]).replace(/\s+/g, '') === key; });
+    var keys = [nameKey(p.name)].concat((p.alias || []).map(nameKey));
+    var list = routineRows.filter(function(r){ return keys.indexOf(nameKey(r[0])) >= 0; });
     var done = 0;
     list.forEach(function(r){ if(routineStat(r[3]) === 'done') done++; });
     var open = !routineCollapsed[p.id];
@@ -2622,18 +2640,12 @@ function boardLoadAll(force){
 }
 
 function personColor(name){
-  var n = String(name == null ? '' : name).replace(/\s+/g, '');
-  for(var i=0;i<PEOPLE.length;i++){
-    if(n === PEOPLE[i].name || n === PEOPLE[i].id) return PEOPLE[i].c;
-  }
-  return '#e9d7bd';
+  var p = personByName(name);
+  return p ? p.c : '#e9d7bd';
 }
 function personNo(name){
-  var n = String(name == null ? '' : name).replace(/\s+/g, '');
-  for(var i=0;i<PEOPLE.length;i++){
-    if(n === PEOPLE[i].name || n === PEOPLE[i].id) return PEOPLE[i].id;
-  }
-  return '·';
+  var p = personByName(name);
+  return p ? p.id : '·';
 }
 function stClassOf(s){
   var v = String(s == null ? '' : s).replace(/\s+/g, '');
@@ -2645,7 +2657,7 @@ function ddayOf(d){
   return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? dday(d) : '';
 }
 function boardToChip(name){
-  return '<span class="to" style="--c:' + personColor(name) + '">' + esc(name || '전체') + '</span>';
+  return '<span class="to" style="--c:' + personColor(name) + '">' + esc(name ? dispName(name) : '전체') + '</span>';
 }
 
 function boardRowJisi(r, i){
@@ -2759,7 +2771,7 @@ function initBoard(){
 }
 
 /* =========================================================
-   13-4) 체험단 현황 — 셋째(@no_3)가 올리는 시트 탭을 그대로 읽기
+   13-4) 체험단 현황 — 넷째(@no_4)가 올리는 시트 탭을 그대로 읽기
    시트 탭 '체험단 현황' 한 줄이 추가되면 앱을 열 때마다 자동으로 떠요.
    ========================================================= */
 var tamRows = null;
@@ -2922,8 +2934,8 @@ function renderTam(){
       + '<div style="margin-top:10px"><button class="zbtn ghost" data-act="tam-refresh" style="max-width:170px;margin:0 auto">다시 시도</button></div>'
       + '</div>';
   } else if(!tamRows){
-    html = '<div class="tam-empty"><b>셋째 현황 연동 대기 중</b>'
-      + '<span>셋째(@no_3)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.</span>'
+    html = '<div class="tam-empty"><b>넷째 현황 연동 대기 중</b>'
+      + '<span>넷째(@no_4)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.</span>'
       + '<a href="' + esc(tamSheetUrl()) + '" target="_blank" rel="noopener">시트 열기 ↗</a>'
       + '</div>';
   } else {
@@ -2931,8 +2943,8 @@ function renderTam(){
     if(tamView.f !== 'all') list = list.filter(function(r){ return tamCat(r[1]) === tamView.f; });
     if(!list.length){
       var waiting = (tamView.f === 'all');
-      html = '<div class="tam-empty"><b>' + (waiting ? '셋째 현황 연동 대기 중' : '이 구분에 해당하는 체험단이 없어요') + '</b>'
-        + '<span>' + (waiting ? '셋째(@no_3)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.' : '다른 구분을 눌러 보세요.') + '</span>'
+      html = '<div class="tam-empty"><b>' + (waiting ? '넷째 현황 연동 대기 중' : '이 구분에 해당하는 체험단이 없어요') + '</b>'
+        + '<span>' + (waiting ? '넷째(@no_4)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.' : '다른 구분을 눌러 보세요.') + '</span>'
         + '<a href="' + esc(tamSheetUrl()) + '" target="_blank" rel="noopener">시트 열기 ↗</a>'
         + '</div>';
     } else {
@@ -3123,7 +3135,16 @@ function uNorm(s){
 
 function usageOf(p){
   if(!p) return null;
-  return USAGE.map[uNorm(p.name)] || USAGE.map[uNorm(p.id)] || null;
+  var names = [p.name, p.id].concat(p.alias || []);
+  var best = null;
+  for(var i=0;i<names.length;i++){
+    var u = USAGE.map[uNorm(names[i])];
+    if(!u) continue;
+    if(!best) { best = u; continue; }
+    var a = u.at ? u.at.getTime() : 0, b = best.at ? best.at.getTime() : 0;
+    if(a > b) best = u;
+  }
+  return best;
 }
 
 function usageIsOff(u){
