@@ -912,7 +912,7 @@ main{flex:1;padding:2px 16px 30px}
   </main>
 
   <div class="foot">
-    <span>할 일·메모는 <b>이 기기에만</b> · 공용 지시·보고판은 구글 시트에서 읽어요</span>
+    <span>할 일을 추가하면 <b>공용 시트(지시)</b>에도 함께 저장돼 피클들이 바로 확인해요 · 공용 지시·보고판은 구글 시트에서 읽어요</span>
   </div>
 </div>
 
@@ -1609,7 +1609,46 @@ function addTask(pid, text){
     id: uid('t'), text: text, status: 'wait', star: false, created: new Date().toISOString()
   });
   save();
+  sheetWriteTask(pid, text);
   return true;
+}
+/* =========================================================
+   12-1) 할 일 → 공용 시트(지시 탭)에 바로 저장
+   Apps Script 웹 앱(SHEET_WRITE)에 JSONP로 보내고,
+   저장이 확인되면 공용 보드(지시)를 다시 읽어 옵니다.
+   ========================================================= */
+var SHEET_WRITE = '';
+var sheetWriteSeq = 0;
+function sheetWriteTask(pid, text){
+  text = (text || '').trim();
+  if(!text) return;
+  var p = person(pid);
+  var cb = '__sheetAck' + (++sheetWriteSeq) + '_' + (+new Date());
+  var done = false;
+  var sc = document.createElement('script');
+  var timer = setTimeout(function(){ finish(false); }, 12000);
+  function finish(ok){
+    if(done) return;
+    done = true;
+    clearTimeout(timer);
+    try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+    if(ok){
+      toast('공용 시트에도 저장했어요');
+      if(typeof boardLoadAll === 'function') boardLoadAll(true);
+    } else {
+      toast('시트 저장은 확인하지 못했어요 (이 기기에는 저장됨)');
+    }
+  }
+  window[cb] = function(res){ finish(!!(res && res.ok)); };
+  sc.onerror = function(){ finish(false); };
+  sc.src = SHEET_WRITE
+    + '?target=' + encodeURIComponent(p ? p.name : '전체')
+    + '&content=' + encodeURIComponent(text)
+    + '&status=' + encodeURIComponent('대기')
+    + '&memo=' + encodeURIComponent('캡틴 오피스 할 일')
+    + '&callback=' + cb + '&_=' + (+new Date());
+  document.body.appendChild(sc);
 }
 function afterTaskChange(){
   renderWork(); renderSummary(); renderScene();
