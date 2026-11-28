@@ -304,6 +304,95 @@ main{flex:1;padding:2px 16px 30px}
 .pcard-h .who span.dutyl b{display:inline-block;font-size:8.5px;font-weight:800;color:#96795a;background:#f4eadb;border-radius:999px;padding:1px 6px;margin-right:5px;letter-spacing:-.2px}
 .pcard.off .who span.dutyl{color:#4f4f4f;border-top-color:#dedede}
 .pcard.off .who span.dutyl b{background:#e6e6e6;color:#3f3f3f}
+/* ============ 글씨 한 단계 확대 (2026-11-28) ============ */
+.subline{font-size:13px}
+.tabs button{font-size:12.5px}
+.sec-h h2{font-size:19px}
+.sec-h span{font-size:12px}
+.hint{font-size:12.5px}
+.sp{font-size:12.5px}
+.chan{font-size:13px}
+.chan.small{font-size:12px}
+.notice h3{font-size:14px}
+.notice textarea{font-size:15px}
+.notice .nsync{font-size:12px}
+.pcard-h .who b{font-size:16.5px}
+.pcard-h .who span{font-size:12px}
+.pcard-h .who .ustat{font-size:11.5px}
+.pcard-h .who span.dutyl{font-size:11px}
+.pcard-h .who span.dutyl b{font-size:10px}
+.mini{font-size:11px}
+.task .txt{font-size:14.5px}
+.task .chip{font-size:11px}
+.task .copy{font-size:11px}
+.task .ico{font-size:13.5px}
+.addrow input{font-size:14px}
+.addrow button{font-size:13.5px}
+.empty{font-size:13px}
+.more{font-size:12.5px}
+.rg-h b{font-size:14.5px}
+.rg-h .rc{font-size:11px}
+.rg-h .arw{font-size:11px}
+.rt-t{font-size:13.5px}
+.rt-a{font-size:11px}
+.rt-p{font-size:11px}
+.rt-s{font-size:11px}
+.zrow .zt{font-size:12.5px}
+.zrow .zk{font-size:10.5px}
+.zempty{font-size:12px}
+.znote{font-size:12.5px}
+.zsec h4{font-size:12.5px}
+.zbtn{font-size:13px}
+.board-h h3{font-size:14px}
+.board-h .bact{font-size:11.5px}
+.btabs button{font-size:12.5px}
+.bsrow .st{font-size:14px}
+.bsrow .sd{font-size:12.5px}
+.bsrow .sno{font-size:11px}
+.bsrow .sm span,.bsrow .sm a,.bsrow .sst,.bsrow .scopy{font-size:11px}
+.bsnote{font-size:12px}
+.bsmeta{font-size:11px}
+.sh-head .who b{font-size:17.5px}
+.sh-head .who span{font-size:12px}
+.sh-sec h4{font-size:13.5px}
+.sh-sec p{font-size:14px}
+.lrow .lt{font-size:13.5px}
+.lrow .ld,.lrow .mk{font-size:11px}
+.rep .rb b{font-size:14px}
+.rep .rm span,.rep .rm a{font-size:11px}
+.rf{font-size:12px}
+.repform input,.repform select{font-size:14px}
+.prow .ttl{font-size:14.5px}
+.prow .dt{font-size:12px}
+.dday{font-size:11px}
+.cell{font-size:13.5px}
+.navb button{font-size:14px}
+.foot span{font-size:11px}
+.toast{font-size:13px}
+.tam-h .bact{font-size:11.5px}
+.tt{font-size:13.5px}
+.tchip{font-size:10.5px}
+.tsum{font-size:12px}
+/* 장면 글씨 */
+.seat .num{font-size:9px;padding:1px 5px;top:-15px}
+.seat .num em{font-size:7.5px;margin-left:3px}
+.zlabel{font-size:10px}
+.motion-btn{font-size:11px}
+/* 얼굴 바로 위 역할 라벨 */
+.seat .rlab{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 19px);
+  max-width:86px;font-size:12.5px;font-weight:800;line-height:1.28;letter-spacing:-.3px;
+  color:#4a3623;background:rgba(255,253,249,.94);
+  border:1px solid rgba(190,152,108,.5);border-radius:10px;padding:2px 7px;
+  text-align:center;word-break:keep-all;box-shadow:0 2px 6px rgba(90,60,30,.2);
+  z-index:7;pointer-events:none;white-space:normal;
+}
+.seat.off .rlab{color:#3f3f3f;background:rgba(242,242,242,.96);border-color:#b9b9b9}
+@media (max-width:430px){
+  .seat .rlab{font-size:12px;max-width:82px;bottom:calc(100% + 17px)}
+  .seat .num{font-size:8.5px}
+}
+
 .sh-head .who b .rn{font-size:.7em}
 .addrow button{min-height:36px}
 @media (max-width:640px){
@@ -1233,6 +1322,7 @@ function critterHTML(p){
   var delay = p.id === '0' ? 0 : p.id === '1' ? .7 : p.id === '2' ? .25 : p.id === '3' ? 1.1 : 1.6;
   var uAt = kstHM((usageOf(p) || {}).at);
   return ''
+    + '<span class="rlab">' + esc(p.role) + '</span>'
     + '<span class="num" style="--c:' + p.c + '" title="' + esc(nameRoleText(p)) + '">' + p.name + (uAt ? '<em>' + uAt + '</em>' : '') + '</span>'
     + '<span class="cwrap" style="--delay:' + delay + 's">'
     +   '<span class="cshadow"></span>'
