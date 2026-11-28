@@ -307,15 +307,19 @@ main{flex:1;padding:2px 16px 30px}
 .pcard-h .who{flex:1;min-width:0}
 .pcard-h .who b{display:block;font-size:15px;font-weight:800;letter-spacing:-.4px}
 .pcard-h .who span{display:block;font-size:10.5px;color:var(--sub);font-weight:700;margin-top:2px;letter-spacing:-.2px}
-/* 사용량 소진 — 배치는 그대로 두고 색만 죽여 회색으로 */
-.pcard.off .pbadge,.pcard.off .who b{filter:grayscale(1);opacity:.5}
-.pcard.off .who b{color:#a89c8e}
+/* 사용량 소진 — 투명도 없이 또렷한 회색 (색으로만 구분) */
+.pcard.off .pbadge .body,.seat.off .body{--c:#9a9a9a!important;--cl:#c4c4c4!important;--cd:#6e6e6e!important;filter:grayscale(1)!important;opacity:1!important}
+.pcard.off .pbadge{filter:grayscale(1);opacity:1}
+.pcard.off .who b{color:#4a4a4a;filter:none;opacity:1}
 .pcard-h .who .ustat{display:flex;align-items:center;gap:4px;font-size:10px;margin-top:4px;color:#9d8e7c;font-weight:800;letter-spacing:-.2px}
 .pcard-h .who .ustat i{width:5px;height:5px;border-radius:50%;background:#9dc7b1;flex:none}
-.pcard-h .who .ustat.off i{background:#bdb3a6}
-.pcard-h .who .ustat.stale{opacity:.6}
-.seat.off .cwrap,.seat.off .num{filter:grayscale(1);opacity:.5}
+.pcard-h .who .ustat.off{display:inline-flex;width:auto;background:#5f5f5f;color:#fff;border-radius:999px;padding:2px 8px;margin-top:5px}
+.pcard-h .who .ustat.off i{background:#eaeaea}
+.pcard-h .who .ustat.off.stale{background:#7b7b7b;color:#fff}
+.seat.off .cwrap{filter:grayscale(1)!important;opacity:1!important}
+.seat.off .num{background:#ececec;border-color:#8f8f8f;color:#3f3f3f;opacity:1;filter:none}
 .num em{font-style:normal;font-weight:700;opacity:.62;margin-left:3px;font-size:6px}
+.seat.off .num em{opacity:1;color:#4a4a4a}
 .sp .dot.u{background:#c9b79f;box-shadow:0 0 0 3px rgba(201,183,159,.16)}
 .sp .dot.u.bad{background:#dda9a2;box-shadow:0 0 0 3px rgba(221,169,162,.16)}
 .mini{
