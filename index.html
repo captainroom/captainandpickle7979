@@ -2706,7 +2706,7 @@ var TAM_SEED = [
   ["19", "취소요청중", "포포몬", "타임(#350110)", "연극 1인 관람", "", "", "", "포포몬 취소 요청 중 · 승인 대기(버튼 비활성)", "https://popomon.com/next/campaign/350110", "", ""],
   ["20", "취소요청중", "포포몬", "윤컴퍼니(#351914)", "공연 관람 2인권", "", "", "", "포포몬 취소 요청 중 · 승인 대기(버튼 비활성)", "https://popomon.com/next/campaign/351914", "", ""],
   ["21", "취소요청중", "포포몬", "사일구디저트카페(#351461)", "디저트 카페 체험", "", "", "", "포포몬 취소 요청 중 · 승인 대기(버튼 비활성)", "https://popomon.com/next/campaign/351461", "", ""],
-  ["22", "리뷰완료", "강남맛집", "라익선", "4만/3만 원 체험권(2인 이상·주류 포함)", "2026-12-11", "11/24(화) 방문 완료", "", "블로그 리뷰 발행 완료 · 6개월 유지 · 강남맛집 #2359316", "https://xn--939au0g4vj8sq.net/cp/?id=2359316", "", "https://blog.naver.com/mioswan_/224490665128"],
+  ["22", "리뷰완료", "강남맛집", "라익선", "4만/3만 원 체험권(2인 이상·주류 포함)", "2026-12-11", "11/24(화) 방문 완료", "", "블로그 리뷰 발행 완료 · 6개월 유지 · 강남맛집 #2359316", "https://xn--939au0g4vj8sq.net/cp/?id=2359316", "", "", "https://blog.naver.com/mioswan_/224490665128", "https://naver.me/FWTphm5h", "", "", ""],
   ["23", "발표대기", "디너의여왕", "발표 대기 252건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://dinnerqueen.net/", "", ""],
   ["24", "발표대기", "강남맛집", "발표 대기 201건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://xn--939au0g4vj8sq.net/", "", ""],
   ["25", "발표대기", "리뷰노트", "발표 대기 161건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://www.reviewnote.co.kr/", "", ""],
@@ -2762,7 +2762,6 @@ function tamRowHTML(r, i){
   var dd = (due && cat !== 'done') ? dday(due) : '';
   var camp = tamUrl(r[9]);
   var place = tamUrl(r[10]);
-  var rev = tamUrl(r[11]);
   var num = String(r[0] || '').trim() || String(i + 1);
   var title = esc(r[3] || '');
   return '<div class="trow">'
@@ -2774,12 +2773,11 @@ function tamRowHTML(r, i){
             : title)
     +   '</div>'
     +   '<div class="chb">'
-    +     ['자료','블로그','릴스','인스타','스레드','클립'].map(function(nm, ci){
-            var v = String(r[12 + ci] || '').trim();
+    +     ['플랫폼 등록','블로그','클립','인스타','릴스','스레드'].map(function(nm, ci){
+            var v = String(r[11 + ci] || '').trim();
             var url = tamUrl(v);
             var on = !!url || v === '✓' || v === '✔' || v === 'O' || v === 'o';
-            /* 블로그 셀에 체크만 있고 주소가 없으면 리뷰 열(r[11]) 주소로 연결 */
-            var href = url || ((ci === 1 && on && rev) ? rev : '');
+            var href = url;
             var inner = nm + '<i>' + (on ? '✓' : '○') + '</i>';
             return href
               ? '<a class="ch on" href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + '</a>'
