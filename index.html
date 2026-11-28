@@ -1442,22 +1442,19 @@ function moodOf(pid){
 }
 
 function critterHTML(p){
-  var mood = moodOf(p.id);
-  var delay = p.id === '0' ? 0 : p.id === '1' ? .7 : p.id === '2' ? .25 : p.id === '3' ? 1.1 : p.id === '4' ? 1.6 : .45;
-  var uAt = '';
+  var delay = p.id === '0' ? 0 : p.id === '1' ? .7 : p.id === '2' ? .25
+            : p.id === '3' ? 1.1 : p.id === '4' ? 1.6 : .45;
   return ''
     + '<span class="rlab">' + esc(p.role).replace(/·/g, '·⁠') + '</span>'
-    + '<span class="num" style="--c:' + p.c + '" title="' + esc(nameRoleText(p)) + '">' + p.name + (uAt ? '<em>' + uAt + '</em>' : '') + '</span>'
+    + '<span class="num" style="--c:' + p.c + '" title="' + esc(nameRoleText(p)) + '">' + p.name + '</span>'
     + '<span class="cwrap" style="--delay:' + delay + 's">'
     +   '<span class="cshadow"></span>'
-    +   '<span class="critter mood-' + mood + '">'
+    +   '<span class="critter">'
     +     '<span class="body sm blob" style="--c:' + p.c + ';--cl:' + p.cl + ';--cd:' + p.cd + '">'
     +       '<span class="eye l"></span><span class="eye r"></span>'
     +       '<span class="blush l"></span><span class="blush r"></span>'
     +       '<span class="mouth"></span>'
     +     '</span>'
-    +     (mood === 'work' ? '<span class="sweat s1"></span><span class="sweat s2"></span>' : '')
-    +     (mood === 'rest' ? '<span class="zzz">z</span><span class="zzz z2">z</span>' : '')
     +   '</span>'
     + '</span>'
 ;
