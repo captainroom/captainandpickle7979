@@ -295,8 +295,32 @@ main{flex:1;padding:2px 16px 30px}
   padding:12px 13px;font-size:13.5px;line-height:1.65;letter-spacing:-.2px;color:var(--ink2);
 }
 .notice textarea:focus{border-color:#e3c9a4;background:#fffdf9}
+.notice .nsync{margin-top:7px;font-size:10.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px;line-height:1.5}
+.notice .nsync.ok{color:#4f8f6d}
+.notice .nsync.err{color:#c0703f}
+.rn{font-size:.8em;font-weight:700;opacity:.72;letter-spacing:0}
+.pcard-h .who b .rn{font-size:.74em}
+.sh-head .who b .rn{font-size:.7em}
+.addrow button{min-height:36px}
+@media (max-width:640px){
+  .addrow input, .addrow button{min-height:44px}
+  .addrow button{padding:0 16px;font-size:13px}
+}
 
 /* ============ 피클 카드 ============ */
+.routine{padding:10px 14px 8px}
+.rg{border-top:1px solid var(--line);padding:6px 0 3px}
+.rg:first-child{border-top:0;padding-top:2px}
+.rg-h{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:5px 0;text-align:left;cursor:pointer;flex-wrap:wrap}
+.rg-h b{font-size:13px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.rg-h .rc{font-size:9.5px;font-weight:800;color:#8a6a3f;background:#f5ebdc;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.rg-h .arw{margin-left:auto;font-size:9.5px;color:var(--sub);font-weight:800;white-space:nowrap}
+.rt{display:flex;align-items:flex-start;gap:6px;padding:6px 0;border-bottom:1px dashed #f3ebde;flex-wrap:wrap}
+.rt:last-child{border-bottom:0}
+.rt-t{flex:1 1 150px;min-width:0;font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.5;word-break:break-word;letter-spacing:-.2px}
+.rt-a{display:block;font-size:9px;color:var(--sub);font-weight:700;margin-top:2px;letter-spacing:-.1px}
+.rt-p{flex:none;font-size:9px;font-weight:800;color:#8a6a3f;background:#f7efe2;border-radius:999px;padding:2px 6px;white-space:nowrap;margin-top:1px}
+.rt-s{flex:none;font-size:9px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap;color:#6a5a45;margin-top:1px}
 .pcard{padding:16px 15px 13px;margin-bottom:12px;scroll-margin-top:130px}
 .pcard-h{display:flex;align-items:center;gap:9px;margin-bottom:5px}
 .pbadge{
@@ -528,7 +552,7 @@ main{flex:1;padding:2px 16px 30px}
 .zrow{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;border-radius:13px;background:#fdf8f0;border:1px solid #f4ebde}
 .zrow .zdot{width:6px;height:6px;border-radius:50%;flex:none;margin-top:5px;background:var(--c,#c9a071)}
 .zrow .zt{flex:1;min-width:0;font-size:11px;font-weight:700;color:var(--ink2);line-height:1.5;letter-spacing:-.2px;word-break:break-word}
-.zrow .zk{flex:none;font-size:9px;font-weight:800;padding:2px 6px;border-radius:999px;background:#efe7db;color:#8a6a3f;margin-top:1px;white-space:nowrap}
+.zrow .zk{flex:none;font-size:9px;font-weight:800;padding:2px 6px;border-radius:999px;background:#efe7db;color:#8a6a3f;margin-top:1px;white-space:normal;text-align:center;max-width:48%;line-height:1.4;word-break:keep-all}
 .zempty{font-size:10.5px;font-weight:700;color:#b8a692;padding:9px 2px}
 .zbtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
 .zbtn{
@@ -794,7 +818,13 @@ main{flex:1;padding:2px 16px 30px}
         <div class="card notice" id="noticeCard">
           <h3><i></i>전체 공지</h3>
           <textarea id="noticeBox" placeholder="다섯이 함께 보는 공지를 적어 두세요"></textarea>
+          <div class="nsync" id="noticeSync">공용 시트와 연결하는 중…</div>
         </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2>루틴</h2><span id="routineMeta">불러오는 중…</span></div>
+        <div class="card routine" id="routineBox"></div>
       </div>
 
       <div class="sec">
@@ -876,7 +906,7 @@ main{flex:1;padding:2px 16px 30px}
       <div class="rep-top" id="repFilters">
         <button class="rf on" data-act="rep-filter" data-p="all">전체</button>
         <button class="rf" data-act="rep-filter" data-p="0"><i style="background:#f4cd7c"></i>0</button>
-        <button class="rf" data-act="rep-filter" data-p="1"><i style="background:#8ed4b8"></i>1</button>
+        <button class="rf" data-act="rep-filter" data-p="1"><i style="background:#45b992"></i>1</button>
         <button class="rf" data-act="rep-filter" data-p="2"><i style="background:#7cc9f0"></i>2</button>
         <button class="rf" data-act="rep-filter" data-p="3"><i style="background:#f6a99e"></i>3</button>
         <button class="rf" data-act="rep-filter" data-p="4"><i style="background:#c9bce9"></i>4</button>
@@ -886,11 +916,11 @@ main{flex:1;padding:2px 16px 30px}
       <div class="repform">
         <div class="rrow">
           <select id="repWho" aria-label="담당 피클">
-            <option value="0">0 대장</option>
-            <option value="1">1 첫째</option>
-            <option value="2" selected>2 둘째</option>
-            <option value="3">3 셋째</option>
-            <option value="4">4 넷째</option>
+            <option value="0">0 대장 (체험단·설문 총괄)</option>
+            <option value="1">1 첫째 (블로그·인스타)</option>
+            <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·설문퀴즈)</option>
+            <option value="3">3 셋째 (체험단)</option>
+            <option value="4">4 넷째 (자리 비어 있음)</option>
           </select>
           <input type="text" id="repText" placeholder="끝난 결과만 한 줄로" maxlength="90">
         </div>
@@ -956,25 +986,30 @@ var APP = {
 var PEOPLE = [
   { id:'0', name:'대장', real:'', handle:'@no_0',
     c:'#f4cd7c', cl:'#ffe9b8', cd:'#dcae57', shape:'blob',
-    role:'루틴 · 기준 총괄',
+    role:'체험단·설문 총괄',
     duty:'매일 오전 8시에 새 체험단과 공공 설문·퀴즈를 찾아 신청하고, 신청 기준과 제외 기준을 관리해요. 캡틴의 결과 보고를 받아요.' },
   { id:'1', name:'첫째', real:'', handle:'@no_1',
-    c:'#8ed4b8', cl:'#c6f0de', cd:'#63b795', shape:'blob',
-    role:'블로그 · 릴스 제작',
+    c:'#45b992', cl:'#8ee8c8', cd:'#2f8f6e', shape:'blob',
+    role:'블로그·인스타',
     duty:'네이버 블로그와 클립에 올릴 원고·사진·영상을 만들고, 발행 전 검수를 맡아요.' },
   { id:'2', name:'둘째', real:'', handle:'@no_2',
     c:'#7cc9f0', cl:'#bde8fb', cd:'#54a9d6', shape:'blob',
-    role:'총괄 · 검수 · 응모',
+    role:'빵꿀잼·트렌드노트·설문퀴즈',
     duty:'세 채널 업로드와 응모를 총괄하고 원고를 검수해요. 여기 적는 일은 대부분 캡틴에게로 와요.' },
   { id:'3', name:'셋째', real:'', handle:'@no_3',
     c:'#f6a99e', cl:'#ffd2cb', cd:'#dc827a', shape:'blob',
-    role:'발행 대행',
+    role:'체험단',
     duty:'받은 원고와 영상으로 체험단 리뷰 발행을 대행하고, 발행 링크를 회신해요.' },
   { id:'4', name:'넷째', real:'', handle:'@no_4',
     c:'#c9bce9', cl:'#e4dbf8', cd:'#a493d3', shape:'blob',
-    role:'새로 합류',
+    role:'자리 비어 있음',
     duty:'아직 맡은 일을 정하지 않았어요. 필요한 일을 적어 주면 이 자리에 차곡차곡 쌓여요.' }
 ];
+
+/* 이름 옆에 괄호로 맡은 일을 붙여 보여 줍니다 (HTML / 순수 텍스트) */
+function roleParen(p){ return (p && p.role) ? ' <span class="rn">(' + esc(p.role) + ')</span>' : ''; }
+function nameRole(p){ return esc(p.name) + roleParen(p); }
+function nameRoleText(p){ return (p ? p.name : '') + ((p && p.role) ? ' (' + p.role + ')' : ''); }
 
 var STATUS = {
   wait:  { label:'대기', bg:'#efe7db' },
@@ -1193,7 +1228,7 @@ function critterHTML(p){
   var delay = p.id === '0' ? 0 : p.id === '1' ? .7 : p.id === '2' ? .25 : p.id === '3' ? 1.1 : 1.6;
   var uAt = kstHM((usageOf(p) || {}).at);
   return ''
-    + '<span class="num" style="--c:' + p.c + '">' + p.name + (uAt ? '<em>' + uAt + '</em>' : '') + '</span>'
+    + '<span class="num" style="--c:' + p.c + '" title="' + esc(nameRoleText(p)) + '">' + p.name + (uAt ? '<em>' + uAt + '</em>' : '') + '</span>'
     + '<span class="cwrap" style="--delay:' + delay + 's">'
     +   '<span class="cshadow"></span>'
     +   '<span class="critter mood-' + mood + '">'
@@ -1222,7 +1257,7 @@ function renderScene(){
       hot.className = 'hot';
       hot.setAttribute('data-act','open');
       hot.setAttribute('data-id', p.id);
-      hot.setAttribute('aria-label', p.name + ' 자리 열기');
+      hot.setAttribute('aria-label', nameRoleText(p) + ' 자리 열기');
       hot.style.left = d.x + '%';
       hot.style.top = d.y + '%';
       hot.style.width = d.w + '%';
@@ -1236,7 +1271,7 @@ function renderScene(){
       seat.className = 'seat' + (usageOff(p) ? ' off' : '');
       seat.setAttribute('data-act','open');
       seat.setAttribute('data-id', p.id);
-      seat.setAttribute('aria-label', p.name + ' ' + p.handle + ' 열기');
+      seat.setAttribute('aria-label', nameRoleText(p) + ' ' + p.handle + ' 열기');
       seat.style.left = s.x + '%';
       seat.style.top = s.y + '%';
       seat.style.setProperty('--w', s.w + '%');
@@ -1295,8 +1330,8 @@ function renderWork(){
       +       '<span class="blush l"></span><span class="blush r"></span><span class="mouth"></span>'
       +     '</span>'
       +   '</span>'
-      +   '<div class="who"><b>' + esc(p.name) + (p.real ? ' · ' + esc(p.real) : '') + '</b>'
-      +     '<span>' + esc(p.role) + ' · ' + taskCountText(p.id) + '</span>'
+      +   '<div class="who"><b>' + nameRole(p) + (p.real ? ' · ' + esc(p.real) : '') + '</b>'
+      +     '<span>' + taskCountText(p.id) + '</span>'
       +     usageLineHTML(p) + '</div>'
       +   '<button class="mini" data-act="copy-all" data-id="' + p.id + '">묶음 복사</button>'
       + '</div>'
@@ -1317,7 +1352,7 @@ function renderWork(){
 function boundText(pid){
   var p = person(pid);
   var list = taskList(pid);
-  var head = '[' + p.id + ' ' + p.name + (p.real ? ' ' + p.real : '') + ' · ' + p.role + ']';
+  var head = '[' + p.id + ' ' + nameRoleText(p) + (p.real ? ' ' + p.real : '') + ']';
   if(!list.length) return head + '\n(할 일 없음)';
   return head + '\n' + list.map(function(t,i){
     return (i+1) + '. [' + (STATUS[t.status]||STATUS.wait).label + '] ' + t.text;
@@ -1596,8 +1631,8 @@ function renderSheet(){
     +       '<span class="eye l"></span><span class="eye r"></span><span class="blush l"></span><span class="blush r"></span><span class="mouth"></span>'
     +     '</div>'
     +   '</div>'
-    +   '<div class="who"><b>' + p.id + ' · ' + esc(p.name) + (p.real ? ' (' + esc(p.real) + ')' : '') + '</b>'
-    +     '<span>' + esc(p.handle) + ' · ' + esc(p.role) + '</span></div>'
+    +   '<div class="who"><b>' + p.id + ' · ' + nameRole(p) + (p.real ? ' (' + esc(p.real) + ')' : '') + '</b>'
+    +     '<span>' + esc(p.handle) + '</span></div>'
     +   '<button class="sh-close" data-act="close-sheet" aria-label="닫기">✕</button>'
     + '</div>'
     + '<div class="sh-sec"><h4>맡은 일</h4><p>' + esc(p.duty) + '</p></div>'
@@ -1671,6 +1706,185 @@ function sheetWriteTask(pid, text){
     + '&callback=' + cb + '&_=' + (+new Date());
   document.body.appendChild(sc);
 }
+
+/* =========================================================
+   12-2) 전체 공지 → 공용 시트('공지' 탭) 실시간 공유
+   - 입력이 멈추면 1.6초 뒤 시트에 저장 (실패하면 이 기기에 두고 다시 시도)
+   - 30초마다 시트 값을 읽어 옴 (입력 중이면 덮어쓰지 않음)
+   ========================================================= */
+var NOTICE_WRITE = '';
+var NOTICE_GID = '1758749298';
+var noticeState = { pending:false, timer:null, seq:0, at:'', busy:false };
+
+function noticeSyncLabel(text, tone){
+  var el = document.getElementById('noticeSync');
+  if(!el) return;
+  el.textContent = text;
+  el.className = 'nsync' + (tone ? ' ' + tone : '');
+}
+function noticeQueueSave(){
+  noticeState.pending = true;
+  clearTimeout(noticeState.timer);
+  noticeState.timer = setTimeout(noticeFlush, 1600);
+}
+function noticeFlush(){
+  clearTimeout(noticeState.timer);
+  var text = state.notice || '';
+  var seq = ++noticeState.seq;
+  var cb = '__noticeAck' + seq + '_' + (+new Date()).toString(36);
+  var sc = document.createElement('script');
+  var done = false;
+  var timer = setTimeout(function(){ finish(false); }, 12000);
+  noticeSyncLabel('공용 시트에 저장하는 중…');
+  function finish(okRes){
+    if(done) return;
+    done = true;
+    clearTimeout(timer);
+    try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+    if(seq !== noticeState.seq) return;
+    if(okRes && okRes.ok){
+      noticeState.pending = false;
+      noticeState.at = okRes.at || '';
+      noticeSyncLabel('공용 시트에 저장됨 · ' + (okRes.at || '') + ' KST', 'ok');
+    } else {
+      noticeSyncLabel('시트 저장 실패 — 이 기기에 저장해 두고 15초 뒤 다시 시도할게요', 'err');
+      setTimeout(function(){ if(noticeState.pending) noticeFlush(); }, 15000);
+    }
+  }
+  window[cb] = function(res){ finish(res); };
+  sc.onerror = function(){ finish(false); };
+  sc.src = NOTICE_WRITE
+    + '?notice=1'
+    + '&content=' + encodeURIComponent(text)
+    + '&by=' + encodeURIComponent(nameRoleText(PEOPLE[0]))
+    + '&callback=' + cb + '&_=' + (+new Date());
+  document.body.appendChild(sc);
+}
+function noticeApply(content, at, by){
+  var box = document.getElementById('noticeBox');
+  if(!box) return;
+  if(document.activeElement === box){ noticeSyncLabel('입력 중 — 시트 값은 잠시 보류'); return; }
+  if(noticeState.pending){ return; }
+  var cur = state.notice || '';
+  if(content === cur){
+    if(at) noticeSyncLabel('시트와 같아요 · 마지막 수정 ' + at + ' KST' + (by ? ' · ' + by : ''), 'ok');
+    return;
+  }
+  if(!content && cur){ return; }
+  box.value = content;
+  state.notice = content;
+  save();
+  noticeSyncLabel('시트에서 받아옴 · ' + (at || '') + ' KST' + (by ? ' · ' + by : ''), 'ok');
+}
+function noticePoll(){
+  var cb = '__noticeGviz' + (+new Date()).toString(36);
+  var sc = document.createElement('script');
+  var done = false;
+  var timer = setTimeout(function(){ finish(); }, 9000);
+  function finish(){
+    if(done) return;
+    done = true;
+    clearTimeout(timer);
+    try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+  }
+  window[cb] = function(resp){
+    finish();
+    if(!resp || resp.status !== 'ok' || !resp.table){ return; }
+    var cols = resp.table.cols || [];
+    var lab = cols.length ? String((cols[0] && cols[0].label) || '') : '';
+    if(lab && lab !== '수정시각'){ return; }
+    var rows = resp.table.rows || [];
+    if(!rows.length){ return; }
+    var cells = rows[0].c || [];
+    var at = cells[0] ? String(cells[0].v == null ? '' : cells[0].v) : '';
+    var content = cells[1] ? String(cells[1].v == null ? '' : cells[1].v) : '';
+    var by = cells[2] ? String(cells[2].v == null ? '' : cells[2].v) : '';
+    noticeApply(content, at, by);
+  };
+  sc.onerror = function(){ finish(); };
+  sc.src = 'https://docs.google.com/spreadsheets/d/' + SHEET.id
+    + '/gviz/tq?tqx=out:json;responseHandler:' + cb
+    + '&headers=1&gid=' + NOTICE_GID + '&_=' + (+new Date());
+  document.body.appendChild(sc);
+}
+function noticeInit(){
+  var box = document.getElementById('noticeBox');
+  if(box){
+    box.addEventListener('focusout', function(){
+      if(noticeState.pending){ clearTimeout(noticeState.timer); noticeFlush(); }
+    });
+  }
+  setTimeout(noticePoll, 1500);
+  setInterval(noticePoll, 30000);
+}
+
+
+/* =========================================================
+   12-3) 루틴 — 피클별 루틴 진행 상태(공용 시트 '루틴' 탭)
+   ========================================================= */
+var ROUTINE_GID = '52786393';
+var routineRows = null, routineBusy = false, routineCollapsed = {};
+
+function routineStat(status){
+  var s = String(status || '');
+  if(s.indexOf('완료') >= 0) return 'done';
+  if(s.indexOf('진행') >= 0) return 'doing';
+  return 'wait';
+}
+function routineWhen(at){
+  var m = String(at || '').match(/^\d{4}-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  return m ? ((+m[1]) + '/' + (+m[2]) + ' ' + m[3] + ':' + m[4]) : String(at || '');
+}
+function renderRoutines(){
+  var box = $('#routineBox');
+  if(!box) return;
+  if(!routineRows){ box.innerHTML = '<div class="empty">루틴을 불러오는 중이에요</div>'; return; }
+  box.innerHTML = PEOPLE.map(function(p){
+    var key = p.name.replace(/\s+/g, '');
+    var list = routineRows.filter(function(r){ return String(r[0]).replace(/\s+/g, '') === key; });
+    var done = 0;
+    list.forEach(function(r){ if(routineStat(r[3]) === 'done') done++; });
+    var open = !routineCollapsed[p.id];
+    var head = '<button class="rg-h" data-act="routine-toggle" data-id="' + p.id + '">'
+      + '<b>' + nameRole(p) + '</b>'
+      + '<span class="rc">' + (list.length ? done + '/' + list.length + ' 완료' : '아직 등록 안 됨') + '</span>'
+      + '<span class="arw">' + (list.length ? (open ? '접기' : '펼치기') : '') + '</span></button>';
+    var body = '';
+    if(open && list.length){
+      body = list.map(function(r){
+        var k = routineStat(r[3]);
+        var st = STATUS[k] || STATUS.wait;
+        var sub = '마지막 갱신 ' + (routineWhen(r[4]) || '-') + (r[5] ? ' · ' + esc(r[5]) : '');
+        return '<div class="rt">'
+          + '<span class="rt-t">' + esc(r[1]) + '<span class="rt-a">' + sub + '</span></span>'
+          + (r[2] ? '<span class="rt-p">' + esc(r[2]) + '</span>' : '')
+          + '<span class="rt-s" style="background:' + st.bg + '">' + esc(st.label) + '</span>'
+          + '</div>';
+      }).join('');
+    }
+    return '<div class="rg">' + head + body + '</div>';
+  }).join('');
+}
+function loadRoutines(force){
+  if(routineBusy) return;
+  if(routineRows && !force) return;
+  routineBusy = true;
+  gvizLoad(ROUTINE_GID, '피클', function(rows){
+    routineBusy = false;
+    routineRows = rows;
+    var m = document.getElementById('routineMeta');
+    if(m) m.textContent = nowLabel() + ' 기준 · 시트에서 읽음';
+    renderRoutines();
+  }, function(){
+    routineBusy = false;
+    var m = document.getElementById('routineMeta');
+    if(m) m.textContent = routineRows ? '시트를 읽지 못했어요 (표시 중인 값은 이전 것)' : '루틴을 읽지 못했어요';
+    renderRoutines();
+  });
+}
+
 function afterTaskChange(){
   renderWork(); renderSummary(); renderScene();
   if(currentSheet) renderSheet();
@@ -1698,6 +1912,12 @@ document.addEventListener('click', function(ev){
   if(act === 'tab'){
     switchTab(el.getAttribute('data-tab'));
     window.scrollTo({ top:0, behavior:'smooth' });
+    return;
+  }
+
+  if(act === 'routine-toggle'){
+    routineCollapsed[pid] = !routineCollapsed[pid];
+    renderRoutines();
     return;
   }
 
@@ -2043,12 +2263,35 @@ document.addEventListener('keydown', function(ev){
   }
 });
 
-/* 공지 자동 저장 */
+/* 공지 자동 저장 — 이 기기(localStorage) + 공용 시트('공지' 탭) */
 document.addEventListener('input', function(ev){
   if(ev.target.id === 'noticeBox'){
     state.notice = ev.target.value;
     save();
+    noticeQueueSave();
   }
+});
+
+/* Enter 없이 저장 — 입력칸에서 포커스가 빠질 때도 할 일을 추가합니다.
+   (Enter·버튼과 겹쳐 두 번 들어가지 않도록 값이 비면 즉시 빠져나갑니다) */
+var lastTaskAdd = { key:'', at:0 };
+document.addEventListener('focusout', function(ev){
+  var el = ev.target;
+  if(!el || !el.id) return;
+  var pid = '';
+  if(el.id.indexOf('add-') === 0) pid = el.id.slice(4);
+  else if(el.id === 'sheet-add') pid = String(currentSheet || '');
+  else return;
+  var text = (el.value || '').trim();
+  if(!text) return;
+  var key = pid + '|' + text;
+  var now = Date.now();
+  if(key === lastTaskAdd.key && now - lastTaskAdd.at < 4000) return;
+  var row = el.parentNode;
+  var btn = row ? row.querySelector('button[data-act="add-task"], button[data-act="sheet-add-task"]') : null;
+  if(!btn) return;
+  lastTaskAdd = { key:key, at:now };
+  btn.click();
 });
 
 
@@ -2159,6 +2402,7 @@ function gvizRun(gid, expected, ok, fail){
 
 function boardLoadAll(force){
   if(boardBusyAll) return;
+  if(force) loadRoutines(true);
   boardBusyAll = true;
   var keys = ['jisi','hyeon','bogo'];
   var i = 0;
@@ -2580,7 +2824,7 @@ function zoneMeetHTML(){
     return '<div class="zrow" style="--c:' + o.p.c + '">'
       + '<i class="zdot"></i>'
       + '<span class="zt">' + esc(o.t.text) + '</span>'
-      + '<span class="zk">' + esc(o.p.name) + '</span></div>';
+      + '<span class="zk">' + nameRole(o.p) + '</span></div>';
   }).join('') : '<div class="zempty">진행 중으로 표시된 할 일이 없어요</div>';
 
   var body = '<div class="zsec"><h4><i></i>전체 공지</h4>'
@@ -2598,7 +2842,7 @@ function zoneLoungeHTML(){
   var restHTML = rest.length ? rest.map(function(p){
     return '<div class="zrow" style="--c:' + p.c + '">'
       + '<i class="zdot"></i>'
-      + '<span class="zt">' + esc(p.name) + ' · ' + esc(p.role) + '</span>'
+      + '<span class="zt">' + nameRole(p) + '</span>'
       + '<span class="zk">휴식 중</span></div>';
   }).join('') : '<div class="zempty">지금은 다섯 피클 모두 할 일이 있어요</div>';
 
@@ -2617,7 +2861,7 @@ function zoneLoungeHTML(){
     return '<div class="zrow" style="--c:' + o.p.c + '">'
       + '<i class="zdot"></i>'
       + '<span class="zt">' + esc(o.text) + '</span>'
-      + '<span class="zk">' + esc(o.p.name) + '</span></div>';
+      + '<span class="zk">' + nameRole(o.p) + '</span></div>';
   }).join('');
   if(!doneHTML){
     var reps = (state.reports || []).filter(function(r){ return String(r.at || '').slice(0, 10) === today; }).slice(0, 5);
@@ -2626,7 +2870,7 @@ function zoneLoungeHTML(){
       return '<div class="zrow" style="--c:' + p.c + '">'
         + '<i class="zdot"></i>'
         + '<span class="zt">' + esc(r.text) + '</span>'
-        + '<span class="zk">' + esc(p.name) + ' 보고</span></div>';
+        + '<span class="zk">' + nameRole(p) + ' 보고</span></div>';
     }).join('') : '<div class="zempty">오늘 완료로 기록된 일이 아직 없어요</div>';
   }
 
@@ -2853,6 +3097,9 @@ function boot(){
   renderReports();
   initBoard();
   initTam();
+  noticeInit();
+  loadRoutines(true);
+  setInterval(function(){ loadRoutines(true); }, 60000);
   usageInit();
 
   /* 상태 알약의 시각은 1분마다 다시 맞춥니다 */
