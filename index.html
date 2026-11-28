@@ -296,6 +296,23 @@ main{flex:1;padding:2px 16px 30px}
 .chan.small{font-size:10.5px;padding:7px 11px;color:var(--sub);background:#fdf8f0}
 .chrow .chan{font-size:11.5px;padding:6px 11px;border-radius:999px;background:#fdfaf3}
 .chfoot{display:flex;justify-content:flex-end}
+/* ============ 오늘 업로드 체크 (2026-11-29) ============ */
+.chan-wrap{display:inline-flex;align-items:center}
+.chk{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:22px;height:22px;padding:0;margin-right:5px;border-radius:50%;
+  border:1.5px solid #e2d5c1;background:#fffdf9;color:rgba(255,255,255,0);
+  font-size:12px;font-weight:900;line-height:1;cursor:pointer;
+  box-shadow:0 2px 6px rgba(122,88,54,.06);transition:transform .12s,background .15s,border-color .15s;
+}
+.chk:active{transform:scale(.9)}
+.chk.on{background:#4fae7f;border-color:#4fae7f;color:#fff;box-shadow:0 3px 9px rgba(79,174,127,.35)}
+.chrow .chan.done{background:#eef8f2;border-color:#cfe9db;color:#2f7a58}
+.chg-h .today{
+  margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:-.1px;
+  color:#3f8f68;background:#eaf6ef;border:1px solid #cfe9db;border-radius:999px;padding:2px 8px;white-space:nowrap;
+}
+.chg-h .today.none{color:#a08b73;background:#f7f1e7;border-color:#e9dcc9}
 
 /* ============ 빵꿀잼 채널 카드 ============ */
 .bbang{margin-top:10px;padding:15px 15px 14px}
@@ -959,7 +976,7 @@ main{flex:1;padding:2px 16px 30px}
       <p class="hint">캐릭터나 책상을 누르면 그 피클의 자세한 화면이 열려요</p>
 
       <div class="sec">
-        <div class="sec-h"><h2>내 채널</h2><span>눌러서 바로 열기</span></div>
+        <div class="sec-h"><h2>내 채널</h2><span>눌러서 바로 열기 · ✓는 오늘 업로드</span></div>
         <div class="card channels" id="channels"></div>
         <div class="card bbang">
           <div class="bb-top">
@@ -1643,17 +1660,160 @@ var ICON = {
 
 function renderChannels(){
   var html = CHANNEL_GROUPS.map(function(g){
-    var chips = CHANNELS.filter(function(c){ return c.g === g.id; }).map(function(c){
-      return '<a class="chan" href="' + c.url + '" target="_blank" rel="noopener" title="' + esc(c.label) + '">'
+    var track = !!UPLOAD_TRACKED[g.id];
+    var list = CHANNELS.filter(function(c){ return c.g === g.id; });
+    var chips = list.map(function(c){
+      var key = uploadKey(g, c);
+      var on = track && uploadDone(key);
+      var a = '<a class="chan' + (on ? ' done' : '') + '" href="' + c.url + '" target="_blank" rel="noopener" title="' + esc(c.label) + '">'
         + '<i style="background:' + c.c + '"></i>' + esc(c.short) + '</a>';
+      if(!track) return a;
+      return '<span class="chan-wrap">'
+        + '<button class="chk' + (on ? ' on' : '') + '" data-act="chan-check" data-ck="' + esc(key) + '"'
+        + ' role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '"'
+        + ' aria-label="' + esc(g.name + ' ' + c.short + ' 오늘 업로드 완료') + '"'
+        + ' title="' + (on ? '오늘 업로드 완료 · 눌러서 해제' : '눌러서 오늘 업로드 완료로 표시') + '">✓</button>'
+        + a + '</span>';
     }).join('');
+    var badge = '';
+    if(track){
+      var n = uploadCountOf(g);
+      badge = '<em class="today' + (n.done ? '' : ' none') + '">오늘 ' + n.done + '/' + n.total + '</em>';
+    }
     return '<div class="chg ' + g.cls + '">'
-      + '<div class="chg-h"><b>' + esc(g.name) + '</b><span>' + esc(g.handle) + '</span></div>'
+      + '<div class="chg-h"><b>' + esc(g.name) + '</b><span>' + esc(g.handle) + '</span>' + badge + '</div>'
       + '<div class="chrow">' + chips + '</div>'
       + '</div>';
   }).join('');
   html += '<div class="chfoot"><a class="chan small" href="https://partners.coupang.com/" target="_blank" rel="noopener">쿠팡 파트너스</a></div>';
   $('#channels').innerHTML = html;
+}
+
+/* =========================================================
+   9-1) 오늘 업로드 체크 — 공용 시트 '채널' 탭 (2026-11-29)
+   · 한 줄 = 날짜 / 채널키(빵꿀잼_유튜브 …) / 상태(완료·대기) / 갱신시각 / 메모
+   · 읽기: 구글 시트 gviz(JSONP) 45초마다
+   · 쓰기: NOTICE_WRITE 웹앱 ?channel=1
+   · 날짜가 오늘(KST)이 아니면 자동으로 미체크
+   ========================================================= */
+var UPLOAD = { gid:'', busy:false, map:{}, at:null, ok:false, pend:{}, timer:null, seq:0 };
+var UPLOAD_TRACKED = { bbang:1, note:1 };
+
+function kstDate(d){
+  var t = d || new Date();
+  try{
+    return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit' }).format(t);
+  }catch(e){
+    var k = new Date(t.getTime() + 9 * 3600 * 1000);
+    return k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate());
+  }
+}
+function uploadKey(g, c){ return g.name + '_' + c.short; }
+function uploadDone(key){
+  if(UPLOAD.pend[key] !== undefined) return UPLOAD.pend[key];
+  var r = UPLOAD.map[key];
+  return !!(r && r.date === kstDate() && String(r.status).indexOf('완료') >= 0);
+}
+function uploadCountOf(g){
+  var list = CHANNELS.filter(function(c){ return c.g === g.id; });
+  var done = 0;
+  list.forEach(function(c){ if(uploadDone(uploadKey(g, c))) done++; });
+  return { done:done, total:list.length };
+}
+function uploadInit(){
+  uploadGidFetch(function(ok){ if(ok) uploadRead(); });
+  if(UPLOAD.timer) clearInterval(UPLOAD.timer);
+  UPLOAD.timer = setInterval(function(){
+    if(document.hidden) return;
+    if(!UPLOAD.gid){ uploadGidFetch(function(ok){ if(ok) uploadRead(); }); return; }
+    uploadRead();
+  }, 45000);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && UPLOAD.gid) uploadRead();
+  });
+}
+function uploadGidFetch(cb){
+  var cbn = '__chGid' + (+new Date()).toString(36);
+  var sc = document.createElement('script');
+  var fin2 = false;
+  function fin(ok){
+    if(fin2) return;
+    fin2 = true;
+    try{ delete window[cbn]; }catch(e){ window[cbn] = undefined; }
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+    if(cb) cb(ok);
+  }
+  window[cbn] = function(res){
+    if(res && res.ok && res.tabs && res.tabs['채널']){ UPLOAD.gid = String(res.tabs['채널']); fin(true); }
+    else { fin(false); }
+  };
+  sc.onerror = function(){ fin(false); };
+  sc.src = NOTICE_WRITE + '?ping=1&callback=' + cbn + '&_=' + (+new Date());
+  document.body.appendChild(sc);
+  setTimeout(function(){ fin(false); }, 12000);
+}
+function uploadRead(){
+  if(UPLOAD.busy || !UPLOAD.gid) return;
+  UPLOAD.busy = true;
+  gvizLoad(UPLOAD.gid, '날짜', function(rows){
+    UPLOAD.busy = false;
+    var map = {};
+    (rows || []).forEach(function(r){
+      var k = String(r[1] || '').trim();
+      var d = String(r[0] || '').slice(0, 10);
+      if(!k) return;
+      if(!map[k] || d > map[k].date){
+        map[k] = { date:d, status:String(r[2] || ''), at:String(r[3] || ''), memo:String(r[4] || '') };
+      }
+    });
+    UPLOAD.map = map;
+    UPLOAD.ok = true;
+    UPLOAD.at = new Date();
+    renderChannels();
+  }, function(){
+    UPLOAD.busy = false;
+    renderChannels();
+  });
+}
+function uploadToggle(key){
+  var next = !uploadDone(key);
+  UPLOAD.pend[key] = next;
+  renderChannels();
+  uploadWrite(key, next);
+}
+function uploadWrite(key, done){
+  var date = kstDate();
+  var cbn = '__chAck' + (++UPLOAD.seq) + '_' + (+new Date()).toString(36);
+  var sc = document.createElement('script');
+  var fin2 = false;
+  var timer = setTimeout(function(){ fin(false); }, 15000);
+  function fin(res){
+    if(fin2) return;
+    fin2 = true;
+    clearTimeout(timer);
+    try{ delete window[cbn]; }catch(e){ window[cbn] = undefined; }
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+    delete UPLOAD.pend[key];
+    if(res && res.ok){
+      UPLOAD.map[key] = { date:date, status:(done ? '완료' : '대기'), at:'', memo:'' };
+      UPLOAD.ok = true;
+      UPLOAD.at = new Date();
+      renderChannels();
+      toast(key.replace('_', ' ') + (done ? ' · 오늘 업로드 완료로 표시했어요' : ' · 체크를 해제했어요'));
+    } else {
+      renderChannels();
+      toast('시트에 저장하지 못했어요 — 잠시 뒤 다시 눌러 주세요');
+    }
+  }
+  window[cbn] = function(res){ fin(res); };
+  sc.onerror = function(){ fin(false); };
+  sc.src = NOTICE_WRITE + '?channel=1'
+    + '&name=' + encodeURIComponent(key)
+    + '&status=' + encodeURIComponent(done ? '완료' : '대기')
+    + '&date=' + date
+    + '&memo=' + encodeURIComponent(done ? '앱에서 체크' : '앱에서 해제')
+    + '&callback=' + cbn + '&_=' + (+new Date());
+  document.body.appendChild(sc);
 }
 
 function shortDate(iso){
@@ -2124,6 +2284,13 @@ document.addEventListener('click', function(ev){
   if(act === 'tab'){
     switchTab(el.getAttribute('data-tab'));
     window.scrollTo({ top:0, behavior:'smooth' });
+    return;
+  }
+
+  if(act === 'chan-check'){
+    ev.preventDefault();
+    if(UPLOAD.pend[el.getAttribute('data-ck')] !== undefined) return;
+    uploadToggle(el.getAttribute('data-ck'));
     return;
   }
 
@@ -3308,6 +3475,7 @@ function boot(){
 
   renderScene();
   renderChannels();
+  uploadInit();
   renderSummary();
   renderWork();
   renderCalendar();
