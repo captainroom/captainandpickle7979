@@ -373,26 +373,26 @@ main{flex:1;padding:2px 16px 30px}
 .tt{font-size:13.5px}
 .tchip{font-size:10.5px}
 .tsum{font-size:12px}
-/* 장면 글씨 */
-.seat .num{font-size:9px;padding:1px 5px;top:-15px}
-.seat .num em{font-size:7.5px;margin-left:3px}
+/* 장면 글씨 · 얼굴 위 이름+역할 판 */
 .zlabel{font-size:10px}
 .motion-btn{font-size:11px}
-/* 얼굴 바로 위 역할 라벨 */
-.seat .rlab{
-  position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 19px);
-  max-width:86px;font-size:12.5px;font-weight:800;line-height:1.28;letter-spacing:-.3px;
-  color:#4a3623;background:rgba(255,253,249,.94);
-  border:1px solid rgba(190,152,108,.5);border-radius:10px;padding:2px 7px;
-  text-align:center;word-break:keep-all;box-shadow:0 2px 6px rgba(90,60,30,.2);
-  z-index:7;pointer-events:none;white-space:normal;
+.seat .num{
+  top:auto;bottom:calc(100% + 3px);min-width:36px;max-width:96px;
+  padding:2px 6px;border-radius:9px;background:rgba(255,253,249,.96);
+  font-size:11px;font-weight:800;line-height:1.22;letter-spacing:-.2px;
+  text-align:center;white-space:normal;word-break:keep-all;
+  box-shadow:0 2px 6px rgba(100,70,35,.2);z-index:6;pointer-events:none;
 }
-.seat.off .rlab{color:#3f3f3f;background:rgba(242,242,242,.96);border-color:#b9b9b9}
+.seat .num em{display:inline-block;font-size:9px;font-weight:700;color:#8b7663;margin-left:3px;font-style:normal}
+.seat .num .rl{display:block;font-size:12px;font-weight:800;color:#4a3623;margin-top:1px;letter-spacing:-.3px}
+.seat[data-id="3"] .num,.seat[data-id="4"] .num{bottom:auto;top:calc(100% + 5px)}
+.seat.off .num{background:rgba(240,240,240,.97);border-color:#a9a9a9}
+.seat.off .num .rl{color:#3a3a3a}
 @media (max-width:430px){
-  .seat .rlab{font-size:12px;max-width:82px;bottom:calc(100% + 17px)}
-  .seat .num{font-size:8.5px}
+  .seat .num{font-size:10.5px;max-width:88px}
+  .seat .num .rl{font-size:11.5px}
+  .seat .num em{font-size:8.5px}
 }
-
 .sh-head .who b .rn{font-size:.7em}
 .addrow button{min-height:36px}
 @media (max-width:640px){
@@ -1322,8 +1322,7 @@ function critterHTML(p){
   var delay = p.id === '0' ? 0 : p.id === '1' ? .7 : p.id === '2' ? .25 : p.id === '3' ? 1.1 : 1.6;
   var uAt = kstHM((usageOf(p) || {}).at);
   return ''
-    + '<span class="rlab">' + esc(p.role) + '</span>'
-    + '<span class="num" style="--c:' + p.c + '" title="' + esc(nameRoleText(p)) + '">' + p.name + (uAt ? '<em>' + uAt + '</em>' : '') + '</span>'
+    + '<span class="num" style="--c:' + p.c + '" title="' + esc(nameRoleText(p)) + '">' + p.name + (uAt ? '<em>' + uAt + '</em>' : '') + '<span class="rl">' + esc(p.role) + '</span></span>'
     + '<span class="cwrap" style="--delay:' + delay + 's">'
     +   '<span class="cshadow"></span>'
     +   '<span class="critter mood-' + mood + '">'
