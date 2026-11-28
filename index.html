@@ -274,7 +274,16 @@ main{flex:1;padding:2px 16px 30px}
 .motion-btn.off{color:var(--sub)}
 
 /* ============ 채널 ============ */
-.channels{display:flex;flex-wrap:wrap;gap:7px;padding:14px}
+.channels{display:grid;gap:12px;padding:14px 14px 13px}
+.chg+.chg{padding-top:12px;border-top:1px dashed var(--line2)}
+.chg-h{display:flex;align-items:baseline;gap:6px;margin:0 0 7px 2px}
+.chg-h b{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.45px}
+.chg-h b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.chg.g-swan .chg-h b::before{background:#8ed4b8}
+.chg.g-bbang .chg-h b::before{background:#f4a3a3}
+.chg.g-note .chg-h b::before{background:#f4cd7c}
+.chg-h span{font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.1px}
+.chrow{display:flex;flex-wrap:wrap;gap:6px}
 .chan{
   display:inline-flex;align-items:center;gap:6px;text-decoration:none;
   border:1px solid var(--line);background:#fffdf9;border-radius:999px;padding:8px 13px;
@@ -284,6 +293,39 @@ main{flex:1;padding:2px 16px 30px}
 .chan:active{transform:scale(.97)}
 .chan i{width:7px;height:7px;border-radius:50%;display:block;flex:none}
 .chan.small{font-size:10.5px;padding:7px 11px;color:var(--sub);background:#fdf8f0}
+.chrow .chan{font-size:11.5px;padding:6px 11px;border-radius:999px;background:#fdfaf3}
+.chfoot{display:flex;justify-content:flex-end}
+
+/* ============ 빵꿀잼 채널 카드 ============ */
+.bbang{margin-top:10px;padding:15px 15px 14px}
+.bb-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
+.bb-name{flex:1;min-width:0}
+.bb-name b{display:block;font-size:15.5px;font-weight:800;color:var(--ink);letter-spacing:-.5px}
+.bb-name span{display:block;font-size:10px;font-weight:800;color:var(--sub);letter-spacing:-.1px;margin-top:3px}
+.bb-n9{flex:none;font-size:10px;font-weight:800;color:#a2691f;background:#fdf3e3;border:1px solid #f0e0c6;border-radius:999px;padding:4px 9px;letter-spacing:-.2px;white-space:nowrap}
+.bb-info{display:grid;gap:9px}
+.bb-info div{display:grid;grid-template-columns:54px 1fr;gap:9px;align-items:start}
+.bb-info .k{font-size:9.5px;font-weight:800;color:#96795a;letter-spacing:-.2px;padding-top:2px;white-space:nowrap}
+.bb-info .v{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.65;letter-spacing:-.3px;word-break:break-all}
+.bb-info .v.mail{color:#8a4b00;font-weight:800}
+.bb-hist{margin-top:12px;border-top:1px dashed var(--line2);padding-top:11px}
+.bb-hist summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.35px}
+.bb-hist summary::-webkit-details-marker{display:none}
+.bb-hist summary::after{content:'\25BE';margin-left:auto;font-size:10px;color:#c99455}
+.bb-hist[open] summary::after{content:'\25B4'}
+.bb-hist summary b{color:#a2691f}
+.bb-hist summary span{font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px}
+.bb-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.bb-list li{border:1px solid var(--line);border-radius:15px;background:#fffdf9;padding:9px 11px 10px}
+.bb-d{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;color:#a2691f;letter-spacing:-.2px}
+.bb-d em{font-style:normal;font-weight:700;color:var(--sub)}
+.bb-d .st{margin-left:auto;font-size:9px;font-weight:800;border-radius:999px;padding:2px 7px;background:#e9f5ee;color:#3f7a58;letter-spacing:-.2px}
+.bb-d .st.soon{background:#fdeee0;color:#a5560f}
+.bb-t{margin:4px 0 0;font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.5;letter-spacing:-.35px}
+.bb-l{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.bb-l a{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;color:#7b5c36;background:#f7efe1;border-radius:999px;padding:4px 9px;text-decoration:none;letter-spacing:-.2px}
+.bb-l a.cp{background:#fdeee0;color:#a5560f}
+.bb-n{margin:7px 0 0;font-size:9.5px;font-weight:700;color:#a99a8c;line-height:1.6;letter-spacing:-.2px}
 
 /* ============ 공지 ============ */
 .notice{padding:16px}
@@ -918,6 +960,31 @@ main{flex:1;padding:2px 16px 30px}
       <div class="sec">
         <div class="sec-h"><h2>내 채널</h2><span>눌러서 바로 열기</span></div>
         <div class="card channels" id="channels"></div>
+        <div class="card bbang">
+          <div class="bb-top">
+            <div class="bb-name"><b>빵꿀잼</b><span>@bbang_gguljaem · 쿠팡 파트너스 영상 채널</span></div>
+            <span class="bb-n9">업로드 9편</span>
+          </div>
+          <div class="bb-info">
+            <div><span class="k">연결 이메일</span><span class="v mail">trend.note.kr@gmail.com</span></div>
+            <div><span class="k">운영 방향</span><span class="v">트렌드 노트 대신 빵꿀잼에 집중. 매일 오전 10:00 쿠팡 파트너스 상품 소개 세로형 영상(유튜브 쇼츠 · 인스타 릴스 · 스레드) 업로드.</span></div>
+            <div><span class="k">제약 사항</span><span class="v">인스타 프로필 링크는 모바일 앱에서만 수정 가능 · 유튜브 설명란 외부 링크 클릭은 일회성 인증 필요.</span></div>
+          </div>
+          <details class="bb-hist">
+            <summary>업로드 이력 <b>9편</b><span>2026-11-21 ~ 11-28</span></summary>
+            <ol class="bb-list">
+              <li><div class="bb-d">11/28 (토)<span class="st">공개</span></div><p class="bb-t">니코 타워형 카본히터 NKH-T600CB 화이트</p><div class="bb-l"><a class="cp" href="https://link.coupang.com/a/i2c1uQhWHA" target="_blank" rel="noopener">쿠팡 링크</a><a href="https://youtube.com/shorts/TGZ1up25LmU" target="_blank" rel="noopener">유튜브</a><a href="https://www.instagram.com/p/DgRBfBghDhb/" target="_blank" rel="noopener">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgRBnI2FQG-" target="_blank" rel="noopener">스레드</a></div></li>
+              <li><div class="bb-d">11/27 (금)<span class="st">공개</span></div><p class="bb-t">홈플래닛 초음파 가습기 4L (RD210/화이트)</p><div class="bb-l"><a class="cp" href="https://link.coupang.com/a/i0yanf6dq0" target="_blank" rel="noopener">쿠팡 링크</a><a href="https://youtube.com/shorts/ubGFJBsIZ0M" target="_blank" rel="noopener">유튜브</a><a href="https://www.instagram.com/reel/DgOh8c3B0Nl/" target="_blank" rel="noopener">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgOipvVFUru" target="_blank" rel="noopener">스레드</a></div><p class="bb-n">인스타 릴스는 커버 이미지 적용</p></li>
+              <li><div class="bb-d">11/26 (목)<span class="st">공개</span></div><p class="bb-t">코멧 스프레이 밀대걸레 + 극세사 패드 5개 + 다용도 클리너 1개</p><div class="bb-l"><a class="cp" href="https://link.coupang.com/a/iYd2ZIxSfs" target="_blank" rel="noopener">쿠팡 링크</a><a href="https://youtube.com/shorts/rATl5QueOs8" target="_blank" rel="noopener">유튜브</a><a href="https://www.instagram.com/reels/DgK5bwsh_HG/" target="_blank" rel="noopener">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgK5smJlVUK" target="_blank" rel="noopener">스레드</a></div><p class="bb-n">00:56 조기 게시 완료 (오전 10시 중복 업로드 없음) · 인스타 프로필 링크는 모바일 앱에서만 수정 · 유튜브 설명란 외부 링크는 일회성 인증 필요</p></li>
+              <li><div class="bb-d">11/25 (수)<span class="st">공개</span></div><p class="bb-t">마트 주차장에서 남의 차에 장 다 실은 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/egseu0GU_78" target="_blank" rel="noopener">유튜브</a><a href="https://www.instagram.com/reels/DgKrP8eB7MC/" target="_blank" rel="noopener">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgKbLinj7IA" target="_blank" rel="noopener">스레드</a></div><p class="bb-n">인스타는 계정 복구 확인 후 22:50 게시 · 스레드는 유튜브 링크 카드로 첨부</p></li>
+              <li><div class="bb-d">11/24 (화)<span class="st">공개</span></div><p class="bb-t">헬스장 첫날, 계단에서 신입한테 절해버린 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/EkFJDoly2q4" target="_blank" rel="noopener">유튜브</a><a href="https://www.instagram.com/p/DgFqEt3hb-Y/" target="_blank" rel="noopener">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgFqUYvFTwm" target="_blank" rel="noopener">스레드</a></div></li>
+              <li><div class="bb-d">11/23 (월)<span class="st">공개</span></div><p class="bb-t">회사에서 사장님한테 "고마워요 엄마"라고 불러버린 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/6tsd9BASvRs" target="_blank" rel="noopener">유튜브</a><a href="https://www.instagram.com/p/DgDFka1hx01/" target="_blank" rel="noopener">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgDF2JAlWcj" target="_blank" rel="noopener">스레드</a></div></li>
+              <li><div class="bb-d">11/22 (일)<span class="st">공개</span></div><p class="bb-t">지하철에서 이어폰 뺀 줄 모르고 한 정거장 완창한 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/f9xvL60chVA" target="_blank" rel="noopener">유튜브</a><a href="https://www.instagram.com/p/DgAg3R_hlbL/" target="_blank" rel="noopener">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgAhNDhFca8" target="_blank" rel="noopener">스레드</a></div></li>
+              <li><div class="bb-d">11/21 (토)<em>1편</em><span class="st soon">SNS 예정</span></div><p class="bb-t">엄마한테 거짓말했다가 1초 만에 들킨 썰 (와이파이 썰)</p><div class="bb-l"><a href="https://youtube.com/shorts/PnKXlvH8ytM" target="_blank" rel="noopener">유튜브</a></div></li>
+              <li><div class="bb-d">11/21 (토)<em>2편</em><span class="st soon">SNS 예정</span></div><p class="bb-t">카페 알바 첫날, 주문마다 '나왔습니다!' 외치다가 결국 (말실수 썰)</p><div class="bb-l"><a href="https://youtube.com/shorts/sitfNxoKKz0" target="_blank" rel="noopener">유튜브</a></div><p class="bb-n">11/21 두 편은 인스타 릴스·스레드 게시 전 — @trend_note_kr_ 재고 심사 확인 후 이어서 게시 예정</p></li>
+            </ol>
+          </details>
+        </div>
       </div>
 
       <div class="sec">
@@ -1526,11 +1593,22 @@ function renderCalendar(){
    9) 채널 · 상태 · 대기 결과
    ========================================================= */
 var CHANNELS = [
-  { label:'살림의 결 블로그', url:'https://blog.naver.com/mioswan_', c:'#8ed4b8' },
-  { label:'네이버 클립', url:'https://clip.naver.com/', c:'#7cc9f0' },
-  { label:'인스타', url:'https://www.instagram.com/bbang_gguljaem/', c:'#f6a99e' },
-  { label:'스레드', url:'https://www.threads.com/@bbang_gguljaem', c:'#c9bce9' },
-  { label:'유튜브', url:'https://www.youtube.com/@bbang_gguljaem', c:'#f4a3a3' }
+  { g:'swan',  label:'진심백조 블로그', short:'블로그', url:'https://blog.naver.com/mioswan_',                c:'#8ed4b8' },
+  { g:'swan',  label:'진심백조 클립',   short:'클립',   url:'https://clip.naver.com/@jinsim_swan',            c:'#7cc9f0' },
+  { g:'swan',  label:'진심백조 인스타', short:'인스타', url:'https://www.instagram.com/jinsim_swan/',         c:'#f6a99e' },
+  { g:'swan',  label:'진심백조 스레드', short:'스레드', url:'https://www.threads.com/@jinsim_swan',           c:'#c9bce9' },
+  { g:'bbang', label:'빵꿀잼 유튜브',   short:'유튜브', url:'https://www.youtube.com/@bbang_gguljaem',        c:'#f4a3a3' },
+  { g:'bbang', label:'빵꿀잼 인스타',   short:'인스타', url:'https://www.instagram.com/bbang_gguljaem/',      c:'#f6a99e' },
+  { g:'bbang', label:'빵꿀잼 스레드',   short:'스레드', url:'https://www.threads.com/@bbang_gguljaem',        c:'#c9bce9' },
+  { g:'note',  label:'트렌드노트 유튜브', short:'유튜브', url:'https://www.youtube.com/@trend_note_kr',       c:'#f4a3a3' },
+  { g:'note',  label:'트렌드노트 인스타', short:'인스타', url:'https://www.instagram.com/trend_note_kr_/',    c:'#f6a99e' },
+  { g:'note',  label:'트렌드노트 스레드', short:'스레드', url:'https://www.threads.com/@trend_note_kr_',      c:'#c9bce9' }
+];
+
+var CHANNEL_GROUPS = [
+  { id:'swan',  name:'진심백조',  handle:'@jinsim_swan',    cls:'g-swan'  },
+  { id:'bbang', name:'빵꿀잼',    handle:'@bbang_gguljaem', cls:'g-bbang' },
+  { id:'note',  name:'트렌드노트', handle:'@trend_note_kr_',  cls:'g-note'  }
 ];
 
 var ICON = {
@@ -1542,12 +1620,18 @@ var ICON = {
 };
 
 function renderChannels(){
-  var ch = CHANNELS.map(function(c){
-    return '<a class="chan" href="' + c.url + '" target="_blank" rel="noopener">'
-      + '<i style="background:' + c.c + '"></i>' + esc(c.label) + '</a>';
+  var html = CHANNEL_GROUPS.map(function(g){
+    var chips = CHANNELS.filter(function(c){ return c.g === g.id; }).map(function(c){
+      return '<a class="chan" href="' + c.url + '" target="_blank" rel="noopener" title="' + esc(c.label) + '">'
+        + '<i style="background:' + c.c + '"></i>' + esc(c.short) + '</a>';
+    }).join('');
+    return '<div class="chg ' + g.cls + '">'
+      + '<div class="chg-h"><b>' + esc(g.name) + '</b><span>' + esc(g.handle) + '</span></div>'
+      + '<div class="chrow">' + chips + '</div>'
+      + '</div>';
   }).join('');
-  ch += '<a class="chan small" href="https://partners.coupang.com/" target="_blank" rel="noopener">쿠팡 파트너스</a>';
-  $('#channels').innerHTML = ch;
+  html += '<div class="chfoot"><a class="chan small" href="https://partners.coupang.com/" target="_blank" rel="noopener">쿠팡 파트너스</a></div>';
+  $('#channels').innerHTML = html;
 }
 
 function shortDate(iso){
