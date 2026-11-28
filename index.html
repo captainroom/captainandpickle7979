@@ -300,6 +300,10 @@ main{flex:1;padding:2px 16px 30px}
 .notice .nsync.err{color:#c0703f}
 .rn{font-size:.8em;font-weight:700;opacity:.72;letter-spacing:0}
 .pcard-h .who b .rn{font-size:.74em}
+.pcard-h .who span.dutyl{display:block;font-size:9px;font-weight:700;color:#8b7663;margin-top:6px;padding-top:6px;border-top:1px dashed #f0e6d6;line-height:1.5;letter-spacing:-.2px}
+.pcard-h .who span.dutyl b{display:inline-block;font-size:8.5px;font-weight:800;color:#96795a;background:#f4eadb;border-radius:999px;padding:1px 6px;margin-right:5px;letter-spacing:-.2px}
+.pcard.off .who span.dutyl{color:#4f4f4f;border-top-color:#dedede}
+.pcard.off .who span.dutyl b{background:#e6e6e6;color:#3f3f3f}
 .sh-head .who b .rn{font-size:.7em}
 .addrow button{min-height:36px}
 @media (max-width:640px){
@@ -906,7 +910,7 @@ main{flex:1;padding:2px 16px 30px}
       <div class="rep-top" id="repFilters">
         <button class="rf on" data-act="rep-filter" data-p="all">전체</button>
         <button class="rf" data-act="rep-filter" data-p="0"><i style="background:#f4cd7c"></i>0</button>
-        <button class="rf" data-act="rep-filter" data-p="1"><i style="background:#45b992"></i>1</button>
+        <button class="rf" data-act="rep-filter" data-p="1"><i style="background:#8ed4b8"></i>1</button>
         <button class="rf" data-act="rep-filter" data-p="2"><i style="background:#7cc9f0"></i>2</button>
         <button class="rf" data-act="rep-filter" data-p="3"><i style="background:#f6a99e"></i>3</button>
         <button class="rf" data-act="rep-filter" data-p="4"><i style="background:#c9bce9"></i>4</button>
@@ -986,23 +990,23 @@ var APP = {
 var PEOPLE = [
   { id:'0', name:'대장', real:'', handle:'@no_0',
     c:'#f4cd7c', cl:'#ffe9b8', cd:'#dcae57', shape:'blob',
-    role:'체험단·설문 총괄',
+    role:'체험단·설문 총괄', dutyShort:'루틴·신청 기준 총괄, 결과 보고 취합',
     duty:'매일 오전 8시에 새 체험단과 공공 설문·퀴즈를 찾아 신청하고, 신청 기준과 제외 기준을 관리해요. 캡틴의 결과 보고를 받아요.' },
   { id:'1', name:'첫째', real:'', handle:'@no_1',
-    c:'#45b992', cl:'#8ee8c8', cd:'#2f8f6e', shape:'blob',
-    role:'블로그·인스타',
+    c:'#8ed4b8', cl:'#c6f0de', cd:'#63b795', shape:'blob',
+    role:'블로그·인스타', dutyShort:'블로그·인스타 원고·영상 제작과 검수',
     duty:'네이버 블로그와 클립에 올릴 원고·사진·영상을 만들고, 발행 전 검수를 맡아요.' },
   { id:'2', name:'둘째', real:'', handle:'@no_2',
     c:'#7cc9f0', cl:'#bde8fb', cd:'#54a9d6', shape:'blob',
-    role:'빵꿀잼·트렌드노트·설문퀴즈',
+    role:'빵꿀잼·트렌드노트·설문퀴즈', dutyShort:'빵꿀잼·트렌드노트 업로드, 공공 설문·퀴즈 응모',
     duty:'세 채널 업로드와 응모를 총괄하고 원고를 검수해요. 여기 적는 일은 대부분 캡틴에게로 와요.' },
   { id:'3', name:'셋째', real:'', handle:'@no_3',
     c:'#f6a99e', cl:'#ffd2cb', cd:'#dc827a', shape:'blob',
-    role:'체험단',
+    role:'체험단', dutyShort:'체험단 현황 관리·리뷰 발행 대행',
     duty:'받은 원고와 영상으로 체험단 리뷰 발행을 대행하고, 발행 링크를 회신해요.' },
   { id:'4', name:'넷째', real:'', handle:'@no_4',
     c:'#c9bce9', cl:'#e4dbf8', cd:'#a493d3', shape:'blob',
-    role:'자리 비어 있음',
+    role:'자리 비어 있음', dutyShort:'아직 맡은 일 없음',
     duty:'아직 맡은 일을 정하지 않았어요. 필요한 일을 적어 주면 이 자리에 차곡차곡 쌓여요.' }
 ];
 
@@ -1010,6 +1014,7 @@ var PEOPLE = [
 function roleParen(p){ return (p && p.role) ? ' <span class="rn">(' + esc(p.role) + ')</span>' : ''; }
 function nameRole(p){ return esc(p.name) + roleParen(p); }
 function nameRoleText(p){ return (p ? p.name : '') + ((p && p.role) ? ' (' + p.role + ')' : ''); }
+function dutyLineHTML(p){ return (p && p.dutyShort) ? '<span class="dutyl"><b>해야 할 일</b>' + esc(p.dutyShort) + '</span>' : ''; }
 
 var STATUS = {
   wait:  { label:'대기', bg:'#efe7db' },
@@ -1332,7 +1337,7 @@ function renderWork(){
       +   '</span>'
       +   '<div class="who"><b>' + nameRole(p) + (p.real ? ' · ' + esc(p.real) : '') + '</b>'
       +     '<span>' + taskCountText(p.id) + '</span>'
-      +     usageLineHTML(p) + '</div>'
+      +     usageLineHTML(p) + dutyLineHTML(p) + '</div>'
       +   '<button class="mini" data-act="copy-all" data-id="' + p.id + '">묶음 복사</button>'
       + '</div>'
       + (list.length ? shown.map(function(t){ return taskRow(p.id, t); }).join('')
@@ -1757,7 +1762,7 @@ function noticeFlush(){
   sc.src = NOTICE_WRITE
     + '?notice=1'
     + '&content=' + encodeURIComponent(text)
-    + '&by=' + encodeURIComponent(nameRoleText(PEOPLE[0]))
+    + '&by=' + encodeURIComponent(PEOPLE[0].name)
     + '&callback=' + cb + '&_=' + (+new Date());
   document.body.appendChild(sc);
 }
