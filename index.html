@@ -718,6 +718,11 @@ main{flex:1;padding:2px 16px 30px}
 .tm .tdue b{font-weight:800;color:#a2691f}
 .td{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.55;margin-top:3px;letter-spacing:-.25px;word-break:break-word}
 .tsn{font-size:10px;font-weight:600;color:#a2907d;line-height:1.5;margin-top:3px;letter-spacing:-.2px;word-break:break-word}
+.chb{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.chb .ch{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:#a4968a;background:#f8f2e9;border:1px solid #efe4d4;border-radius:999px;padding:1px 6px;letter-spacing:-.2px;white-space:nowrap}
+.chb .ch i{font-style:normal;font-size:9px;color:#c3b4a0}
+.chb .ch.on{color:#2f7a55;background:#e5f5ec;border-color:#bfe3cf}
+.chb .ch.on i{color:#2f7a55}
 .tlink{display:inline-block;margin-top:5px;font-size:9.5px;font-weight:800;color:#8a6a3f;text-decoration:underline;text-underline-offset:2px}
 .tlink + .tlink{margin-left:9px}
 .ttl{color:inherit;text-decoration:none;border-bottom:1px dashed #d8c1a0}
@@ -2767,6 +2772,13 @@ function tamRowHTML(r, i){
     +     (place
             ? '<a class="ttl" href="' + esc(place) + '" target="_blank" rel="noopener">' + title + '<i>↗</i></a>'
             : title)
+    +   '</div>'
+    +   '<div class="chb">'
+    +     ['자료','블로그','릴스','인스타','스레드'].map(function(nm, ci){
+            var v = String(r[12 + ci] || '').trim();
+            var on = (v === '✓' || v === '✔' || v === 'O' || v === 'o');
+            return '<span class="ch' + (on ? ' on' : '') + '">' + nm + '<i>' + (on ? '✓' : '○') + '</i></span>';
+          }).join('')
     +   '</div>'
     +   '<div class="tm">'
     +     (r[2] ? (camp
