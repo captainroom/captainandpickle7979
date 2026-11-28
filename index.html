@@ -167,7 +167,7 @@ main{flex:1;padding:2px 16px 30px}
 .z3{left:50.5%;top:61.5%;width:46%;height:32%}
 .l2{left:23.5%;top:20.6%}
 .l1{left:6.2%;top:62.2%}
-.l3{left:64%;top:57.2%}
+.l3{left:74%;top:57.2%}
 /* 탭할 수 있는 구역 — 대회의실·휴게 라운지 (본부 데스크 z2는 그대로 통과) */
 .zone.tap{pointer-events:auto;cursor:pointer;transition:background .16s}
 .zone.tap:active{background:rgba(255,252,246,.12)}
@@ -428,20 +428,18 @@ main{flex:1;padding:2px 16px 30px}
 .seat .num em{display:inline-block;font-size:8px;font-weight:700;color:#8b7663;margin-left:3px;font-style:normal}
 .seat .rlab{
   position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 18px);
-  max-width:84px;font-size:10.5px;font-weight:500;line-height:1.22;letter-spacing:-.2px;
+  max-width:100px;font-size:10.5px;font-weight:500;line-height:1.22;letter-spacing:-.2px;
   color:rgba(255,255,255,.95);text-align:center;white-space:normal;word-break:keep-all;
   text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 5px rgba(0,0,0,.55);
   z-index:7;pointer-events:none;
 }
 .seat[data-id="3"] .num,.seat[data-id="4"] .num{bottom:auto;top:calc(100% + 5px)}
-.seat[data-id="3"] .rlab,.seat[data-id="4"] .rlab{bottom:auto;top:calc(100% + 22px)}
 .seat.off .num{background:rgba(240,240,240,.96);border-color:#a9a9a9}
 .seat.off .rlab{color:rgba(236,236,236,.92)}
 @media (max-width:430px){
   .seat .num{font-size:8.5px;max-width:66px;padding:1px 4px}
   .seat .num em{font-size:7px;margin-left:2px}
-  .seat .rlab{font-size:9px;max-width:58px;line-height:1.15;bottom:calc(100% + 17px)}
-  .seat[data-id="3"] .rlab,.seat[data-id="4"] .rlab{top:calc(100% + 17px)}
+  .seat .rlab{font-size:9px;max-width:74px;line-height:1.15;bottom:calc(100% + 17px)}
 }
 .sh-head .who b .rn{font-size:.7em}
 .addrow button{min-height:36px}
