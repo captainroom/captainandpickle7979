@@ -396,9 +396,10 @@ main{flex:1;padding:2px 16px 30px}
 .seat.off .num{background:rgba(240,240,240,.96);border-color:#a9a9a9}
 .seat.off .rlab{color:rgba(236,236,236,.92)}
 @media (max-width:430px){
-  .seat .num{font-size:9px;max-width:88px}
-  .seat .num em{font-size:7.5px}
-  .seat .rlab{font-size:9.5px;max-width:66px;bottom:calc(100% + 19px)}
+  .seat .num{font-size:8.5px;max-width:66px;padding:1px 4px}
+  .seat .num em{font-size:7px;margin-left:2px}
+  .seat .rlab{font-size:9px;max-width:58px;line-height:1.15;bottom:calc(100% + 17px)}
+  .seat[data-id="3"] .rlab,.seat[data-id="4"] .rlab{top:calc(100% + 17px)}
 }
 .sh-head .who b .rn{font-size:.7em}
 .addrow button{min-height:36px}
