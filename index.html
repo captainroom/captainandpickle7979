@@ -386,7 +386,7 @@ main{flex:1;padding:2px 16px 30px}
 .seat .num em{display:inline-block;font-size:8px;font-weight:700;color:#8b7663;margin-left:3px;font-style:normal}
 .seat .rlab{
   position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 21px);
-  max-width:104px;font-size:10.5px;font-weight:500;line-height:1.2;letter-spacing:-.2px;
+  max-width:84px;font-size:10.5px;font-weight:500;line-height:1.22;letter-spacing:-.2px;
   color:rgba(255,255,255,.95);text-align:center;white-space:normal;word-break:keep-all;
   text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 7px rgba(0,0,0,.4);
   z-index:7;pointer-events:none;
@@ -398,7 +398,7 @@ main{flex:1;padding:2px 16px 30px}
 @media (max-width:430px){
   .seat .num{font-size:9px;max-width:88px}
   .seat .num em{font-size:7.5px}
-  .seat .rlab{font-size:10px;max-width:96px}
+  .seat .rlab{font-size:9.5px;max-width:66px;bottom:calc(100% + 19px)}
 }
 .sh-head .who b .rn{font-size:.7em}
 .addrow button{min-height:36px}
@@ -1329,7 +1329,7 @@ function critterHTML(p){
   var delay = p.id === '0' ? 0 : p.id === '1' ? .7 : p.id === '2' ? .25 : p.id === '3' ? 1.1 : 1.6;
   var uAt = kstHM((usageOf(p) || {}).at);
   return ''
-    + '<span class="rlab">' + esc(p.role) + '</span>'
+    + '<span class="rlab">' + esc(p.role).replace(/·/g, '·⁠') + '</span>'
     + '<span class="num" style="--c:' + p.c + '" title="' + esc(nameRoleText(p)) + '">' + p.name + (uAt ? '<em>' + uAt + '</em>' : '') + '</span>'
     + '<span class="cwrap" style="--delay:' + delay + 's">'
     +   '<span class="cshadow"></span>'
