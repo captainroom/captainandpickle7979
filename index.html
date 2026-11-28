@@ -307,6 +307,17 @@ main{flex:1;padding:2px 16px 30px}
 .pcard-h .who{flex:1;min-width:0}
 .pcard-h .who b{display:block;font-size:15px;font-weight:800;letter-spacing:-.4px}
 .pcard-h .who span{display:block;font-size:10.5px;color:var(--sub);font-weight:700;margin-top:2px;letter-spacing:-.2px}
+/* 사용량 소진 — 배치는 그대로 두고 색만 죽여 회색으로 */
+.pcard.off .pbadge,.pcard.off .who b{filter:grayscale(1);opacity:.5}
+.pcard.off .who b{color:#a89c8e}
+.pcard-h .who .ustat{display:flex;align-items:center;gap:4px;font-size:10px;margin-top:4px;color:#9d8e7c;font-weight:800;letter-spacing:-.2px}
+.pcard-h .who .ustat i{width:5px;height:5px;border-radius:50%;background:#9dc7b1;flex:none}
+.pcard-h .who .ustat.off i{background:#bdb3a6}
+.pcard-h .who .ustat.stale{opacity:.6}
+.seat.off .cwrap,.seat.off .num{filter:grayscale(1);opacity:.5}
+.num em{font-style:normal;font-weight:700;opacity:.62;margin-left:3px;font-size:6px}
+.sp .dot.u{background:#c9b79f;box-shadow:0 0 0 3px rgba(201,183,159,.16)}
+.sp .dot.u.bad{background:#dda9a2;box-shadow:0 0 0 3px rgba(221,169,162,.16)}
 .mini{
   border:1px solid var(--line2);background:#fdf8f0;border-radius:999px;
   font-size:10px;font-weight:800;color:#8a6437;padding:6px 10px;white-space:nowrap;
@@ -1163,6 +1174,8 @@ var DESK = {
 };
 
 function moodOf(pid){
+  /* 사용량을 다 쓴 피클은 할 일이 남아 있어도 쉬는 중 (모니터 불 꺼짐 · 커피잔) */
+  if(usageOff(person(pid))) return 'rest';
   var list = taskList(pid) || [];
   var left = 0;
   for(var i=0;i<list.length;i++){
@@ -1174,8 +1187,9 @@ function moodOf(pid){
 function critterHTML(p){
   var mood = moodOf(p.id);
   var delay = p.id === '0' ? 0 : p.id === '1' ? .7 : p.id === '2' ? .25 : p.id === '3' ? 1.1 : 1.6;
+  var uAt = kstHM((usageOf(p) || {}).at);
   return ''
-    + '<span class="num" style="--c:' + p.c + '">' + p.name + '</span>'
+    + '<span class="num" style="--c:' + p.c + '">' + p.name + (uAt ? '<em>' + uAt + '</em>' : '') + '</span>'
     + '<span class="cwrap" style="--delay:' + delay + 's">'
     +   '<span class="cshadow"></span>'
     +   '<span class="critter mood-' + mood + '">'
@@ -1215,7 +1229,7 @@ function renderScene(){
     var s = SEAT[p.id];
     if(s){
       var seat = document.createElement('button');
-      seat.className = 'seat';
+      seat.className = 'seat' + (usageOff(p) ? ' off' : '');
       seat.setAttribute('data-act','open');
       seat.setAttribute('data-id', p.id);
       seat.setAttribute('aria-label', p.name + ' ' + p.handle + ' 열기');
@@ -1245,6 +1259,7 @@ function renderScene(){
       }
     }
   });
+  USAGE.sceneSig = usageSceneSig();
 }
 
 /* =========================================================
@@ -1268,7 +1283,7 @@ function renderWork(){
   $('#workCards').innerHTML = PEOPLE.map(function(p){
     var list = taskList(p.id);
     var shown = taskMore[p.id] ? list : list.slice(0, TASK_LIMIT);
-    return '<div class="card pcard" id="card-' + p.id + '">'
+    return '<div class="card pcard' + (usageOff(p) ? ' off' : '') + '" id="card-' + p.id + '">'
       + '<div class="pcard-h">'
       +   '<span class="pbadge" style="--c:' + p.c + '">'
       +     '<span class="body blob" style="--c:' + p.c + ';--cl:' + p.cl + ';--cd:' + p.cd + '">'
@@ -1277,7 +1292,8 @@ function renderWork(){
       +     '</span>'
       +   '</span>'
       +   '<div class="who"><b>' + esc(p.name) + (p.real ? ' · ' + esc(p.real) : '') + '</b>'
-      +     '<span>' + esc(p.role) + ' · ' + taskCountText(p.id) + '</span></div>'
+      +     '<span>' + esc(p.role) + ' · ' + taskCountText(p.id) + '</span>'
+      +     usageLineHTML(p) + '</div>'
       +   '<button class="mini" data-act="copy-all" data-id="' + p.id + '">묶음 복사</button>'
       + '</div>'
       + (list.length ? shown.map(function(t){ return taskRow(p.id, t); }).join('')
@@ -1436,7 +1452,8 @@ function renderSummary(){
   $('#sumrow').innerHTML =
       '<span class="sp"><i class="dot"></i>' + PEOPLE.length + '명 근무 중</span>'
     + '<span class="sp">' + ICON.people + '남은 할 일 ' + (all.wait + all.doing) + '</span>'
-    + '<span class="sp" id="clockPill">' + ICON.clock + nowLabel() + '</span>';
+    + '<span class="sp" id="clockPill">' + ICON.clock + nowLabel() + '</span>'
+    + usageStampHTML();
 
   var rows = pend.map(function(e){
     var dd = dayDiff(e.due);
@@ -1877,6 +1894,7 @@ document.addEventListener('click', function(ev){
   }
   if(act === 'board-refresh'){
     boardLoadAll(true);
+    usageRead();
     toast('시트에서 다시 불러오는 중');
     return;
   }
@@ -2630,6 +2648,187 @@ function closeZone(){
 }
 
 /* =========================================================
+   13-5) 사용량 — 공용 시트 '사용량' 탭을 주기적으로 읽어
+   사용량을 다 쓴 피클을 회색·쉬는 중으로 보여 줍니다.
+   읽기에 실패하면 조용히 무시하고 화면은 그대로 동작합니다.
+   ========================================================= */
+var USAGE = {
+  gid: '1209163409',   /* 시트 '사용량' 탭 — 비어 있으면 웹 앱에서 받아 옵니다 */
+  head: '피클',
+  map: {},
+  at: null,            /* 마지막으로 시트를 확인한 시각 */
+  ok: false,           /* 한 번이라도 읽기에 성공했는지 */
+  err: false,          /* 마지막 시도가 실패했는지 */
+  busy: false,
+  triedGid: false,
+  sceneSig: '',
+  staleMin: 30,
+  pollMs: 45000,
+  timer: null
+};
+
+function uNorm(s){
+  return String(s == null ? '' : s).replace(/[\s\u00a0\u200b]+/g, '');
+}
+
+function usageOf(p){
+  if(!p) return null;
+  return USAGE.map[uNorm(p.name)] || USAGE.map[uNorm(p.id)] || null;
+}
+
+function usageIsOff(u){
+  if(!u) return false;
+  var s = uNorm(u.status);
+  return s === '소진' || s === '사용불가' || s === '사용불가능' || s === '중지';
+}
+
+function usageOff(p){ return usageIsOff(usageOf(p)); }
+
+function usageStale(u){
+  return !!(u && u.at && (Date.now() - u.at.getTime()) > USAGE.staleMin * 60000);
+}
+
+/* "2026-11-28 19:50:00" → KST 시각 */
+function usageParse(s){
+  var t = String(s == null ? '' : s).trim();
+  var m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(!m) return null;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], (+m[4] || 0) - 9, +m[5] || 0, +m[6] || 0));
+}
+
+/* 어떤 시간대에서 보든 한국 시간 HH:MM */
+function kstHM(d){
+  if(!d) return '';
+  var t = new Date(d.getTime() + 9 * 3600 * 1000);
+  return pad(t.getUTCHours()) + ':' + pad(t.getUTCMinutes());
+}
+
+function usageLabel(p){
+  var u = usageOf(p);
+  if(!u || !String(u.status || '').trim()) return '';
+  var off = usageIsOff(u);
+  var t = kstHM(u.at);
+  return (off ? '사용량 소진 · 쉬는 중' : '사용량 ' + String(u.status).trim())
+    + (t ? ' · ' + t + ' 기준' : '')
+    + (off && usageStale(u) ? ' · 오래됨' : '');
+}
+
+function usageLineHTML(p){
+  var lab = usageLabel(p);
+  if(!lab) return '';
+  var u = usageOf(p);
+  var cls = 'ustat' + (usageIsOff(u) ? ' off' : '') + (usageIsOff(u) && usageStale(u) ? ' stale' : '');
+  return '<span class="' + cls + '"><i></i>' + esc(lab) + '</span>';
+}
+
+/* 상태줄 — 마지막으로 시트를 확인한 시각 */
+function usageStampHTML(){
+  var s, bad = !!(USAGE.err && !USAGE.at) ? ' bad' : (USAGE.err ? ' bad' : '');
+  if(USAGE.at) s = '사용량 확인 ' + kstHM(USAGE.at) + (USAGE.err ? ' · 연결 안 됨' : '');
+  else s = USAGE.err ? '사용량 확인 안 됨' : '사용량 확인 중';
+  return '<span class="sp" id="usagePill"><i class="dot u' + bad + '"></i>' + esc(s) + '</span>';
+}
+
+function usageStampSet(){
+  var el = document.getElementById('usagePill');
+  if(el) el.outerHTML = usageStampHTML();
+}
+
+function usageSceneSig(){
+  return PEOPLE.map(function(p){
+    return p.id + ':' + (usageOff(p) ? '0' : '1') + ':' + moodOf(p.id);
+  }).join('|');
+}
+
+/* 화면에 바로 반영 — 장면은 상태가 바뀔 때만 다시 그립니다 */
+function usageApply(){
+  PEOPLE.forEach(function(p){
+    var off = usageOff(p);
+    var card = document.getElementById('card-' + p.id);
+    if(card){
+      card.classList.toggle('off', off);
+      var who = card.querySelector('.who');
+      if(who){
+        var old = who.querySelector('.ustat');
+        var html = usageLineHTML(p);
+        if(html){
+          if(old) old.outerHTML = html;
+          else who.insertAdjacentHTML('beforeend', html);
+        }else if(old){
+          old.parentNode.removeChild(old);
+        }
+      }
+    }
+    var seat = document.querySelector('.seat[data-id="' + p.id + '"]');
+    if(seat) seat.classList.toggle('off', off);
+  });
+  if(usageSceneSig() !== USAGE.sceneSig) renderScene();
+  usageStampSet();
+}
+
+function usageRead(){
+  if(USAGE.busy) return;
+  if(!USAGE.gid){ usageGidFetch(); return; }
+  USAGE.busy = true;
+  gvizLoad(USAGE.gid, USAGE.head, function(rows){
+    USAGE.busy = false;
+    var map = {};
+    (rows || []).forEach(function(r){
+      var nm = uNorm(r[0]);
+      if(!nm) return;
+      map[nm] = {
+        name: String(r[0] || '').trim(),
+        status: String(r[1] || '').trim(),
+        at: usageParse(r[2])
+      };
+    });
+    USAGE.map = map;
+    USAGE.at = new Date();
+    USAGE.ok = true;
+    USAGE.err = false;
+    usageApply();
+  }, function(){
+    USAGE.busy = false;
+    USAGE.err = true;
+    usageApply();
+    if(!USAGE.triedGid){ USAGE.triedGid = true; usageGidFetch(); }
+  });
+}
+
+/* 사용량 탭 gid를 웹 앱에서 받아 옵니다 (탭을 새로 만들었을 때 대비) */
+function usageGidFetch(){
+  var cb = '__usageGid' + (+new Date());
+  var sc = document.createElement('script');
+  var done = false;
+  function fin(){
+    if(done) return;
+    done = true;
+    try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+  }
+  window[cb] = function(res){
+    fin();
+    if(res && res.ok && res.gid){ USAGE.gid = String(res.gid); USAGE.err = false; usageRead(); }
+    else { USAGE.err = true; usageStampSet(); }
+  };
+  sc.onerror = function(){ fin(); USAGE.err = true; usageStampSet(); };
+  sc.src = SHEET_WRITE + '?usage=1&info=1&callback=' + cb + '&_=' + (+new Date());
+  document.body.appendChild(sc);
+}
+
+function usageInit(){
+  usageRead();
+  if(USAGE.timer) clearInterval(USAGE.timer);
+  USAGE.timer = setInterval(function(){
+    if(document.hidden) return;   /* 백그라운드 탭에서는 쉼 */
+    usageRead();
+  }, USAGE.pollMs);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden) usageRead();
+  });
+}
+
+/* =========================================================
    14) 시작
    ========================================================= */
 function boot(){
@@ -2650,6 +2849,7 @@ function boot(){
   renderReports();
   initBoard();
   initTam();
+  usageInit();
 
   /* 상태 알약의 시각은 1분마다 다시 맞춥니다 */
   setInterval(function(){
