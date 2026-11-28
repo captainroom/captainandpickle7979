@@ -100,8 +100,8 @@ a{color:inherit}
 @media (max-width:430px){
   .tabs button svg{display:none}
   .tabs button{font-size:11px;letter-spacing:-.5px;gap:0}
-  /* 글자가 긴 '체험단 현황'은 폭을 조금 더 준다 */
-  .tabs button:last-child{flex:1.25}
+  /* 글자가 긴 '체험단 현황'은 맨 앞에 있어도 폭을 조금 더 준다 */
+  .tabs button:first-child{flex:1.25}
 }
 .tabs button:active{transform:scale(.97)}
 .tabs button.on{
@@ -873,7 +873,11 @@ main{flex:1;padding:2px 16px 30px}
       </button>
     </div>
     <nav class="tabs" id="tabs">
-      <button data-act="tab" data-tab="home" class="on">
+      <button data-act="tab" data-tab="tam" class="on">
+        <svg viewBox="0 0 24 24"><path d="M3 10V6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5V10a2 2 0 0 0 0 4v3.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V14a2 2 0 0 0 0-4z"/><path d="M15 8.6v6.8"/></svg>
+        체험단 현황
+      </button>
+      <button data-act="tab" data-tab="home">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2"/></svg>
         본부
       </button>
@@ -889,15 +893,11 @@ main{flex:1;padding:2px 16px 30px}
         <svg viewBox="0 0 24 24"><path d="M9 4h9.5A1.5 1.5 0 0 1 20 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-15A1.5 1.5 0 0 1 5.5 4H9"/><path d="M9 2.6h6V6H9z"/><path d="M8.4 13.2l2.2 2.2 4.7-4.9"/></svg>
         보고
       </button>
-      <button data-act="tab" data-tab="tam">
-        <svg viewBox="0 0 24 24"><path d="M3 10V6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5V10a2 2 0 0 0 0 4v3.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V14a2 2 0 0 0 0-4z"/><path d="M15 8.6v6.8"/></svg>
-        체험단 현황
-      </button>
     </nav>
   </header>
 
   <main>
-    <section class="view on" id="view-home">
+    <section class="view" id="view-home">
       <div class="status" id="sumrow"></div>
 
       <div class="scene-card">
@@ -1038,7 +1038,7 @@ main{flex:1;padding:2px 16px 30px}
       <p class="hint">과정은 빼고 끝난 결과만 모여요 · 오른쪽 ✓를 누르면 읽음 표시</p>
     </section>
 
-    <section class="view" id="view-tam">
+    <section class="view on" id="view-tam">
       <div class="tam-top">
         <div class="tam-h">
           <h2><i></i>체험단 현황</h2>
