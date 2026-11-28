@@ -284,7 +284,7 @@ main{flex:1;padding:2px 16px 30px}
 .chg.g-bbang .chg-h b::before{background:#f4a3a3}
 .chg.g-note .chg-h b::before{background:#f4cd7c}
 .chg-h span{font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.1px}
-.chrow{display:flex;flex-wrap:wrap;gap:6px}
+.chrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
 .chan{
   display:inline-flex;align-items:center;gap:6px;text-decoration:none;
   border:1px solid var(--line);background:#fffdf9;border-radius:999px;padding:8px 13px;
@@ -306,6 +306,12 @@ main{flex:1;padding:2px 16px 30px}
 .chrow .chan-wrap .chan{border:0;background:transparent;box-shadow:none;padding:4px 2px}
 .chrow .chan-wrap.on{background:#eef8f2;border-color:#cfe9db}
 .chrow .chan-wrap.on .chan{color:#2f7a58}
+/* 오늘 올린 시각 — 완료한 칩 바로 아래 (2026-11-29) */
+.chrow .chan-col{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.chrow .chan-time{
+  display:block;font-size:10px;font-weight:800;letter-spacing:-.1px;line-height:1;
+  color:#3f8f68;white-space:nowrap;
+}
 .chk{
   display:inline-flex;align-items:center;justify-content:center;flex:none;
   width:15px;height:15px;padding:0;border-radius:4.5px;
@@ -320,6 +326,14 @@ main{flex:1;padding:2px 16px 30px}
   color:#3f8f68;background:#eaf6ef;border:1px solid #cfe9db;border-radius:999px;padding:2px 8px;white-space:nowrap;
 }
 .chg-h .today.none{color:#a08b73;background:#f7f1e7;border-color:#e9dcc9}
+
+/* ============ 첫 화면(체험단 현황) 맨 위 '내 채널' (2026-11-29) ============ */
+#view-tam .chsec{margin:0 0 15px;padding-bottom:14px;border-bottom:1px dashed var(--line2)}
+#view-tam .chsec .sec-h{margin:0 4px 9px;align-items:center}
+#view-tam .chsec .sec-h h2{font-size:14.5px;letter-spacing:-.5px;white-space:nowrap}
+#view-tam .chsec .sec-h span{font-size:10px;text-align:right}
+#view-tam .chsec .channels{padding:12px 13px 11px}
+#view-tam .chsec .channels .chfoot{margin-top:-2px}
 
 /* ============ 빵꿀잼 채널 카드 ============ */
 .bbang{margin-top:10px;padding:15px 15px 14px}
@@ -983,8 +997,7 @@ main{flex:1;padding:2px 16px 30px}
       <p class="hint">캐릭터나 책상을 누르면 그 피클의 자세한 화면이 열려요</p>
 
       <div class="sec">
-        <div class="sec-h"><h2>내 채널</h2><span>눌러서 바로 열기 · ✓는 오늘 업로드</span></div>
-        <div class="card channels" id="channels"></div>
+        <div class="sec-h"><h2>빵꿀잼 채널 정보</h2><span>채널 링크·업로드 체크는 첫 화면 맨 위로 옮겼어요</span></div>
         <div class="card bbang">
           <div class="bb-top">
             <div class="bb-name"><b>빵꿀잼</b><span>@bbang_gguljaem · 쿠팡 파트너스 영상 채널</span></div>
@@ -1133,6 +1146,10 @@ main{flex:1;padding:2px 16px 30px}
     </section>
 
     <section class="view on" id="view-tam">
+      <div class="sec chsec">
+        <div class="sec-h"><h2>내 채널</h2><span>눌러서 바로 열기 · ✓ 누르면 올린 시각 표시</span></div>
+        <div class="card channels" id="channels"></div>
+      </div>
       <div class="tam-top">
         <div class="tam-h">
           <h2><i></i>체험단 현황</h2>
@@ -1675,12 +1692,16 @@ function renderChannels(){
       var a = '<a class="chan' + (on ? ' done' : '') + '" href="' + c.url + '" target="_blank" rel="noopener" title="' + esc(c.label) + '">'
         + '<i style="background:' + c.c + '"></i>' + esc(c.short) + '</a>';
       if(!track) return a;
-      return '<span class="chan-wrap' + (on ? ' on' : '') + '">'
+      var tm = on ? uploadTimeLabel(key) : '';
+      return '<span class="chan-col">'
+        + '<span class="chan-wrap' + (on ? ' on' : '') + '">'
         + '<button class="chk' + (on ? ' on' : '') + '" data-act="chan-check" data-ck="' + esc(key) + '"'
         + ' role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '"'
         + ' aria-label="' + esc(g.name + ' ' + c.short + ' 오늘 업로드 완료') + '"'
         + ' title="' + (on ? '오늘 업로드 완료 · 눌러서 해제' : '눌러서 오늘 업로드 완료로 표시') + '">✓</button>'
-        + a + '</span>';
+        + a + '</span>'
+        + (tm ? '<span class="chan-time" aria-label="오늘 올린 시각 ' + esc(tm) + '">' + esc(tm) + '</span>' : '')
+        + '</span>';
     }).join('');
     var badge = '';
     if(track){
@@ -1726,6 +1747,31 @@ function uploadCountOf(g){
   var done = 0;
   list.forEach(function(c){ if(uploadDone(uploadKey(g, c))) done++; });
   return { done:done, total:list.length };
+}
+/* 시트 '갱신시각'을 HH:MM으로 — '2026-11-29 10:03:12' · 'Date(2026,10,29,10,3,12)' 둘 다 */
+function uploadTimeLabel(key){
+  var r = UPLOAD.map[key];
+  if(!r || !r.at) return '';
+  var s = String(r.at).trim();
+  var m = s.match(/(\d{1,2}):(\d{2})/);
+  if(m) return pad(+m[1]) + ':' + m[2];
+  m = s.match(/Date\((\d+),(\d+),(\d+),(\d+),(\d+)/);
+  if(m) return pad(+m[4]) + ':' + pad(+m[5]);
+  return '';
+}
+/* 지금 한국 시각을 시트와 같은 'YYYY-MM-DD HH:MM:SS' 형식으로 */
+function kstStamp(){
+  var d = new Date();
+  try{
+    var parts = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }).formatToParts(d);
+    var o = {};
+    parts.forEach(function(x){ o[x.type] = x.value; });
+    if(o.hour === '24') o.hour = '00';
+    return o.year + '-' + o.month + '-' + o.day + ' ' + o.hour + ':' + o.minute + ':' + o.second;
+  }catch(e){
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return kstDate(d) + ' ' + pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes()) + ':' + pad(k.getUTCSeconds());
+  }
 }
 function uploadInit(){
   uploadGidFetch(function(ok){ if(ok) uploadRead(); });
@@ -1802,7 +1848,7 @@ function uploadWrite(key, done){
     if(sc.parentNode) sc.parentNode.removeChild(sc);
     delete UPLOAD.pend[key];
     if(res && res.ok){
-      UPLOAD.map[key] = { date:date, status:(done ? '완료' : '대기'), at:'', memo:'' };
+      UPLOAD.map[key] = { date:date, status:(done ? '완료' : '대기'), at:(done ? kstStamp() : ''), memo:'' };
       UPLOAD.ok = true;
       UPLOAD.at = new Date();
       renderChannels();
