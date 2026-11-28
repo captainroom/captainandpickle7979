@@ -1724,7 +1724,7 @@ function renderChannels(){
    · 쓰기: NOTICE_WRITE 웹앱 ?channel=1
    · 날짜가 오늘(KST)이 아니면 자동으로 미체크
    ========================================================= */
-var UPLOAD = { gid:'', busy:false, map:{}, at:null, ok:false, pend:{}, timer:null, seq:0 };
+var UPLOAD = { gid:'', busy:false, map:{}, at:null, ok:false, pend:{}, pendAt:{}, timer:null, seq:0 };
 var UPLOAD_TRACKED = { bbang:1, note:1 };
 
 function kstDate(d){
@@ -1751,8 +1751,9 @@ function uploadCountOf(g){
 /* 시트 '갱신시각'을 HH:MM으로 — '2026-11-29 10:03:12' · 'Date(2026,10,29,10,3,12)' 둘 다 */
 function uploadTimeLabel(key){
   var r = UPLOAD.map[key];
-  if(!r || !r.at) return '';
-  var s = String(r.at).trim();
+  var raw = (r && r.at) ? String(r.at) : (UPLOAD.pend[key] === true ? (UPLOAD.pendAt[key] || '') : '');
+  if(!raw) return '';
+  var s = raw.trim();
   var m = s.match(/(\d{1,2}):(\d{2})/);
   if(m) return pad(+m[1]) + ':' + m[2];
   m = s.match(/Date\((\d+),(\d+),(\d+),(\d+),(\d+)/);
@@ -1831,6 +1832,7 @@ function uploadRead(){
 function uploadToggle(key){
   var next = !uploadDone(key);
   UPLOAD.pend[key] = next;
+  if(next) UPLOAD.pendAt[key] = kstStamp(); else delete UPLOAD.pendAt[key];
   renderChannels();
   uploadWrite(key, next);
 }
@@ -1847,6 +1849,7 @@ function uploadWrite(key, done){
     try{ delete window[cbn]; }catch(e){ window[cbn] = undefined; }
     if(sc.parentNode) sc.parentNode.removeChild(sc);
     delete UPLOAD.pend[key];
+    delete UPLOAD.pendAt[key];
     if(res && res.ok){
       UPLOAD.map[key] = { date:date, status:(done ? '완료' : '대기'), at:(done ? kstStamp() : ''), memo:'' };
       UPLOAD.ok = true;
