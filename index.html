@@ -933,6 +933,43 @@ main{flex:1;padding:2px 16px 30px}
 }
 .bsmeta{margin-top:8px;font-size:9.5px;font-weight:700;color:#b8a594;letter-spacing:-.2px}
 
+
+/* ============ 팀 대화방 (2026-11-29) ============ */
+.chatcard{padding:13px 13px 12px}
+.chat-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.chat-h h2{display:flex;align-items:center;gap:7px;margin:0;font-size:15px;letter-spacing:-.4px}
+.chat-h h2 i{width:8px;height:8px;border-radius:99px;background:#4f9f73;display:block}
+.chat-sum{border:1px solid #eeddc2;background:linear-gradient(180deg,#fffdf8,#fdf5e8);border-radius:14px;padding:11px 12px;cursor:pointer}
+.chat-sum .cs-h{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--sub);font-weight:800;letter-spacing:-.2px}
+.chat-sum .cs-h b{font-size:12px;color:var(--brown);font-weight:900}
+.chat-sum p{margin:5px 0 0;font-size:13px;font-weight:700;line-height:1.6;color:var(--ink);white-space:pre-wrap;word-break:break-word;letter-spacing:-.3px}
+.chat-sum .cs-toggle{display:block;margin-top:7px;font-size:10.5px;font-weight:800;color:#8a4b00}
+.chat-body{display:none;margin-top:10px}
+.chat-body.open{display:block}
+.chatlist{max-height:min(52vh,460px);overflow-y:auto;padding:4px 2px 2px;display:flex;flex-direction:column;gap:9px}
+.cmsg{display:flex;flex-direction:column;gap:3px;max-width:88%}
+.cmsg.me{align-self:flex-end;align-items:flex-end}
+.cmsg .cwho{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;color:var(--sub);letter-spacing:-.2px}
+.cmsg .cbdg{display:inline-block;border-radius:999px;padding:2px 7px;font-size:9.5px;font-weight:900;color:#4a3a2c}
+.cmsg .cbub{padding:8px 11px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13px;line-height:1.62;white-space:pre-wrap;word-break:break-word;letter-spacing:-.2px}
+.cmsg.me .cbub{background:#fdf1dc;border-color:#eeddc2}
+.chat-empty{padding:20px 6px;text-align:center;color:var(--sub);font-size:12px;font-weight:700}
+.chat-form{display:flex;gap:6px;align-items:stretch;margin-top:10px}
+.chat-form select{border:1px solid var(--line2);background:#fffdf9;border-radius:12px;padding:0 6px;font-size:11.5px;font-weight:800;color:var(--ink2)}
+.chat-form textarea{flex:1;min-height:44px;max-height:120px;resize:vertical;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.5;font-family:inherit;color:var(--ink)}
+.chat-form button{border:0;border-radius:12px;padding:0 14px;background:var(--brown);color:#fff;font-size:12.5px;font-weight:900;letter-spacing:-.2px}
+.chat-form button:disabled{opacity:.6}
+.chat-meta{margin-top:8px;font-size:9.5px;font-weight:700;color:#b8a594;letter-spacing:-.2px}
+/* ============ 보고 아코디언 (2026-11-29) ============ */
+.rep{cursor:pointer}
+.rep .rb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep.open .rb b{white-space:pre-wrap;overflow:visible}
+.rep .chev{font-size:9px;font-weight:800;color:#b8a594;letter-spacing:-.2px}
+.rep .rdet{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line2)}
+.rep .rdet .dline{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-top:3px;font-size:10.5px;color:var(--sub);font-weight:700}
+.rep .rdet .dline b{color:var(--ink2)}
+.rep .rdet .dline .dtext{display:block;font-size:12px;line-height:1.62;color:var(--ink);white-space:pre-wrap;word-break:break-word;font-weight:800}
+.rep .rdet .dline .rd{color:#4f9f73}
 </style>
 </head>
 <body>
@@ -961,6 +998,10 @@ main{flex:1;padding:2px 16px 30px}
       <button data-act="tab" data-tab="home">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2"/></svg>
         본부
+      </button>
+      <button data-act="tab" data-tab="chat">
+        <svg viewBox="0 0 24 24"><path d="M20.5 12.4c0 4-3.8 7.2-8.5 7.2-1 0-2-.15-2.9-.42L4.6 20.8l1.2-3.5C4.3 16 3.5 14.3 3.5 12.4c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/><path d="M8.6 12.3h6.8M8.6 9.6h4.6"/></svg>
+        대화방
       </button>
       <button data-act="tab" data-tab="cal">
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4.5"/><path d="M8 3v4M16 3v4M3 10.5h18"/></svg>
@@ -1067,6 +1108,41 @@ main{flex:1;padding:2px 16px 30px}
         <div class="sec-h"><h2>대기 중인 결과</h2><span id="pendingSub"></span></div>
         <div class="card pending" id="pending"></div>
       </div>
+    </section>
+
+    <section class="view" id="view-chat">
+      <div class="card chatcard">
+        <div class="chat-h">
+          <h2><i></i>팀 대화방</h2>
+          <div class="bacts">
+            <button class="bact" data-act="chat-refresh" id="chatRefresh">새로고침</button>
+            <a class="bact" href="https://docs.google.com/spreadsheets/d/1sY9ijYn6q6hOWuFTCDpFpARRmkmw-v8JthVF_tVtzog/edit#gid=1797515758" target="_blank" rel="noopener">시트 열기 ↗</a>
+          </div>
+        </div>
+        <div class="chat-sum" id="chatSumBox" data-act="chat-toggle" role="button" tabindex="0" aria-label="요약 — 눌러서 전체 대화 펼치기">
+          <div class="cs-h"><b>요약</b><span id="chatSumMeta">불러오는 중…</span></div>
+          <p id="chatSumText">요약을 불러오는 중이에요</p>
+          <span class="cs-toggle" id="chatSumToggle">전체 대화 펼치기 ▾</span>
+        </div>
+        <div class="chat-body" id="chatBody">
+          <div class="chatlist" id="chatList"></div>
+        </div>
+        <div class="chat-form">
+          <select id="chatWho" aria-label="작성자">
+            <option value="캡틴" selected>캡틴</option>
+            <option value="대장">대장</option>
+            <option value="첫째">첫째</option>
+            <option value="둘째">둘째</option>
+            <option value="셋째">셋째</option>
+            <option value="넷째">넷째</option>
+            <option value="다섯째">다섯째</option>
+          </select>
+          <textarea id="chatInput" rows="2" placeholder="메시지 (Enter 전송 · Shift+Enter 줄바꿈)"></textarea>
+          <button data-act="chat-send" id="chatSend">전송</button>
+        </div>
+        <div class="chat-meta" id="chatMeta">불러오는 중…</div>
+      </div>
+      <p class="hint">캡틴과 여섯 피클이 함께 보는 대화방이에요 · Enter로 보내고, 위 요약을 누르면 전체 대화가 펼쳐져요 · 10초마다 새로 읽어요</p>
     </section>
 
     <section class="view" id="view-cal">
@@ -1966,6 +2042,7 @@ function renderMemos(){
    ========================================================= */
 var repView = { p:'all', unread:false, more:false };
 var REP_LIMIT = 5;
+var repOpen = {};
 
 function nowStamp(){
   var d = new Date();
@@ -2000,18 +2077,32 @@ function renderReports(){
   var show = repView.more ? all : all.slice(0, REP_LIMIT);
   var html = show.map(function(r){
     var p = person(r.pid);
+    var open = !!repOpen[r.id];
     var link = '';
     if(r.link){
       link = /^https?:/i.test(r.link)
         ? '<a href="' + esc(r.link) + '" target="_blank" rel="noopener">근거 링크 ↗</a>'
         : '<span>' + esc(r.link) + '</span>';
     }
-    return '<div class="rep' + (r.read ? ' read' : '') + '">'
+    var det = open
+      ? '<div class="rdet">'
+        + '<div class="dline"><span>담당</span><b>' + esc(p.name) + '</b><span>' + esc(p.role || '') + '</span></div>'
+        + '<div class="dline"><span>보고 ' + esc(repTime(r.at)) + '</span>'
+        +   (r.read && r.readAt ? '<span class="rd">' + esc(repTime(r.readAt)) + ' 읽음</span>' : '<span>안 읽음</span>')
+        + '</div>'
+        + (r.link ? '<div class="dline">' + link + '</div>' : '')
+        + '<div class="dline"><span class="dtext">' + esc(r.text) + '</span></div>'
+        + '</div>'
+      : '';
+    return '<div class="rep' + (r.read ? ' read' : '') + (open ? ' open' : '') + '" data-act="rep-toggle" data-rep="' + r.id + '">'
       + '<span class="rp" style="--c:' + p.c + '">' + p.id + '</span>'
       + '<div class="rb"><b>' + esc(r.text) + '</b>'
       +   '<div class="rm"><span>' + esc(repTime(r.at)) + '</span>'
       +   (r.read && r.readAt ? '<span class="rd">' + esc(repTime(r.readAt)) + ' 읽음</span>' : '')
-      +   link + '</div>'
+      +   link
+      +   '<span class="chev">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span>'
+      +   '</div>'
+      +   det
       + '</div>'
       + '<button class="rr' + (r.read ? ' on' : '') + '" data-act="rep-read" data-rep="' + r.id + '" aria-label="읽음 표시">✓</button>'
       + '</div>';
@@ -2333,6 +2424,7 @@ function switchTab(tab){
   if(v) v.classList.add('on');
   if(tab === 'report') renderReports();
   if(tab === 'tam') renderTam();
+  if(tab === 'chat') chatTabOpen();
 }
 
 document.addEventListener('click', function(ev){
@@ -2649,6 +2741,16 @@ document.addEventListener('click', function(ev){
     toast('결과를 추가했어요');
     return;
   }
+  if(act === 'rep-toggle'){
+    if(ev.target && ev.target.tagName === 'A') return;
+    var rtid = el.getAttribute('data-rep');
+    repOpen[rtid] = !repOpen[rtid];
+    renderReports();
+    return;
+  }
+  if(act === 'chat-send'){ chatSend(); return; }
+  if(act === 'chat-refresh'){ chatTabOpen(); return; }
+  if(act === 'chat-toggle'){ chatToggle(); return; }
   if(act === 'rep-read'){
     var rid = el.getAttribute('data-rep');
     (state.reports || []).forEach(function(r){
@@ -3509,6 +3611,155 @@ function usageInit(){
 }
 
 /* =========================================================
+   13-3) 팀 대화방 — 공용 시트 '대화방' 탭 (2026-11-29)
+   - 읽기: 공개 gviz(JSONP) · 쓰기: NOTICE_WRITE 웹앱 ?chat=1
+   - 대화방 gid 1797515758 · 대화방요약 gid 1435638740
+   ========================================================= */
+var CHAT = { gid:'1797515758', sumGid:'1435638740', rows:null, sum:null, busy:false, open:false, timer:null, at:'', sumAt:'' };
+var CHAT_COLOR = { '캡틴':'#f3d7a1', '대장':'#f4cd7c', '첫째':'#8ed4b8', '둘째':'#7cc9f0', '셋째':'#c7d98a', '넷째':'#f6a99e', '다섯째':'#c9bce9' };
+
+function chatWhoName(){
+  var sel = document.getElementById('chatWho');
+  return (sel && sel.value) || '캡틴';
+}
+function chatShortAt(at){
+  var m = String(at || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  return m ? ((+m[2]) + '/' + (+m[3]) + ' ' + m[4] + ':' + m[5]) : String(at || '');
+}
+function chatScrollBottom(){
+  var list = document.getElementById('chatList');
+  if(list) list.scrollTop = list.scrollHeight;
+}
+function chatRender(){
+  var body = document.getElementById('chatBody');
+  if(!body) return;
+  body.classList.toggle('open', !!CHAT.open);
+  var tgl = document.getElementById('chatSumToggle');
+  if(tgl) tgl.textContent = CHAT.open ? '대화 접기 ▴' : '전체 대화 펼치기 ▾';
+  var list = document.getElementById('chatList');
+  if(!list) return;
+  if(!CHAT.rows){ list.innerHTML = '<div class="chat-empty">대화를 불러오는 중이에요</div>'; return; }
+  var rows = CHAT.rows.slice(-300);
+  if(!rows.length){ list.innerHTML = '<div class="chat-empty">아직 대화가 없어요 — 첫 메시지를 남겨 보세요</div>'; return; }
+  var me = chatWhoName();
+  list.innerHTML = rows.map(function(r){
+    var at = String(r[0] || ''), who = String(r[1] || '').trim() || '대장', msg = String(r[2] || '');
+    var mine = who === me;
+    return '<div class="cmsg' + (mine ? ' me' : '') + '">'
+      + '<div class="cwho"><span class="cbdg" style="background:' + (CHAT_COLOR[who] || '#e6d7c3') + '">' + esc(who) + '</span><span>' + esc(chatShortAt(at)) + ' KST</span></div>'
+      + '<div class="cbub">' + esc(msg) + '</div>'
+      + '</div>';
+  }).join('');
+}
+function chatSumRender(){
+  var txt = document.getElementById('chatSumText');
+  var meta = document.getElementById('chatSumMeta');
+  if(!txt) return;
+  var sum = CHAT.sum;
+  if(sum && sum[1]){
+    txt.textContent = sum[1];
+    if(meta) meta.textContent = (sum[2] ? sum[2] + ' · ' : '') + chatShortAt(sum[0]) + ' 갱신';
+  } else {
+    txt.textContent = '아직 요약이 없어요 — 아래로 대화를 펼쳐서 전체 내용을 볼 수 있어요';
+    if(meta) meta.textContent = CHAT.at ? '대화 ' + chatShortAt(CHAT.at) + ' 기준' : '불러오는 중…';
+  }
+}
+function chatLoad(force){
+  if(CHAT.busy) return;
+  CHAT.busy = true;
+  gvizLoad(CHAT.gid, '시각', function(rows){
+    CHAT.busy = false;
+    CHAT.rows = rows;
+    CHAT.at = nowLabel();
+    chatRender();
+    var m = document.getElementById('chatMeta');
+    if(m) m.textContent = '마지막 새로고침 ' + CHAT.at + ' · 공용 시트에서 읽음' + (rows.length ? ' · ' + rows.length + '개' : '');
+    chatSumRender();
+  }, function(){
+    CHAT.busy = false;
+    var m = document.getElementById('chatMeta');
+    if(m) m.textContent = '대화를 읽지 못했어요 — 잠시 뒤 다시 시도할게요';
+  });
+}
+function chatSumLoad(){
+  gvizLoad(CHAT.sumGid, '갱신시각', function(rows){
+    CHAT.sum = rows[0] || null;
+    chatSumRender();
+  }, function(){ chatSumRender(); });
+}
+function chatToggle(){
+  CHAT.open = !CHAT.open;
+  chatRender();
+  if(CHAT.open) chatScrollBottom();
+}
+function chatSend(){
+  var ta = document.getElementById('chatInput');
+  if(!ta) return;
+  var msg = (ta.value || '').trim();
+  if(!msg){ toast('보낼 메시지를 적어 주세요'); return; }
+  var who = chatWhoName();
+  var btn = document.getElementById('chatSend');
+  if(btn){ btn.disabled = true; btn.textContent = '보내는 중'; }
+  var cb = '__chatAck' + (+new Date()).toString(36);
+  var sc = document.createElement('script');
+  var done = false;
+  var timer = setTimeout(function(){ finish(null); }, 15000);
+  function finish(res){
+    if(done) return;
+    done = true;
+    clearTimeout(timer);
+    try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+    if(btn){ btn.disabled = false; btn.textContent = '전송'; }
+    if(res && res.ok && res.saved){
+      ta.value = '';
+      CHAT.open = true;
+      CHAT.rows = (res.rows || []).map(function(r){ return [r.at, r.sender, r.message]; });
+      chatRender();
+      chatScrollBottom();
+      var m = document.getElementById('chatMeta');
+      if(m) m.textContent = '보냄 · ' + (res.at || '') + ' KST · 공용 시트에 저장됨';
+      toast('대화방에 남겼어요');
+    } else {
+      toast('보내지 못했어요 — 잠시 뒤 다시 시도해 주세요');
+    }
+  }
+  window[cb] = function(res){ finish(res); };
+  sc.onerror = function(){ finish(null); };
+  sc.src = NOTICE_WRITE + '?chat=1&sender=' + encodeURIComponent(who)
+    + '&message=' + encodeURIComponent(msg) + '&limit=300'
+    + '&callback=' + cb + '&_=' + (+new Date());
+  document.body.appendChild(sc);
+}
+function chatTabOpen(){
+  chatSumLoad();
+  chatLoad();
+  chatRender();
+}
+function chatInit(){
+  var inp = document.getElementById('chatInput');
+  if(inp){
+    inp.addEventListener('keydown', function(ev){
+      if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); chatSend(); }
+    });
+  }
+  var box = document.getElementById('chatSumBox');
+  if(box){
+    box.addEventListener('keydown', function(ev){
+      if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); chatToggle(); }
+    });
+  }
+  if(CHAT.timer) clearInterval(CHAT.timer);
+  CHAT.timer = setInterval(function(){
+    if(document.hidden) return;
+    var v = document.getElementById('view-chat');
+    if(!v || !v.classList.contains('on')) return;
+    chatLoad();
+    if(!CHAT.sum) chatSumLoad();
+  }, 10000);
+}
+
+/* =========================================================
    14) 시작
    ========================================================= */
 function boot(){
@@ -3531,6 +3782,7 @@ function boot(){
   initBoard();
   initTam();
   noticeInit();
+  chatInit();
   loadRoutines(true);
   setInterval(function(){ loadRoutines(true); }, 60000);
   /* 상태 알약의 시각은 1분마다 다시 맞춥니다 */
