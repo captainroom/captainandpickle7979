@@ -612,9 +612,9 @@ main{flex:1;padding:2px 16px 30px}
 .dots{display:flex;gap:2px;height:5px;align-items:center}
 .dots i{width:4px;height:4px;border-radius:50%;display:block}
 /* 체험단 전용 달력 — 셀 안 일정 칩 · 범례 · 일자 목록 (2026-11-29) */
-.cell{min-height:56px;padding:4px 1px 4px;gap:2px}
+.cell{min-height:56px;padding:4px 1px 4px;gap:2px;min-width:0;overflow:hidden}
 .cell .cev{
-  display:block;width:100%;font-size:7.5px;font-weight:800;line-height:1.35;
+  display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:7.5px;font-weight:800;line-height:1.35;
   border-radius:4px;padding:0 2px;letter-spacing:-.3px;text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
