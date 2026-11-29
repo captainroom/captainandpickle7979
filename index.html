@@ -799,6 +799,13 @@ main{flex:1;padding:2px 16px 30px}
 .tm .tdue b{font-weight:800;color:#a2691f}
 .td{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.55;margin-top:3px;letter-spacing:-.25px;word-break:break-word}
 .tsn{font-size:10px;font-weight:600;color:#a2907d;line-height:1.5;margin-top:3px;letter-spacing:-.2px;word-break:break-word}
+/* 이용 가능 요일 — 평일만 / 휴일(주말·공휴일)만 일 때 제목 옆에 빨간 라벨 */
+.tday{
+  display:inline-block;margin-left:5px;padding:2px 5px;border-radius:6px;
+  font-size:9px;font-weight:800;line-height:1.15;letter-spacing:-.2px;
+  vertical-align:1.5px;white-space:nowrap;
+  color:#dc2626;background:#fdecec;border:1px solid #f6c9c9;
+}
 .chb{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
 .chb .ch{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:#a4968a;background:#f8f2e9;border:1px solid #efe4d4;border-radius:999px;padding:1px 6px;letter-spacing:-.2px;white-space:nowrap;text-decoration:none;cursor:pointer}
 .chb .ch i{font-style:normal;font-size:9px;color:#c3b4a0}
@@ -3170,6 +3177,99 @@ function tamCounts(){
   c.all = c.go + c.cancel + c.done;
   return c;
 }
+/* 체험단 이용 가능 요일 — 평일만인지 휴일(주말·공휴일)만인지 헷갈리지 않게 제목 옆에 표시한다.
+   기준: 평일만(주중·평일·월~금·월~목 등) → '평일'
+        휴일만(주말·휴일·토·일 등) → '휴일'
+        매일 가능하거나 평일·휴일 둘 다 가능(매일·토·화 제외·조율 등) → 표시하지 않음
+   시트 '방문 가능일'(G열)을 먼저 읽고, 비어 있으면 '비고'(I열), 그래도 없으면
+   아래 매장명·캠페인번호 매핑을 쓴다. */
+var TAM_DAY_MAP = {
+  '오덕새 커피오마카세': '평일',
+  '다이얼유 화상영어 정규수업 4회': '평일',
+  '다이얼유 화상영어': '평일',
+  '밀리움 베이커리카페': '평일',
+  '에이바헤어 장위동점': '평일',
+  '지리산': '평일',
+  '블링스왁싱 노원점': '평일',
+  '고메즈 번동점': '평일',
+  '밸류브릿지 보험점검': '평일',
+  '소보심 사가정': '휴일'
+};
+/* 포포몬·강남맛집 캠페인 번호로도 같은 값을 찾는다 (매장명이 바뀌어도 유지) */
+var TAM_DAY_MAP_ID = {
+  '348234': '평일', // 오덕새 커피오마카세
+  '2358471': '평일', // 다이얼유 화상영어 정규수업
+  '1613333': '평일', // 밀리움 베이커리카페
+  '2363614': '평일', // 에이바헤어 장위동점
+  '2364777': '평일', // 지리산
+  '2365606': '평일', // 블링스왁싱 노원점
+  '2362646': '평일', // 고메즈 번동점
+  '1549028': '평일', // 밸류브릿지 보험점검
+  '350600': '휴일'   // 소보심 사가정
+};
+function tamDayText(v){
+  var s = String(v == null ? '' : v);
+  s = s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+  return s.replace(/[–—−]/g, '~').replace(/\s*~\s*/g, '~');
+}
+/* '토·화 제외', '주말·공휴일 불가', '일요일 휴무' 처럼 요일을 빼는 말은 지운다.
+   지운 말이 주말 전체(주말·공휴일)나 평일 전체(평일·주중)를 가리키면 그 반대만 가능한 것으로 본다. */
+function tamDayStrip(t){
+  var weAll = false, wdAll = false;
+  var text = t.replace(/([가-힣0-9:·,~ ]{1,18}?)\s*(제외|불가|휴무|안\s?됨)/g, function(m, seg){
+    if(/주말|공휴일|휴일|토·?일|토,일|주6일/.test(seg)) weAll = true;
+    if(/평일|주중|월~금|월~토/.test(seg)) wdAll = true;
+    return ' ';
+  });
+  return { text:text, weAll:weAll, wdAll:wdAll };
+}
+/* 비고에서 요일과 상관없는 문장(답변·문의 대기 등)은 빼고 본다 */
+function tamDayNoteText(v){
+  return tamDayText(v).split('·').filter(function(cl){
+    return !/답변|문의|응답|연락|메시지|채팅/.test(cl);
+  }).join(' · ');
+}
+function tamDaySignal(t){
+  return /매일|주중|평일|주말|휴일|요일|월|화|수|목|금|토|일/.test(t);
+}
+function tamDayVerdict(t0){
+  var t = tamDayText(t0);
+  /* 주말에 쉬는 곳 = 평일만 / 평일에 쉬는 곳 = 휴일만 */
+  if(/주말\s*휴무|토·?일\s*휴무|토요일·?일요일\s*휴무/.test(t)) return '평일';
+  if(/평일\s*휴무|주중\s*휴무/.test(t)) return '휴일';
+  var st = tamDayStrip(t);
+  var s = st.text;
+  if(/매일/.test(s)) return '';
+  var wd = /주중|평일|월~금|월~목|월~토|화~금|화~토|수~금|월·화·수·목|월,화,수,목/.test(s);
+  var we = /주말|휴일|토·일|토,일|토일|토\/일|토요일|일요일|주6일/.test(s);
+  if(wd && !we) return '평일';
+  if(we && !wd) return '휴일';
+  if(!wd && !we){
+    if(st.weAll && !st.wdAll) return '평일';
+    if(st.wdAll && !st.weAll) return '휴일';
+  }
+  return '';
+}
+function tamDayLabel(r){
+  var g = tamDayText(r[6]);
+  if(tamDaySignal(g)) return tamDayVerdict(g);
+  var n = tamDayNoteText(r[8]);
+  if(tamDaySignal(n)){
+    var v = tamDayVerdict(n);
+    if(v) return v;
+  }
+  var nm = tamDayText(r[3]);
+  if(TAM_DAY_MAP[nm]) return TAM_DAY_MAP[nm];
+  var ids = String(r[9] || '').match(/\d{5,8}/g) || [];
+  for(var i = 0; i < ids.length; i++){
+    if(TAM_DAY_MAP_ID[ids[i]]) return TAM_DAY_MAP_ID[ids[i]];
+  }
+  return '';
+}
+function tamDayBadge(r){
+  var lab = tamDayLabel(r);
+  return lab ? '<span class="tday">' + lab + '</span>' : '';
+}
 function tamRowHTML(r, i){
   var cat = tamCat(r[1]);
   var cls = 'c-' + cat;
@@ -3186,6 +3286,7 @@ function tamRowHTML(r, i){
     +     (place
             ? '<a class="ttl" href="' + esc(place) + '" target="_blank" rel="noopener">' + title + '<i>↗</i></a>'
             : title)
+    +     tamDayBadge(r)
     +   '</div>'
     +   '<div class="chb">'
     +     ['플랫폼 등록','블로그','클립','인스타','릴스','스레드'].map(function(nm, ci){
