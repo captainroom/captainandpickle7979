@@ -96,7 +96,7 @@ a{color:inherit}
   white-space:nowrap;
 }
 .tabs button svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-/* 다섯 탭이 좁은 폰 폭에서도 한 줄에 들어가도록 */
+/* 여섯 탭이 좁은 폰 폭에서도 한 줄에 들어가도록 */
 @media (max-width:430px){
   .tabs button svg{display:none}
   .tabs button{font-size:11px;letter-spacing:-.5px;gap:0}
@@ -1007,7 +1007,10 @@ main{flex:1;padding:2px 16px 30px}
 .pdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0;
   box-shadow:0 0 0 1.5px rgba(255,255,255,.85), 0 1px 2px rgba(90,60,30,.18)}
 .seatmat{position:absolute;transform:translate(-50%,-50%);z-index:1;pointer-events:none;border-radius:50%;
-  background:radial-gradient(closest-side, var(--rc), rgba(255,255,255,0) 78%);opacity:.55}
+  background:radial-gradient(closest-side, var(--rc) 6%, rgba(255,255,255,0) 76%);opacity:.62}
+.deskband{position:absolute;z-index:1;pointer-events:none;border-radius:0 0 4px 4px;
+  background:linear-gradient(180deg, var(--rc), var(--rc));opacity:.55;
+  box-shadow:0 1px 2px rgba(90,60,30,.18)}
 .seat .num{border-color:var(--rc,var(--c))}
 .pcard{position:relative;overflow:hidden;--rc:#e6d7c3}
 .pcard::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:3.5px;border-radius:0 3px 3px 0;
@@ -1114,7 +1117,7 @@ main{flex:1;padding:2px 16px 30px}
       <div class="sec">
         <div class="card notice" id="noticeCard">
           <h3><i></i>전체 공지</h3>
-          <textarea id="noticeBox" placeholder="다섯이 함께 보는 공지를 적어 두세요"></textarea>
+          <textarea id="noticeBox" placeholder="일곱이 함께 보는 공지를 적어 두세요"></textarea>
           <div class="nsync" id="noticeSync">공용 시트와 연결하는 중…</div>
         </div>
       </div>
@@ -1642,6 +1645,17 @@ function renderScene(){
       hot.style.width = d.w + '%';
       hot.style.height = d.h + '%';
       scene.appendChild(hot);
+
+      if(p.rc){
+        var band = document.createElement('span');
+        band.className = 'deskband';
+        band.style.setProperty('--rc', p.rc);
+        band.style.left = (d.x + d.w * 0.10) + '%';
+        band.style.top = (d.y + d.h * 0.90) + '%';
+        band.style.width = (d.w * 0.80) + '%';
+        band.style.height = (d.h * 0.075) + '%';
+        scene.appendChild(band);
+      }
     }
 
     var s = SEAT[p.id];
@@ -2502,7 +2516,7 @@ function routineStat(status){
   return 'wait';
 }
 function routineWhen(at){
-  var m = String(at || '').match(/^\d{4}-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  var m = String(at || '').match(/^\d{4}-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/);
   return m ? ((+m[1]) + '/' + (+m[2]) + ' ' + m[3] + ':' + m[4]) : String(at || '');
 }
 function renderRoutines(){
