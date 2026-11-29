@@ -799,13 +799,18 @@ main{flex:1;padding:2px 16px 30px}
 .tm .tdue b{font-weight:800;color:#a2691f}
 .td{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.55;margin-top:3px;letter-spacing:-.25px;word-break:break-word}
 .tsn{font-size:10px;font-weight:600;color:#a2907d;line-height:1.5;margin-top:3px;letter-spacing:-.2px;word-break:break-word}
-/* 이용 가능 요일 — 평일만 / 휴일(주말·공휴일)만 일 때 제목 옆에 빨간 라벨 */
+/* 이용 가능 요일 — 평일만(파랑) / 평일·휴일 모두(매일, 보라) / 휴일만(빨강) */
 .tday{
   display:inline-block;margin-left:5px;padding:2px 5px;border-radius:6px;
   font-size:9px;font-weight:800;line-height:1.15;letter-spacing:-.2px;
   vertical-align:1.5px;white-space:nowrap;
-  color:#dc2626;background:#fdecec;border:1px solid #f6c9c9;
 }
+.tday.tday-wd{color:#2563eb;background:#eff6ff;border:1px solid #bfdbfe}
+.tday.tday-all{color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe}
+.tday.tday-we{color:#dc2626;background:#fef2f2;border:1px solid #fecaca}
+/* 방문 예약 일시 — 확정된 미래 예약만 제목 아래 굵은 글씨(기본 잉크색)로 */
+.tbook{margin-top:3px;font-size:10px;font-weight:700;color:#3f342c;letter-spacing:-.2px}
+.tbook b{font-weight:800}
 .chb{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
 .chb .ch{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:#a4968a;background:#f8f2e9;border:1px solid #efe4d4;border-radius:999px;padding:1px 6px;letter-spacing:-.2px;white-space:nowrap;text-decoration:none;cursor:pointer}
 .chb .ch i{font-style:normal;font-size:9px;color:#c3b4a0}
@@ -3177,10 +3182,11 @@ function tamCounts(){
   c.all = c.go + c.cancel + c.done;
   return c;
 }
-/* 체험단 이용 가능 요일 — 평일만인지 휴일(주말·공휴일)만인지 헷갈리지 않게 제목 옆에 표시한다.
-   기준: 평일만(주중·평일·월~금·월~목 등) → '평일'
-        휴일만(주말·휴일·토·일 등) → '휴일'
-        매일 가능하거나 평일·휴일 둘 다 가능(매일·토·화 제외·조율 등) → 표시하지 않음
+/* 체험단 이용 가능 요일 — 제목 옆 배지
+   평일만(주중·평일·월~금 등) → 파랑 '평일'
+   휴일(주말·공휴일)만 → 빨강 '휴일'
+   평일·휴일 모두 가능(매일, 토·화 제외, 목·12~14시 제외 매일 등) → 보라 '매일'
+   조율만 적혀 요일을 알 수 없는 건·취소 건은 배지를 비워 둔다.
    시트 '방문 가능일'(G열)을 먼저 읽고, 비어 있으면 '비고'(I열), 그래도 없으면
    아래 매장명·캠페인번호 매핑을 쓴다. */
 var TAM_DAY_MAP = {
@@ -3193,7 +3199,9 @@ var TAM_DAY_MAP = {
   '블링스왁싱 노원점': '평일',
   '고메즈 번동점': '평일',
   '밸류브릿지 보험점검': '평일',
-  '소보심 사가정': '휴일'
+  '소보심 사가정': '휴일',
+  '모노무드 랩': '매일',
+  '안경박사 공릉점': '매일'
 };
 /* 포포몬·강남맛집 캠페인 번호로도 같은 값을 찾는다 (매장명이 바뀌어도 유지) */
 var TAM_DAY_MAP_ID = {
@@ -3205,23 +3213,29 @@ var TAM_DAY_MAP_ID = {
   '2365606': '평일', // 블링스왁싱 노원점
   '2362646': '평일', // 고메즈 번동점
   '1549028': '평일', // 밸류브릿지 보험점검
-  '350600': '휴일'   // 소보심 사가정
+  '350600': '휴일',  // 소보심 사가정
+  '352557': '매일',  // 모노무드 랩 (토·화 제외)
+  '2363150': '매일'  // 안경박사 공릉점 (목·12~14시 제외 매일)
 };
+/* 취소된 건에는 방문 요일 배지를 붙이지 않는다 (셋째(@no_3) 2026-11-29 확정) */
+var TAM_DAY_HIDE_CANCEL = true;
 function tamDayText(v){
   var s = String(v == null ? '' : v);
   s = s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
   return s.replace(/[–—−]/g, '~').replace(/\s*~\s*/g, '~');
 }
 /* '토·화 제외', '주말·공휴일 불가', '일요일 휴무' 처럼 요일을 빼는 말은 지운다.
-   지운 말이 주말 전체(주말·공휴일)나 평일 전체(평일·주중)를 가리키면 그 반대만 가능한 것으로 본다. */
+   지운 말이 주말 전체(주말·공휴일·금~일)나 평일 전체(평일·주중)를 가리키면 그 반대만 가능한 것으로 보고,
+   일부 요일만 뺀 것이면 평일·휴일 둘 다 가능(매일)으로 본다. */
 function tamDayStrip(t){
-  var weAll = false, wdAll = false;
+  var weAll = false, wdAll = false, excl = false;
   var text = t.replace(/([가-힣0-9:·,~ ]{1,18}?)\s*(제외|불가|휴무|안\s?됨)/g, function(m, seg){
-    if(/주말|공휴일|휴일|토·?일|토,일|주6일/.test(seg)) weAll = true;
+    excl = true;
+    if(/주말|공휴일|휴일|토·?일|토,일|금\s*[~·,]\s*일|금·?토·?일/.test(seg)) weAll = true;
     if(/평일|주중|월~금|월~토/.test(seg)) wdAll = true;
     return ' ';
   });
-  return { text:text, weAll:weAll, wdAll:wdAll };
+  return { text:text, weAll:weAll, wdAll:wdAll, excl:excl };
 }
 /* 비고에서 요일과 상관없는 문장(답변·문의 대기 등)은 빼고 본다 */
 function tamDayNoteText(v){
@@ -3239,18 +3253,25 @@ function tamDayVerdict(t0){
   if(/평일\s*휴무|주중\s*휴무/.test(t)) return '휴일';
   var st = tamDayStrip(t);
   var s = st.text;
-  if(/매일/.test(s)) return '';
+  if(/매일|주6일/.test(s)) return '매일';
   var wd = /주중|평일|월~금|월~목|월~토|화~금|화~토|수~금|월·화·수·목|월,화,수,목/.test(s);
-  var we = /주말|휴일|토·일|토,일|토일|토\/일|토요일|일요일|주6일/.test(s);
-  if(wd && !we) return '평일';
-  if(we && !wd) return '휴일';
-  if(!wd && !we){
-    if(st.weAll && !st.wdAll) return '평일';
-    if(st.wdAll && !st.weAll) return '휴일';
+  var we = /주말|휴일|토·일|토,일|토일|토\/일|토요일|일요일/.test(s);
+  if(wd && we) return '매일';           /* 평일도 되고 주말도 되는 곳 */
+  if(wd) return '평일';
+  if(we) return '휴일';
+  if(st.weAll && !st.wdAll) return '평일';
+  if(st.wdAll && !st.weAll) return '휴일';
+  if(st.excl) return '매일';            /* 주말 전체도 평일 전체도 아니게 일부 요일만 뺀 경우 */
+  /* '수·목 14:00~18:00', '매주 화요일 10:00' 처럼 요일을 나열한 짧은 문구 */
+  var dl = s.match(/^(?:매주\s*)?([월화수목금토일][월화수목금토일·,\s]{0,16}?)\s*(?:요일)?\s*\d{1,2}\s*[:시]/);
+  if(dl){
+    if(/[토일]/.test(dl[1]) && !/[월화수목금]/.test(dl[1])) return '휴일';
+    return '평일';
   }
   return '';
 }
 function tamDayLabel(r){
+  if(TAM_DAY_HIDE_CANCEL && /취소/.test(String(r[1] || ''))) return '';
   var g = tamDayText(r[6]);
   if(tamDaySignal(g)) return tamDayVerdict(g);
   var n = tamDayNoteText(r[8]);
@@ -3268,7 +3289,52 @@ function tamDayLabel(r){
 }
 function tamDayBadge(r){
   var lab = tamDayLabel(r);
-  return lab ? '<span class="tday">' + lab + '</span>' : '';
+  if(!lab) return '';
+  var cls = lab === '매일' ? ' tday-all' : (lab === '휴일' ? ' tday-we' : ' tday-wd');
+  return '<span class="tday' + cls + '">' + lab + '</span>';
+}
+/* 방문 예약 일시 — 확정된 '미래' 방문만 제목 아래 굵은 글씨로 보여 준다.
+   시트 '방문 가능일'·'비고'에서 '12/06(일) 11:00 예약', '예약: 12/06(일) 11:00',
+   '예약확정 12/06(일) 11:00' 같은 문구를 찾는다. 이미 방문 완료한 건, '예약 가능'·'예약 필수'·'예약 조율'처럼
+   확정이 아닌 말, 오늘이나 지난 날짜는 표시하지 않는다. */
+var TAM_BOOK_MAP = {};   /* 시트에 아직 안 적힌 확정 예약을 매장명으로 직접 넣을 자리 (예: '모노무드 랩': '12/06(일) 11:00') */
+function tamBookFuture(m, d){
+  var n = new Date();
+  var tm = n.getMonth() + 1, td = n.getDate();
+  if(m > tm) return true;
+  if(m === tm) return d > td;
+  return (tm - m) >= 6;   /* 12월에 본 1월처럼 해를 넘기는 날짜 */
+}
+function tamBookWhen(m0, d0, dow, hh, mm){
+  var m = parseInt(m0, 10), d = parseInt(d0, 10);
+  if(!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return '';
+  if(!tamBookFuture(m, d)) return '';
+  var time = '';
+  if(hh != null && hh !== ''){
+    var h = parseInt(hh, 10);
+    if(h >= 0 && h <= 24){
+      time = ' ' + ('0' + h).slice(-2) + ':' + (mm != null && mm !== '' ? ('0' + parseInt(mm, 10)).slice(-2) : '00');
+    }
+  }
+  return ('0' + m).slice(-2) + '/' + ('0' + d).slice(-2) + (dow ? '(' + dow + ')' : '') + time;
+}
+function tamBookText(r){
+  if(/취소/.test(String(r[1] || ''))) return '';        /* 취소 건은 예약 표시 없음 */
+  var nm = tamDayText(r[3]);
+  if(TAM_BOOK_MAP[nm]) return TAM_BOOK_MAP[nm];
+  var t = tamDayText(r[6] + ' · ' + r[8]);
+  if(/방문\s*완료/.test(t)) return '';                  /* 이미 다녀온 건 */
+  var a = t.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\(([월화수목금토일])\)(?:\s*(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?)?\s*(?:에\s*)?(?:방문\s*)?예약(?!\s*가능)/);
+  if(a) return tamBookWhen(a[1], a[2], a[3], a[4], a[5]);
+  var b = t.match(/예약\s*확정\s*[:：]?\s*(?:(\d{1,2})\s*\/\s*(\d{1,2})\s*\(([월화수목금토일])\))?(?:\s*(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?)?/);
+  if(b && b[1]) return tamBookWhen(b[1], b[2], b[3], b[4], b[5]);
+  var c = t.match(/예약\s*[:：]\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*\(([월화수목금토일])\)(?:\s*(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?)?/);
+  if(c) return tamBookWhen(c[1], c[2], c[3], c[4], c[5]);
+  return '';
+}
+function tamBookLine(r){
+  var s = tamBookText(r);
+  return s ? '<div class="tbook">📅 <b>방문 예약</b>: ' + esc(s) + '</div>' : '';
 }
 function tamRowHTML(r, i){
   var cat = tamCat(r[1]);
@@ -3288,6 +3354,7 @@ function tamRowHTML(r, i){
             : title)
     +     tamDayBadge(r)
     +   '</div>'
+    +   tamBookLine(r)
     +   '<div class="chb">'
     +     ['플랫폼 등록','블로그','클립','인스타','릴스','스레드'].map(function(nm, ci){
             var v = String(r[11 + ci] || '').trim();
