@@ -843,6 +843,12 @@ main{flex:1;padding:2px 16px 30px}
 .ttl:active{opacity:.7}
 .ttl i{font-style:normal;font-size:9.5px;font-weight:800;color:#a2691f;margin-left:2px;vertical-align:1px}
 .tm .tplat{color:#8a6a3f;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+/* 취소 건은 길게 쓰지 않고 '취소 업체' 아래 업체 이름만 적어요 (캡틴 지시 2026-11-30) */
+.tam-cancel{margin-top:4px;padding:12px 0 2px;border-top:1px dashed #f0dfd8}
+.tam-cancel-h{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#8a4a3a;letter-spacing:-.2px}
+.tam-cancel-h i{width:6px;height:6px;border-radius:50%;background:#e0b7ae;display:inline-block}
+.tam-cancel-names{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 5px}
+.tam-cancel-names li{font-size:10.5px;font-weight:700;color:#8a6a5f;background:#fbf2ef;border:1px solid #f0ded8;border-radius:999px;padding:2px 8px;letter-spacing:-.2px;word-break:break-word}
 .tam-empty{text-align:center;padding:26px 14px 22px}
 .tam-empty b{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);letter-spacing:-.3px}
 .tam-empty span{display:block;margin-top:6px;font-size:10.5px;font-weight:700;color:var(--sub);line-height:1.6;letter-spacing:-.2px}
@@ -903,6 +909,9 @@ main{flex:1;padding:2px 16px 30px}
 .foot{padding:6px 16px 28px;text-align:center}
 .foot span{font-size:9.5px;color:#b8a594;font-weight:700}
 .foot b{font-weight:800;color:#a8917d}
+.foot .footset{margin-top:4px;padding:2px 6px;border:0;background:none;font:inherit;font-size:9.5px;
+  font-weight:800;color:#b8a594;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.foot .footset:active{opacity:.6}
 /* ============ 공용 보드 (구글 시트 연동) ============ */
 .board{padding:14px 14px 9px}
 .board-h{display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap}
@@ -1279,7 +1288,7 @@ main{flex:1;padding:2px 16px 30px}
         <div class="rep-top tam-filters" id="tamFilters">
           <button class="rf on" data-act="tam-filter" data-f="all">전체</button>
           <button class="rf" data-act="tam-filter" data-f="go"><i style="background:#f4cd7c"></i>선정·진행중</button>
-          <button class="rf" data-act="tam-filter" data-f="cancel"><i style="background:#e0b7ae"></i>취소요청중</button>
+          <button class="rf" data-act="tam-filter" data-f="cancel"><i style="background:#e0b7ae"></i>취소</button>
           <button class="rf" data-act="tam-filter" data-f="done"><i style="background:#8ed4b8"></i>리뷰완료</button>
         </div>
       </div>
@@ -1291,6 +1300,7 @@ main{flex:1;padding:2px 16px 30px}
 
   <div class="foot">
     <span>할 일을 추가하면 <b>공용 시트(지시)</b>에도 함께 저장돼 피클들이 바로 확인해요 · 공용 지시·보고판은 구글 시트에서 읽어요</span>
+    <br><button class="footset" data-act="write-url-set" aria-label="이 기기에 시트 저장 주소 설정">⚙ 이 기기 저장 주소</button>
   </div>
 </div>
 
@@ -1941,7 +1951,7 @@ function renderChannels(){
    9-1) 오늘 업로드 체크 — 공용 시트 '채널' 탭 (2026-11-29)
    · 한 줄 = 날짜 / 채널키(빵꿀잼_유튜브 …) / 상태(완료·대기) / 갱신시각 / 메모
    · 읽기: 구글 시트 gviz(JSONP) 45초마다
-   · 쓰기: NOTICE_WRITE 웹앱 ?channel=1
+   · 쓰기: 이 기기 저장 주소(writeUrl('notice')) 웹앱 ?channel=1
    · 날짜가 오늘(KST)이 아니면 자동으로 미체크
    ========================================================= */
 var UPLOAD = { gid:'', busy:false, map:{}, at:null, ok:false, pend:{}, stamp:{}, timer:null, seq:0 };
@@ -2023,7 +2033,9 @@ function uploadGidFetch(cb){
     else { fin(false); }
   };
   sc.onerror = function(){ fin(false); };
-  sc.src = NOTICE_WRITE + '?ping=1&callback=' + cbn + '&_=' + (+new Date());
+  var wurl = writeUrl('notice', false);
+  if(!wurl){ fin(false); return; }
+  sc.src = wurl + '?ping=1&callback=' + cbn + '&_=' + (+new Date());
   document.body.appendChild(sc);
   setTimeout(function(){ fin(false); }, 12000);
 }
@@ -2089,7 +2101,19 @@ function uploadWrite(key, done){
   }
   window[cbn] = function(res){ fin(res); };
   sc.onerror = function(){ fin(false); };
-  sc.src = NOTICE_WRITE + '?channel=1'
+  var wurl = writeUrl('notice', true);
+  if(!wurl){
+    clearTimeout(timer);
+    fin2 = true;
+    try{ delete window[cbn]; }catch(e){ window[cbn] = undefined; }
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+    delete UPLOAD.pend[key];
+    delete UPLOAD.stamp[key];
+    renderChannels();
+    toast('이 기기에 저장 주소가 없어 시트에는 저장하지 않았어요');
+    return;
+  }
+  sc.src = wurl + '?channel=1'
     + '&name=' + encodeURIComponent(key)
     + '&status=' + encodeURIComponent(done ? '완료' : '대기')
     + '&date=' + date
@@ -2339,11 +2363,85 @@ function addTask(pid, text){
   return true;
 }
 /* =========================================================
+   12-0) 시트 쓰기 주소 — 페이지 소스에 남기지 않습니다 (2026-11-30)
+   Apps Script 웹 앱 주소는 이 브라우저(localStorage)에만 저장하고,
+   공개 페이지 소스에는 두지 않아요. 저장된 주소가 없으면 읽기만 동작합니다.
+     pickle.captain.office.writeUrl1 — 지시·현황 시트 쓰기(할 일 저장, 사용량 탭 gid)
+     pickle.captain.office.writeUrl2 — 공지·채널·대화방 쓰기
+   하단 '⚙ 이 기기 저장 주소'에서 한 번만 넣으면 이 기기에서만 쓰기가 켜집니다.
+   ========================================================= */
+var WRITE_URL_KEYS = {
+  sheet: 'pickle.captain.office.writeUrl1',
+  notice: 'pickle.captain.office.writeUrl2'
+};
+var WRITE_URL_LABEL = { sheet:'지시·현황 시트', notice:'공지·채널·대화방' };
+var WRITE_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-\/]+\/exec(\?[^\s]*)?$/;
+function storedWriteUrl(which){
+  try{ return String(localStorage.getItem(WRITE_URL_KEYS[which]) || '').trim(); }
+  catch(e){ return ''; }
+}
+function saveWriteUrl(which, url){
+  try{
+    if(url) localStorage.setItem(WRITE_URL_KEYS[which], url);
+    else localStorage.removeItem(WRITE_URL_KEYS[which]);
+    return true;
+  }catch(e){ return false; }
+}
+function askWriteUrl(which){
+  var label = WRITE_URL_LABEL[which] || '시트';
+  var cur = storedWriteUrl(which);
+  var msg = '[이 기기 전용] ' + label + ' 저장 주소(Apps Script 웹 앱 URL)를 붙여넣어 주세요.\n'
+    + '이 브라우저에만 저장되고 페이지 소스에는 남지 않아요.\n'
+    + '비워 두고 확인을 누르면 이번 쓰기는 건너뜁니다.';
+  var v = null;
+  try{ v = window.prompt(msg, cur); }catch(e){ return ''; }
+  v = String(v == null ? '' : v).trim();
+  if(!v) return '';
+  if(!WRITE_URL_RE.test(v)){
+    toast('주소 형식이 맞지 않아 저장하지 않았어요 (…/macros/s/…/exec)');
+    return '';
+  }
+  if(!saveWriteUrl(which, v)){ toast('이 브라우저에 저장하지 못했어요'); return ''; }
+  toast(label + ' 저장 주소를 이 기기에 저장했어요');
+  return v;
+}
+/* 저장된 주소를 돌려줍니다. interactive면 없을 때 한 번 물어보고,
+   한 번 건너뛰면 이 화면을 새로 고치기 전까지는 다시 묻지 않아요. */
+var WRITE_URL_ASKED = {};
+function writeUrl(which, interactive){
+  var w = storedWriteUrl(which);
+  if(!w && interactive && !WRITE_URL_ASKED[which]){
+    w = askWriteUrl(which);
+    if(!w) WRITE_URL_ASKED[which] = true;
+  }
+  return w;
+}
+/* 하단 설정 버튼 — 두 주소를 한 번에 확인·변경 */
+function writeUrlSettings(){
+  var next = { sheet:storedWriteUrl('sheet'), notice:storedWriteUrl('notice') };
+  ['sheet','notice'].forEach(function(k){
+    var label = WRITE_URL_LABEL[k];
+    var msg = '[이 기기 전용] ' + label + ' 저장 주소\n'
+      + 'Apps Script 웹 앱 URL(…/macros/s/…/exec)을 붙여넣으세요.\n'
+      + '이 브라우저에만 저장됩니다. 비우고 확인을 누르면 이 기기에서 지웁니다.';
+    var v = null;
+    try{ v = window.prompt(msg, next[k]); }catch(e){ return; }
+    if(v === null) return;                     /* 취소 — 그대로 둠 */
+    v = String(v).trim();
+    if(!v){ if(saveWriteUrl(k, '')) next[k] = ''; return; }
+    if(!WRITE_URL_RE.test(v)){ toast(label + ' 주소 형식이 맞지 않아 그대로 두었어요'); return; }
+    if(saveWriteUrl(k, v)) next[k] = v;
+  });
+  if(next.sheet && next.notice) toast('두 저장 주소가 이 기기에 있어요 — 이 기기에서만 쓰기가 켜져요');
+  else if(next.sheet || next.notice) toast('한 쪽 저장 주소만 있어요 — 설정에서 나머지도 넣을 수 있어요');
+  else toast('저장된 주소가 없어요 — 읽기만 동작해요');
+}
+
+/* =========================================================
    12-1) 할 일 → 공용 시트(지시 탭)에 바로 저장
-   Apps Script 웹 앱(SHEET_WRITE)에 JSONP로 보내고,
+   Apps Script 웹 앱(이 기기 저장 주소 · writeUrl('sheet'))에 JSONP로 보내고,
    저장이 확인되면 공용 보드(지시)를 다시 읽어 옵니다.
    ========================================================= */
-var SHEET_WRITE = '';
 var sheetWriteSeq = 0;
 function sheetWriteTask(pid, text){
   text = (text || '').trim();
@@ -2368,7 +2466,9 @@ function sheetWriteTask(pid, text){
   }
   window[cb] = function(res){ finish(!!(res && res.ok)); };
   sc.onerror = function(){ finish(false); };
-  sc.src = SHEET_WRITE
+  var wurl = writeUrl('sheet', true);
+  if(!wurl){ finish(false); return; }
+  sc.src = wurl
     + '?target=' + encodeURIComponent(p ? p.name : '전체')
     + '&content=' + encodeURIComponent(text)
     + '&status=' + encodeURIComponent('대기')
@@ -2382,7 +2482,7 @@ function sheetWriteTask(pid, text){
    - 입력이 멈추면 1.6초 뒤 시트에 저장 (실패하면 이 기기에 두고 다시 시도)
    - 30초마다 시트 값을 읽어 옴 (입력 중이면 덮어쓰지 않음)
    ========================================================= */
-var NOTICE_WRITE = '';
+/* NOTICE_WRITE 주소는 12-0)의 writeUrl('notice')로 대체 — 페이지 소스에 URL을 두지 않습니다. */
 var NOTICE_GID = '1758749298';
 var noticeState = { pending:false, timer:null, seq:0, at:'', busy:false };
 
@@ -2400,6 +2500,11 @@ function noticeQueueSave(){
 function noticeFlush(){
   clearTimeout(noticeState.timer);
   var text = state.notice || '';
+  var wurl = writeUrl('notice', false);
+  if(!wurl){
+    noticeSyncLabel('이 기기 저장 주소가 없어 공지 시트 저장은 쉬어요 · 하단 ⚙ 이 기기 저장 주소에서 넣을 수 있어요', 'err');
+    return;
+  }
   var seq = ++noticeState.seq;
   var cb = '__noticeAck' + seq + '_' + (+new Date()).toString(36);
   var sc = document.createElement('script');
@@ -2424,7 +2529,7 @@ function noticeFlush(){
   }
   window[cb] = function(res){ finish(res); };
   sc.onerror = function(){ finish(false); };
-  sc.src = NOTICE_WRITE
+  sc.src = wurl
     + '?notice=1'
     + '&content=' + encodeURIComponent(text)
     + '&by=' + encodeURIComponent(PEOPLE[0].name)
@@ -2609,6 +2714,8 @@ document.addEventListener('click', function(ev){
     }
     return;
   }
+
+  if(act === 'write-url-set'){ writeUrlSettings(); return; }
 
   if(act === 'motion'){
     state.motion = !state.motion;
@@ -3240,7 +3347,7 @@ var TAM_SEED = [
   ["2", "리뷰완료", "포포몬", "소보심 사가정", "2만 원 상당 소보로빵", "2026-12-07", "주말(토·일) 11:00~20:00(월 휴무)", "010-3024-8430 필수", "중랑구 면목동 · 11/29 방문 후 리뷰 링크 제출 완료(포포몬 '제출 1') → 광고주 리뷰 확정 대기 · 리뷰 마감 12/07", "https://popomon.com/next/campaign/350600", "https://m.place.naver.com/restaurant/2021878905/home", "✓", "https://blog.naver.com/mioswan_/224496205077", "https://naver.me/IgMlBGwd", "", "https://www.instagram.com/reel/DgT36GANi1o/", "https://www.threads.com/@jinsim_swan/post/DgT4YInEnT5"],
   ["3", "선정·진행중", "포포몬", "다이나믹메이즈 인사동점", "1인 체험권(동반 1인 16,000원 별도)", "2026-12-09", "매일 10:00~19:00(입장 마감 18:00)", "010-8902-2388(전날 예약)", "11/29(일) 4명 무료입장 방문 완료 · 리뷰 링크 제출만 남음(제출기간 12/09까지) · 노쇼 시 전액 청구", "https://popomon.com/next/campaign/348286", "https://m.place.naver.com/attraction/36631598/home", "", "", "", "", "", ""],
   ["4", "선정·진행중", "포포몬", "인사동 런닝맨", "1인 입장권(1만 9천 원 상당)", "2026-12-09", "매일 10:00~19:00", "010-8902-2388", "11/29(일) 4명 무료입장 방문 완료 · 리뷰 링크 제출만 남음(제출기간 12/09까지)", "https://popomon.com/next/campaign/351722", "https://m.place.naver.com/attraction/34386470/home", "", "", "", "", "", ""],
-  ["5", "선정·진행중", "강남맛집", "다이얼유 화상영어 정규수업 4회", "원어민 화상영어 4회(회 30분)", "2026-12-11", "주중(월~금) 16~18시(초5 원준)", "010-8030-2374", "비대면 · 2회 이상 수업 후 리뷰 · 플레이스 없음", "https://xn--939au0g4vj8sq.net/cp/?id=2358471", "", "", "", "", "", "", ""],
+  ["5", "선정·진행중", "강남맛집", "다이얼유 화상영어 정규수업 4회", "원어민 화상영어 4회(회 30분)", "2026-12-11", "주중(월~금) 16~18시(초5 자녀)", "010-8030-2374", "비대면 · 2회 이상 수업 후 리뷰 · 플레이스 없음", "https://xn--939au0g4vj8sq.net/cp/?id=2358471", "", "", "", "", "", "", ""],
   ["6", "선정·진행중", "포포몬", "모노무드 랩", "16만 원 상당 프로필 촬영권 1컨셉", "2026-12-11", "토·화 제외 11:00~", "010-5252-8426 필수", "노원구 하계역 도보 8분 · 6개월 유지", "https://popomon.com/next/campaign/352557", "https://m.place.naver.com/place/1532736210/home", "", "", "", "", "", ""],
   ["7", "리뷰완료", "디너의여왕", "밀리움 베이커리카페", "음료 2잔 + 빵 1개", "2026-12-12", "평일(월~금) 10:00~22:00", "예약 없이 방문", "노원구 중계동 · 클립(@milium_official) · 연 3회 이상 미사용 시 회수 · 네이버 클립(@mommomalien) 2026-11-28 19:32 게시 완료 · 디너의여왕 리뷰 등록 완료(11/28)", "https://dinnerqueen.net/taste/1613333", "https://m.place.naver.com/restaurant/1564512470/home", "✓", "", "https://m.blog.naver.com/mioswan_/clip/16980104", "", "https://www.instagram.com/jinsim_swan/reel/DgSjTDFs4Mo/", "https://www.threads.com/@jinsim_swan/post/DgSjiOFFBAi"],
   ["8", "선정·진행중", "강남맛집", "안경박사 공릉점", "누진렌즈(15만) 또는 변색렌즈(5만) 택1", "2026-12-16", "목·12~14시 제외 매일", "010-7309-8109(2~3일 전)", "노원구 공릉동 · 안경테 미포함", "https://xn--939au0g4vj8sq.net/cp/?id=2363150", "https://m.place.naver.com/place/37486443/home", "", "", "", "", "", ""],
@@ -3335,8 +3442,9 @@ var TAM_DAY_MAP_ID = {
   '352557': '매일',  // 모노무드 랩 (토·화 제외)
   '2363150': '매일'  // 안경박사 공릉점 (목·12~14시 제외 매일)
 };
-/* 취소된 건에는 방문 요일 배지를 붙이지 않는다 (셋째(@no_3) 2026-11-29 확정) */
-var TAM_DAY_HIDE_CANCEL = true;
+/* 완료·취소된 건에는 방문 요일 배지를 붙이지 않는다
+   (2026-11-29 확정 · 2026-11-30 캡틴 지시로 완료 건까지 넓힘) */
+var TAM_DAY_HIDE_DONE_CANCEL = true;
 function tamDayText(v){
   var s = String(v == null ? '' : v);
   s = s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
@@ -3389,7 +3497,8 @@ function tamDayVerdict(t0){
   return '';
 }
 function tamDayLabel(r){
-  if(TAM_DAY_HIDE_CANCEL && /취소/.test(String(r[1] || ''))) return '';
+  var cat0 = tamCat(r[1]);
+  if(TAM_DAY_HIDE_DONE_CANCEL && (cat0 === 'cancel' || cat0 === 'done')) return '';
   var g = tamDayText(r[6]);
   if(tamDaySignal(g)) return tamDayVerdict(g);
   var n = tamDayNoteText(r[8]);
@@ -3513,6 +3622,31 @@ function tamSort(list){
     return na - nb;
   });
 }
+/* 취소 건은 길게 쓰지 않고 '취소 업체' 아래 업체 이름만 적어요 (캡틴 지시 2026-11-30)
+   캠페인 번호(예: '타임(#350110)') 꼬리는 떼고 업체 이름만 남기고, 같은 이름은 한 번만 적어요. */
+function tamCancelName(r){
+  return String(r[3] == null ? '' : r[3])
+    .replace(/\s*\(#\d+\)\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function tamCancelBlock(list){
+  if(!list || !list.length) return '';
+  var seen = {}, names = [];
+  list.forEach(function(r){
+    var v = tamCancelName(r);
+    if(!v || seen[v]) return;
+    seen[v] = 1;
+    names.push(v);
+  });
+  if(!names.length) return '';
+  return '<div class="tam-cancel">'
+    + '<div class="tam-cancel-h"><i></i>취소 업체</div>'
+    + '<ul class="tam-cancel-names">'
+    + names.map(function(v){ return '<li>' + esc(v) + '</li>'; }).join('')
+    + '</ul>'
+    + '</div>';
+}
 function renderTam(){
   var box = $('#tamList');
   if(!box) return;
@@ -3521,7 +3655,7 @@ function renderTam(){
   if(sum){
     sum.innerHTML = '<span class="tsum"><b>' + c.all + '</b>건 전체</span>'
       + '<span class="tsum"><i style="background:#f4cd7c"></i>선정·진행중 <b>' + c.go + '</b></span>'
-      + '<span class="tsum"><i style="background:#e0b7ae"></i>취소요청중 <b>' + c.cancel + '</b></span>'
+      + '<span class="tsum"><i style="background:#e0b7ae"></i>취소 <b>' + c.cancel + '</b></span>'
       + '<span class="tsum"><i style="background:#8ed4b8"></i>리뷰완료 <b>' + c.done + '</b></span>';
   }
   $$('#tamFilters .rf').forEach(function(b){
@@ -3552,7 +3686,14 @@ function renderTam(){
         + '<a href="' + esc(tamSheetUrl()) + '" target="_blank" rel="noopener">시트 열기 ↗</a>'
         + '</div>';
     } else {
-      html = tamSort(list).map(tamRowHTML).join('');
+      var sorted = tamSort(list);
+      var cancels = [];
+      var rest = [];
+      sorted.forEach(function(r){
+        if(tamCat(r[1]) === 'cancel') cancels.push(r);
+        else rest.push(r);
+      });
+      html = rest.map(tamRowHTML).join('') + tamCancelBlock(cancels);
     }
   }
   box.innerHTML = html;
@@ -3882,7 +4023,9 @@ function usageGidFetch(){
     else { USAGE.err = true; usageStampSet(); }
   };
   sc.onerror = function(){ fin(); USAGE.err = true; usageStampSet(); };
-  sc.src = SHEET_WRITE + '?usage=1&info=1&callback=' + cb + '&_=' + (+new Date());
+  var wurl = writeUrl('sheet', false);
+  if(!wurl){ fin(); USAGE.err = true; usageStampSet(); return; }
+  sc.src = wurl + '?usage=1&info=1&callback=' + cb + '&_=' + (+new Date());
   document.body.appendChild(sc);
 }
 
@@ -3900,7 +4043,7 @@ function usageInit(){
 
 /* =========================================================
    13-3) 팀 대화방 — 공용 시트 '대화방' 탭 (2026-11-29)
-   - 읽기: 공개 gviz(JSONP) · 쓰기: NOTICE_WRITE 웹앱 ?chat=1
+   - 읽기: 공개 gviz(JSONP) · 쓰기: 이 기기 저장 주소(writeUrl('notice')) 웹앱 ?chat=1
    - 대화방 gid 1797515758 · 대화방요약 gid 1435638740
    ========================================================= */
 var CHAT = { gid:'1797515758', sumGid:'1435638740', rows:null, sum:null, busy:false, open:false, timer:null, at:'', sumAt:'' };
@@ -3988,6 +4131,12 @@ function chatSend(){
   var who = chatWhoName();
   var btn = document.getElementById('chatSend');
   if(btn){ btn.disabled = true; btn.textContent = '보내는 중'; }
+  var wurl = writeUrl('notice', true);
+  if(!wurl){
+    if(btn){ btn.disabled = false; btn.textContent = '전송'; }
+    toast('이 기기에 저장 주소가 없어 보내지 못했어요 — 적은 내용은 그대로 두었어요');
+    return;
+  }
   var cb = '__chatAck' + (+new Date()).toString(36);
   var sc = document.createElement('script');
   var done = false;
@@ -4014,7 +4163,7 @@ function chatSend(){
   }
   window[cb] = function(res){ finish(res); };
   sc.onerror = function(){ finish(null); };
-  sc.src = NOTICE_WRITE + '?chat=1&sender=' + encodeURIComponent(who)
+  sc.src = wurl + '?chat=1&sender=' + encodeURIComponent(who)
     + '&message=' + encodeURIComponent(msg) + '&limit=300'
     + '&callback=' + cb + '&_=' + (+new Date());
   document.body.appendChild(sc);
