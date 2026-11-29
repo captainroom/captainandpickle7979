@@ -1162,7 +1162,6 @@ main{flex:1;padding:2px 16px 30px}
         <div class="rep-top tam-filters" id="tamFilters">
           <button class="rf on" data-act="tam-filter" data-f="all">전체</button>
           <button class="rf" data-act="tam-filter" data-f="go"><i style="background:#f4cd7c"></i>선정·진행중</button>
-          <button class="rf" data-act="tam-filter" data-f="wait"><i style="background:#c9bce9"></i>발표대기</button>
           <button class="rf" data-act="tam-filter" data-f="cancel"><i style="background:#e0b7ae"></i>취소요청중</button>
           <button class="rf" data-act="tam-filter" data-f="done"><i style="background:#8ed4b8"></i>리뷰완료</button>
         </div>
@@ -3033,14 +3032,7 @@ var TAM_SEED = [
   ["19", "취소요청중", "포포몬", "타임(#350110)", "연극 1인 관람", "", "", "", "포포몬 취소 요청 중 · 승인 대기(버튼 비활성)", "https://popomon.com/next/campaign/350110", "", ""],
   ["20", "취소요청중", "포포몬", "윤컴퍼니(#351914)", "공연 관람 2인권", "", "", "", "포포몬 취소 요청 중 · 승인 대기(버튼 비활성)", "https://popomon.com/next/campaign/351914", "", ""],
   ["21", "취소요청중", "포포몬", "사일구디저트카페(#351461)", "디저트 카페 체험", "", "", "", "포포몬 취소 요청 중 · 승인 대기(버튼 비활성)", "https://popomon.com/next/campaign/351461", "", ""],
-  ["22", "리뷰완료", "강남맛집", "라익선", "4만/3만 원 체험권(2인 이상·주류 포함)", "2026-12-11", "11/24(화) 방문 완료", "", "블로그 리뷰 발행 완료 · 6개월 유지 · 강남맛집 #2359316", "https://xn--939au0g4vj8sq.net/cp/?id=2359316", "", "", "https://blog.naver.com/mioswan_/224490665128", "https://naver.me/FWTphm5h", "", "", ""],
-  ["23", "발표대기", "디너의여왕", "발표 대기 252건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://dinnerqueen.net/", "", ""],
-  ["24", "발표대기", "강남맛집", "발표 대기 201건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://xn--939au0g4vj8sq.net/", "", ""],
-  ["25", "발표대기", "리뷰노트", "발표 대기 161건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://www.reviewnote.co.kr/", "", ""],
-  ["26", "발표대기", "포포몬", "발표 대기 89건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://popomon.com/", "", ""],
-  ["27", "발표대기", "레뷰", "발표 대기 37건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://www.revu.net/", "", ""],
-  ["28", "발표대기", "미블", "발표 대기 22건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://www.mrblog.net/", "", ""],
-  ["29", "발표대기", "서울오빠", "발표 대기 2건", "신청 완료 · 발표 전", "", "", "", "2026-11-28 14시 기준 · 발표 전(신청만 한 상태)", "https://seoulouba.co.kr/", "", ""]
+  ["22", "리뷰완료", "강남맛집", "라익선", "4만/3만 원 체험권(2인 이상·주류 포함)", "2026-12-11", "11/24(화) 방문 완료", "", "블로그 리뷰 발행 완료 · 6개월 유지 · 강남맛집 #2359316", "https://xn--939au0g4vj8sq.net/cp/?id=2359316", "", "", "https://blog.naver.com/mioswan_/224490665128", "https://naver.me/FWTphm5h", "", "", ""]
 ];
 
 function tamCat(g){
@@ -3054,16 +3046,12 @@ function tamRowValid(r){
   if(!r) return false;
   if(!String(r[3] || '').trim()) return false;
   if(String(r[1] || '').trim() === '안내') return false;
+  if(tamCat(r[1]) === 'wait') return false;   /* 대기 상태 행은 화면에 내보내지 않아요 */
   return true;
 }
 function tamDate(s){
   var v = String(s == null ? '' : s).trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
-}
-/* 발표대기 요약줄('발표 대기 252건')은 안의 숫자를 건수로 센다 */
-function tamWaitNum(r){
-  var m = String(r[3] || '').match(/([\d,]+)\s*건/);
-  return m ? (+String(m[1]).replace(/,/g, '')) : 0;
 }
 function tamUrl(v){
   var s = String(v == null ? '' : v).trim();
@@ -3072,14 +3060,12 @@ function tamUrl(v){
 function tamSheetUrl(){ return SHEET.url + '#gid=' + SHEET.tabs.tam.gid; }
 function tamShort(d){ return d ? (d.slice(5, 7) + '/' + d.slice(8, 10)) : ''; }
 function tamCounts(){
-  var c = { all:0, go:0, cancel:0, done:0, wait:0 };
+  var c = { all:0, go:0, cancel:0, done:0 };
   (tamRows || []).forEach(function(r){
     if(!tamRowValid(r)) return;
-    var k = tamCat(r[1]);
-    if(k === 'wait') c.wait += (tamWaitNum(r) || 1);
-    else c[k]++;
+    c[tamCat(r[1])]++;
   });
-  c.all = c.go + c.wait + c.cancel + c.done;
+  c.all = c.go + c.cancel + c.done;
   return c;
 }
 function tamRowHTML(r, i){
@@ -3126,7 +3112,7 @@ function tamRowHTML(r, i){
     + '</div>'
     + '</div>';
 }
-/* 선정·진행 → 발표대기 → 취소요청 → 리뷰완료 순, 같은 구분은 마감 임박순 */
+/* 선정·진행 → 취소요청 → 리뷰완료 순, 같은 구분은 마감 임박순 */
 function tamSort(list){
   var ord = { go:0, wait:1, cancel:2, done:3 };
   return list.sort(function(a, b){
@@ -3147,7 +3133,6 @@ function renderTam(){
   if(sum){
     sum.innerHTML = '<span class="tsum"><b>' + c.all + '</b>건 전체</span>'
       + '<span class="tsum"><i style="background:#f4cd7c"></i>선정·진행중 <b>' + c.go + '</b></span>'
-      + (c.wait ? '<span class="tsum"><i style="background:#c9bce9"></i>발표대기 <b>' + c.wait + '</b></span>' : '')
       + '<span class="tsum"><i style="background:#e0b7ae"></i>취소요청중 <b>' + c.cancel + '</b></span>'
       + '<span class="tsum"><i style="background:#8ed4b8"></i>리뷰완료 <b>' + c.done + '</b></span>';
   }
