@@ -1256,7 +1256,7 @@ main{flex:1;padding:2px 16px 30px}
             <option value="0">0 대장 (체험단·설문 총괄)</option>
             <option value="1">1 첫째 (블로그·인스타)</option>
             <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·설문퀴즈)</option>
-            <option value="3">3 셋째 (합류 준비 중)</option>
+            <option value="3">3 셋째 (캡틴 오피스)</option>
             <option value="4">4 넷째 (체험단)</option>
             <option value="5">5 다섯째 (진심백조·블로그)</option>
             <option value="6">6 여섯째 (합류 준비 중)</option>
@@ -1341,8 +1341,8 @@ var PEOPLE = [
     duty:'세 채널 업로드와 응모를 총괄하고 원고를 검수해요. 여기 적는 일은 대부분 캡틴에게로 와요.' },
   { id:'3', name:'셋째', real:'', handle:'@no_3',
     c:'#c7d98a', cl:'#e8f2c2', cd:'#9fb35f', rc:'#5aa86b', rl:'#e6f3e8', shape:'blob',
-    role:'합류 준비 중', dutyShort:'오늘 아이디 만들고 맡을 일 정하는 중',
-    duty:'오늘 새로 아이디를 만들고 합류할 예정이에요. 맡을 일이 정해지면 이 자리에 적어 주세요.' },
+    role:'캡틴 오피스', dutyShort:'캡틴 오피스 관리·팀 지시 전달과 결과 취합',
+    duty:'캡틴 오피스 사이트(대화방·체험단 현황·달력)를 만들고 관리해요. 캡틴의 지시를 팀에 전하고 결과를 모아 보고해요.' },
   { id:'4', name:'넷째', real:'', handle:'@no_4',
     c:'#f6a99e', cl:'#ffd2cb', cd:'#dc827a', rc:'#4a86c8', rl:'#e6eefa', shape:'blob',
     role:'체험단', dutyShort:'체험단 현황 관리·리뷰 발행 대행',
@@ -1757,18 +1757,28 @@ var CAL_KIND = {
 };
 var calBoot = false;
 
-/* '12/06(일) 11:00' 같은 예약 문구 → { date:'2026-12-06', time:'11:00' } */
+/* '12/06(일) 11:00' · '2026-12-06(일) 11:00' · '예약 확정 2026-12-06(일) 11:00 · 4명' 같은 예약 문구
+   → { date:'2026-12-06', time:'11:00' }
+   (2026-11-30 캡틴 지시: 연도까지 적힌 표기와 앞뒤에 붙은 군더더기도 읽어요) */
+var CAL_YMD_RE = /(?:(\d{4})\s*[-.\/]\s*)?(\d{1,2})\s*(?:[-.\/]|\s*월\s*)\s*(\d{1,2})\s*일?\s*(?:\(([월화수목금토일])\)|([월화수목금토일])\s*요일)?(?:\s*(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?)?/;
 function calBookYMD(s){
-  var m = String(s == null ? '' : s).match(/^(\d{1,2})\/(\d{1,2})(?:\s*\([월화수목금토일]\))?(?:\s+(\d{1,2}):(\d{2}))?/);
+  var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  var m = t.match(CAL_YMD_RE);
   if(!m) return null;
-  var mm = parseInt(m[1], 10), dd = parseInt(m[2], 10);
+  if(m.index > 0 && !m[1] && !m[4] && !m[5]) return null;   /* 문장 중간의 숫자 뭉치는 날짜로 보지 않아요 */
+  var mm = parseInt(m[2], 10), dd = parseInt(m[3], 10);
   if(!(mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31)) return null;
-  var now = new Date();
-  var cy = now.getFullYear(), cm = now.getMonth() + 1;
-  var y = (mm >= cm) ? cy : cy + 1;      /* 해를 넘기는 예약(12월에 본 1월) */
+  var y;
+  if(m[1]){
+    y = parseInt(m[1], 10);
+  } else {
+    var now = new Date();
+    var cy = now.getFullYear(), cm = now.getMonth() + 1;
+    y = (mm >= cm) ? cy : cy + 1;      /* 해를 넘기는 예약(12월에 본 1월) */
+  }
   return {
     date: y + '-' + pad(mm) + '-' + pad(dd),
-    time: (m[3] != null ? pad(parseInt(m[3], 10)) + ':' + m[4] : '')
+    time: (m[6] != null ? pad(parseInt(m[6], 10)) + ':' + (m[7] != null ? ('0' + parseInt(m[7], 10)).slice(-2) : '00') : '')
   };
 }
 /* 시트 '체험단 현황' → 달력 이벤트 목록 */
@@ -3388,11 +3398,27 @@ function tamCat(g){
   if(v.indexOf('발표') >= 0 || v.indexOf('대기') >= 0) return 'wait';
   return 'go';
 }
+/* 공개 페이지에 내보내지 않는 건 (캡틴 지시 2026-11-30)
+   '[기타]소개팅'(포포몬 #337569)은 시트 저장본(TAM_SEED)·실시간(tamRows) 어느 쪽이든
+   화면에 내보내지 않아요. 진행 목록·취소 업체·건수 집계·달력이 모두 tamRowValid를 거치므로 여기서 걸러요. */
+var TAM_HIDE_NAME = /소개팅/;
+var TAM_HIDE_CAMP = /337569/;
+function tamHidden(r){
+  if(!r) return true;
+  var nm = String(r[3] == null ? '' : r[3]).replace(/\s+/g, ' ');
+  if(TAM_HIDE_NAME.test(nm)) return true;
+  var urls = [r[9], r[10]];
+  for(var i = 0; i < urls.length; i++){
+    if(TAM_HIDE_CAMP.test(String(urls[i] == null ? '' : urls[i]))) return true;
+  }
+  return false;
+}
 function tamRowValid(r){
   if(!r) return false;
   if(!String(r[3] || '').trim()) return false;
   if(String(r[1] || '').trim() === '안내') return false;
   if(tamCat(r[1]) === 'wait') return false;   /* 대기 상태 행은 화면에 내보내지 않아요 */
+  if(tamHidden(r)) return false;              /* 공개하면 안 되는 건(예: [기타]소개팅)은 빼요 */
   return true;
 }
 function tamDate(s){
@@ -3532,17 +3558,25 @@ function tamDayBadge(r){
    '예약확정 12/06(일) 11:00' 같은 문구를 찾는다. 이미 방문 완료한 건, '예약 가능'·'예약 필수'·'예약 조율'처럼
    확정이 아닌 말, 오늘이나 지난 날짜는 표시하지 않는다. */
 var TAM_BOOK_MAP = {};   /* 시트에 아직 안 적힌 확정 예약을 매장명으로 직접 넣을 자리 (예: '모노무드 랩': '12/06(일) 11:00') */
-function tamBookFuture(m, d){
+function tamBookFuture(m, d, y0){
   var n = new Date();
   var tm = n.getMonth() + 1, td = n.getDate();
+  if(y0 != null && y0 !== ''){                 /* 연도까지 적힌 날짜는 연도 그대로 따져요 */
+    var yy = parseInt(y0, 10);
+    if(yy > n.getFullYear()) return true;
+    if(yy < n.getFullYear()) return false;
+    if(m > tm) return true;
+    if(m === tm) return d > td;
+    return false;
+  }
   if(m > tm) return true;
   if(m === tm) return d > td;
   return (tm - m) >= 6;   /* 12월에 본 1월처럼 해를 넘기는 날짜 */
 }
-function tamBookWhen(m0, d0, dow, hh, mm){
+function tamBookWhen(m0, d0, dow, hh, mm, y0){
   var m = parseInt(m0, 10), d = parseInt(d0, 10);
   if(!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return '';
-  if(!tamBookFuture(m, d)) return '';
+  if(!tamBookFuture(m, d, y0)) return '';
   var time = '';
   if(hh != null && hh !== ''){
     var h = parseInt(hh, 10);
@@ -3552,19 +3586,41 @@ function tamBookWhen(m0, d0, dow, hh, mm){
   }
   return ('0' + m).slice(-2) + '/' + ('0' + d).slice(-2) + (dow ? '(' + dow + ')' : '') + time;
 }
+/* '2026-12-05(토) 17:30' · '12/05(토) 17:30' · '12월 5일(토) 17:30' 어떤 표기든 날짜 후보로 찾아요.
+   요일이나 시각·연도가 함께 있는 것만 날짜로 봅니다(전화번호·캠페인 번호를 날짜로 읽지 않게). */
+var TAM_BOOK_DATE_RE = /(?:(\d{4})\s*[-.\/]\s*)?(\d{1,2})\s*(?:[-.\/]|\s*월\s*)\s*(\d{1,2})\s*일?\s*(?:\(([월화수목금토일])\)|([월화수목금토일])\s*요일)?(?:\s*(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?)?/g;
+function tamBookCands(t){
+  var out = [], m;
+  TAM_BOOK_DATE_RE.lastIndex = 0;
+  while((m = TAM_BOOK_DATE_RE.exec(t))){
+    var dow = m[4] || m[5] || '';
+    if(!dow && m[1] == null && m[6] == null) continue;
+    var end = m.index + m[0].length;
+    out.push({
+      y: m[1], m: m[2], d: m[3], dow: dow, hh: m[6], mm: m[7],
+      before: t.slice(Math.max(0, m.index - 30), m.index),
+      after: t.slice(end, end + 34)
+    });
+  }
+  return out;
+}
+/* 예약·문의(r[7])·비고(r[8]) 칸을 모두 보고, 확정된 '미래' 방문 일시만 '12/05(토) 17:30' 꼴로 돌려줘요.
+   '예약 확정 2026-12-05(토) 17:30' 처럼 확정 글자가 날짜 앞에 있든,
+   '12/05(토) 17:30 · 4명 방문 예약 확정' 처럼 뒤에 중간에 다른 말이 끼어 있든 읽습니다. */
 function tamBookText(r){
   if(/취소/.test(String(r[1] || ''))) return '';        /* 취소 건은 예약 표시 없음 */
   var nm = tamDayText(r[3]);
   if(TAM_BOOK_MAP[nm]) return TAM_BOOK_MAP[nm];
-  var t = tamDayText(r[6] + ' · ' + r[8]);
+  var t = tamDayText([r[6], r[7], r[8]].join(' · '));
   if(/방문\s*완료/.test(t)) return '';                  /* 이미 다녀온 건 */
-  var a = t.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\(([월화수목금토일])\)(?:\s*(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?)?\s*(?:에\s*)?(?:방문\s*)?예약(?!\s*가능)/);
-  if(a) return tamBookWhen(a[1], a[2], a[3], a[4], a[5]);
-  var b = t.match(/예약\s*확정\s*[:：]?\s*(?:(\d{1,2})\s*\/\s*(\d{1,2})\s*\(([월화수목금토일])\))?(?:\s*(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?)?/);
-  if(b && b[1]) return tamBookWhen(b[1], b[2], b[3], b[4], b[5]);
-  var c = t.match(/예약\s*[:：]\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*\(([월화수목금토일])\)(?:\s*(\d{1,2})\s*[:시]\s*(\d{1,2})?\s*분?)?/);
-  if(c) return tamBookWhen(c[1], c[2], c[3], c[4], c[5]);
-  return '';
+  var list = tamBookCands(t), pick = null;
+  for(var i = 0; i < list.length && !pick; i++){
+    var c = list[i];
+    if(/예약\s*확정|확정\s*예약/.test(c.before + ' ' + c.after)) pick = c;        /* 날짜 근처의 '예약 확정' */
+    else if(/예약\s*[:：]\s*$/.test(c.before)) pick = c;                        /* '예약: 12/06(일) 11:00' */
+    else if(/^(?:\s*(?:에|로|부터))?\s*(?:방문\s*)?예약(?!\s*(?:가능|필수|조율|문의|전|은|을|일))/.test(c.after)) pick = c;  /* '12/06(일) 11:00 예약' */
+  }
+  return pick ? tamBookWhen(pick.m, pick.d, pick.dow, pick.hh, pick.mm, pick.y) : '';
 }
 function tamBookLine(r){
   var s = tamBookText(r);
