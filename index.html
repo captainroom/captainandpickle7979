@@ -832,6 +832,23 @@ main{flex:1;padding:2px 16px 30px}
 /* 방문 예약 일시 — 확정된 미래 예약만 제목 아래 굵은 글씨(기본 잉크색)로 */
 .tbook{margin-top:3px;font-size:10px;font-weight:700;color:#3f342c;letter-spacing:-.2px}
 .tbook b{font-weight:800}
+/* 선정·진행중 카드 제목 옆 상태 배지 — 방문 완료는 초록 '방문', 예약 확정은 주황 '예약' (캡틴 지시 2026-11-30) */
+.tst{
+  display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;
+  font-size:9px;font-weight:800;line-height:1.15;letter-spacing:-.2px;
+  vertical-align:1.5px;white-space:nowrap;
+}
+.tst.tst-visit{color:#2f7a55;background:#e5f5ec;border:1px solid #bfe3cf}
+.tst.tst-book{color:#8a4b00;background:#fff1d6;border:1px solid #f6d79b}
+/* 리뷰완료 카드는 이름·채널 체크만 보이고, 상세는 화살표로 접고 편다 (캡틴 지시 2026-11-30) */
+.tmore{
+  display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 9px;
+  border:1px solid #e3d7c6;border-radius:999px;background:#fbf5ec;color:#8a6a3f;
+  font-size:9.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;font-family:inherit;
+}
+.tmore:active{opacity:.7}
+.tdetail{display:none;margin-top:6px;padding-top:6px;border-top:1px dashed #efe3d3}
+.tdetail.on{display:block}
 .chb{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
 .chb .ch{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:#a4968a;background:#f8f2e9;border:1px solid #efe4d4;border-radius:999px;padding:1px 6px;letter-spacing:-.2px;white-space:nowrap;text-decoration:none;cursor:pointer}
 .chb .ch i{font-style:normal;font-size:9px;color:#c3b4a0}
@@ -1258,7 +1275,7 @@ main{flex:1;padding:2px 16px 30px}
             <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·설문퀴즈)</option>
             <option value="3">3 셋째 (캡틴 오피스)</option>
             <option value="4">4 넷째 (체험단)</option>
-            <option value="5">5 다섯째 (진심백조·블로그)</option>
+            <option value="5">5 다섯째 (진심스완·블로그)</option>
             <option value="6">6 여섯째 (합류 준비 중)</option>
           </select>
           <input type="text" id="repText" placeholder="끝난 결과만 한 줄로" maxlength="90">
@@ -1349,8 +1366,8 @@ var PEOPLE = [
     duty:'받은 원고와 영상으로 체험단 리뷰 발행을 대행하고, 발행 링크를 회신해요.' },
   { id:'5', name:'다섯째', real:'', handle:'@no_5',
     c:'#d3c9ef', cl:'#eee8fb', cd:'#a999d6', rc:'#46508f', rl:'#e6e8f5', shape:'blob',
-    role:'진심백조·블로그', dutyShort:'진심백조 블로그·인스타·스레드 콘텐츠와 소통',
-    duty:'진심백조 블로그·인스타·클립·스레드(@jinsim_swan)의 글·영상 콘텐츠와 댓글 소통을 맡아요.' },
+    role:'진심스완·블로그', dutyShort:'진심스완 블로그·인스타·스레드 콘텐츠와 소통',
+    duty:'진심스완 블로그·인스타·클립·스레드(@jinsim_swan)의 글·영상 콘텐츠와 댓글 소통을 맡아요.' },
   { id:'6', name:'여섯째', real:'', handle:'@no_6',
     c:'#bfa9e3', cl:'#e3d8f7', cd:'#8f76c2', rc:'#8560b8', rl:'#efe7f9', shape:'blob',
     role:'합류 준비 중', dutyShort:'팀에 막 합류 — 맡을 일 정하는 중',
@@ -1896,10 +1913,10 @@ function renderCalendar(){
    9) 채널 · 상태 · 대기 결과
    ========================================================= */
 var CHANNELS = [
-  { g:'swan',  label:'진심백조 블로그', short:'블로그', url:'https://blog.naver.com/mioswan_',                c:'#8ed4b8' },
-  { g:'swan',  label:'진심백조 클립',   short:'클립',   url:'https://clip.naver.com/@jinsim_swan',            c:'#7cc9f0' },
-  { g:'swan',  label:'진심백조 인스타', short:'인스타', url:'https://www.instagram.com/jinsim_swan/',         c:'#f6a99e' },
-  { g:'swan',  label:'진심백조 스레드', short:'스레드', url:'https://www.threads.com/@jinsim_swan',           c:'#c9bce9' },
+  { g:'swan',  label:'진심스완 블로그', short:'블로그', url:'https://blog.naver.com/mioswan_',                c:'#8ed4b8' },
+  { g:'swan',  label:'진심스완 클립',   short:'클립',   url:'https://clip.naver.com/@jinsim_swan',            c:'#7cc9f0' },
+  { g:'swan',  label:'진심스완 인스타', short:'인스타', url:'https://www.instagram.com/jinsim_swan/',         c:'#f6a99e' },
+  { g:'swan',  label:'진심스완 스레드', short:'스레드', url:'https://www.threads.com/@jinsim_swan',           c:'#c9bce9' },
   { g:'bbang', label:'빵꿀잼 유튜브',   short:'유튜브', url:'https://www.youtube.com/@bbang_gguljaem',        c:'#f4a3a3' },
   { g:'bbang', label:'빵꿀잼 인스타',   short:'인스타', url:'https://www.instagram.com/bbang_gguljaem/',      c:'#f6a99e' },
   { g:'bbang', label:'빵꿀잼 스레드',   short:'스레드', url:'https://www.threads.com/@bbang_gguljaem',        c:'#c9bce9' },
@@ -1909,7 +1926,7 @@ var CHANNELS = [
 ];
 
 var CHANNEL_GROUPS = [
-  { id:'swan',  name:'진심백조',  handle:'@jinsim_swan',    cls:'g-swan'  },
+  { id:'swan',  name:'진심스완',  handle:'@jinsim_swan',    cls:'g-swan'  },
   { id:'bbang', name:'빵꿀잼',    handle:'@bbang_gguljaem', cls:'g-bbang' },
   { id:'note',  name:'트렌드노트', handle:'@trend_note_kr_',  cls:'g-note'  }
 ];
@@ -2913,6 +2930,12 @@ document.addEventListener('click', function(ev){
     renderTam();
     return;
   }
+  if(act === 'tam-done-toggle'){
+    var dk = el.getAttribute('data-k') || '';
+    tamDoneOpen[dk] = !tamDoneOpen[dk];
+    renderTam();
+    return;
+  }
 
   /* ---- 구역 팝업(대회의실·휴게 라운지) ---- */
   if(act === 'zone'){
@@ -3351,8 +3374,8 @@ var tamLoad = '';
 var tamAt = '';
 var tamBusy = false;
 var tamView = { f:'all' };
-var TAM_SEED_AT = '2026-11-30 19:43';
-var TAM_SEED = [
+var TAM_SEED_AT = '2026-11-30 23:10';
+var TAM_SEED_RAW = [
   ["1", "취소요청중", "포포몬", "오덕새 커피오마카세", "에스프레소 오마카세 5세트(2만 원 상당·1인)", "2026-12-03", "주중(월~금) 12:00~17:00", "010-7600-2654", "종로구 이화동 · 2인 동반 문의 중 · 2026-11-29 21:14 다섯째(@no_5) 요청으로 무페널티 선정 취소 요청 접수(리뷰 마감 ~12/03 이내 무페널티, 광고주 수락 시 즉시 취소 / 3일 미응답 시 12/02경 자동 취소 예정) · 2026-11-30 08시 기준 승인 대기 유지(광고주 응답 없음)", "https://popomon.com/next/campaign/348234", "https://m.place.naver.com/restaurant/1790521600/home", "", "", "", "", "", ""],
   ["2", "리뷰완료", "포포몬", "소보심 사가정", "2만 원 상당 소보로빵", "2026-12-07", "주말(토·일) 11:00~20:00(월 휴무)", "010-3024-8430 필수", "중랑구 면목동 · 11/29 방문 후 리뷰 링크 제출 완료(포포몬 '제출 1') → 광고주 리뷰 확정 대기 · 리뷰 마감 12/07", "https://popomon.com/next/campaign/350600", "https://m.place.naver.com/restaurant/2021878905/home", "✓", "https://blog.naver.com/mioswan_/224496205077", "https://naver.me/IgMlBGwd", "", "https://www.instagram.com/reel/DgT36GANi1o/", "https://www.threads.com/@jinsim_swan/post/DgT4YInEnT5"],
   ["3", "선정·진행중", "포포몬", "다이나믹메이즈 인사동점", "1인 체험권(동반 1인 16,000원 별도)", "2026-12-09", "매일 10:00~19:00(입장 마감 18:00)", "010-8902-2388(전날 예약)", "11/29(일) 4명 무료입장 방문 완료 · 리뷰 링크 제출만 남음(제출기간 12/09까지) · 노쇼 시 전액 청구", "https://popomon.com/next/campaign/348286", "https://m.place.naver.com/attraction/36631598/home", "", "", "", "", "", ""],
@@ -3390,6 +3413,62 @@ var TAM_SEED = [
   ["35", "발표대기", "서울오빠", "발표 대기 27건", "신청 완료 · 발표 전", "", "", "", "2026-11-30 13:56 기준 · 발표 전 · 넷째(@no_4) 13:47~14:00 실시간 전수 확인 변동 없음 · 실측 신청 27건(직전 08시 기록 2건 → 신규 +1건 패밀리데이 c=437477 · 기존 2건 과소집계 보정 포함) · 선정 0 · 리뷰지연 0 · 방문완료 0 · 리뷰완료 0(서울오빠지수 1,273점 · 포인트 50P)", "https://seoulouba.co.kr/", "", "", "", "", "", "", ""],
   ["36", "취소요청중", "포포몬", "[기타]소개팅", "소개팅 매칭 서비스(배송전 상태)", "2026-12-15", "해당 없음(배송형)", "배송지 입력 후 배송", "배송형 · 11/29 취소 요청·1:1 문의 후 광고주 답변 없음 · 3일 무응답 시 12/02경 자동 선정취소 예상 · 리뷰 마감 12/15 이내라 페널티 없음 · 2026-11-30 08시 기준 배송전·무응답 유지 · 진행 목록 제외(취소 요청 중)", "https://popomon.com/next/campaign/337569", "", "", "", "", "", "", ""]
 ];
+
+/* 캡틴이 확정한 체험단 상태를 시트와 저장본 어느 쪽에나 똑같이 맞추는 자리 (2026-11-30 23:10 캡틴 지시)
+   · 시트가 아직 안 바뀌었어도 화면에는 확정된 상태로 보이게 합니다.
+   · 'must'는 예약·문의/비고 칸에 있어야 하는 문구, 'cat'은 강제할 구분, 'q'·'note'는 그 칸에 그대로 넣을 글입니다.
+   · 시트(넷째 현황)에 같은 내용이 적히면 이 목록에서 빼면 됩니다. */
+var TAM_FIX_AT = '2026-11-30 23:10';
+var TAM_FIX = [
+  { nm:'다이나믹메이즈 인사동점', id:'348286', cat:'선정·진행중', must:'방문 완료' },
+  { nm:'인사동 런닝맨',        id:'351722', cat:'선정·진행중', must:'방문 완료' },
+  { nm:'모노무드 랩',          id:'352557', cat:'취소완료',
+    q:'취소', note:'노원구 하계역 · 2026-11-30 캡틴 확정: 취소(진행하지 않음)' },
+  { nm:'몰힐커피',             id:'2363429', cat:'선정·진행중', must:'예약 완료 2026-12-05(토)' },
+  { nm:'쌍쌍칼국수 본점',       id:'2366053', cat:'선정·진행중', must:'예약 확정 2026-12-05(토) 17:30' },
+  { nm:'매스커피 종각점',       id:'350905', cat:'취소완료',
+    q:'취소', note:'종로구 종각 · 2026-11-30 캡틴 확정: 취소(12/4(금) 11~14시 한정 건)' }
+];
+function tamFixName(v){
+  return String(v == null ? '' : v)
+    .replace(/\s*\(#\d+\)\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function tamFixFor(r){
+  var nm = tamFixName(r[3]);
+  var ids = String([r[9], r[10]].join(' ')).match(/\d{5,8}/g) || [];
+  for(var i = 0; i < TAM_FIX.length; i++){
+    var f = TAM_FIX[i];
+    if(f.id && ids.indexOf(f.id) >= 0) return f;
+    if(f.nm && nm === tamFixName(f.nm)) return f;
+  }
+  return null;
+}
+/* 채널 한글 이름은 '진심스완'으로 통일 — 시트에 '진심백조'로 들어와도 화면에는 '진심스완'으로 보여요 */
+function tamSwanText(v){
+  return String(v == null ? '' : v).split('진심백조').join('진심스완');
+}
+function tamApplyFix(rows){
+  if(!rows || !rows.length) return rows;
+  return rows.map(function(r0){
+    var r = r0.slice();
+    for(var k = 0; k < r.length; k++){
+      if(typeof r[k] === 'string' && r[k].indexOf('진심백조') >= 0) r[k] = tamSwanText(r[k]);
+    }
+    var f = tamFixFor(r);
+    if(!f) return r;
+    if(f.cat) r[1] = f.cat;
+    if(f.q != null) r[7] = f.q;
+    if(f.note != null) r[8] = f.note;
+    if(f.must){
+      var seen = String([r[6], r[7], r[8]].join(' ')).replace(/\s+/g, ' ');
+      if(seen.indexOf(f.must) < 0) r[7] = (f.must + (String(r[7] || '').trim() ? ' · ' + String(r[7]).trim() : ''));
+    }
+    return r;
+  });
+}
+var TAM_SEED = tamApplyFix(TAM_SEED_RAW);
 
 function tamCat(g){
   var v = String(g == null ? '' : g).replace(/\s+/g, '');
@@ -3616,7 +3695,7 @@ function tamBookText(r){
   var list = tamBookCands(t), pick = null;
   for(var i = 0; i < list.length && !pick; i++){
     var c = list[i];
-    if(/예약\s*확정|확정\s*예약/.test(c.before + ' ' + c.after)) pick = c;        /* 날짜 근처의 '예약 확정' */
+    if(/예약\s*확정|확정\s*예약|예약\s*완료/.test(c.before + ' ' + c.after)) pick = c;        /* 날짜 근처의 '예약 확정'·'예약 완료' */
     else if(/예약\s*[:：]\s*$/.test(c.before)) pick = c;                        /* '예약: 12/06(일) 11:00' */
     else if(/^(?:\s*(?:에|로|부터))?\s*(?:방문\s*)?예약(?!\s*(?:가능|필수|조율|문의|전|은|을|일))/.test(c.after)) pick = c;  /* '12/06(일) 11:00 예약' */
   }
@@ -3625,6 +3704,40 @@ function tamBookText(r){
 function tamBookLine(r){
   var s = tamBookText(r);
   return s ? '<div class="tbook">📅 <b>방문 예약</b>: ' + esc(s) + '</div>' : '';
+}
+/* 제목 옆 상태 배지 — 선정·진행중 건이 '방문'했는지 '예약'됐는지 한눈에 (캡틴 지시 2026-11-30)
+   · 방문 완료가 먼저, 그다음 확정된 미래 예약 순서로 하나만 붙입니다. */
+function tamVisitDone(r){
+  var t = tamDayText([r[6], r[7], r[8]].join(' · '));
+  return /방문\s*완료|다녀\s*온|방문\s*마침/.test(t);
+}
+function tamStateBadge(r){
+  if(tamCat(r[1]) !== 'go') return '';          /* 선정·진행중 카드에만 */
+  if(tamVisitDone(r)) return '<span class="tst tst-visit">방문</span>';
+  if(tamBookText(r)) return '<span class="tst tst-book">예약</span>';
+  return '';
+}
+var tamDoneOpen = {};   /* 리뷰완료 카드 상세 펼침 상태 — 번호 기준으로 기억해요 */
+function tamChbHTML(r){
+  return '<div class="chb">'
+    + ['플랫폼 등록','블로그','클립','인스타','릴스','스레드'].map(function(nm, ci){
+        var v = String(r[11 + ci] || '').trim();
+        var url = tamUrl(v);
+        var on = !!url || v === '✓' || v === '✔' || v === 'O' || v === 'o';
+        var inner = nm + '<i>' + (on ? '✓' : '○') + '</i>';
+        return url
+          ? '<a class="ch on" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '</a>'
+          : '<span class="ch' + (on ? ' on' : '') + '">' + inner + '</span>';
+      }).join('')
+    + '</div>';
+}
+function tamPlatLine(r, camp, due, withDday){
+  var h = '';
+  if(r[2]) h += (camp
+    ? '<span><a class="tplat" href="' + esc(camp) + '" target="_blank" rel="noopener">' + esc(r[2]) + '</a></span>'
+    : '<span>' + esc(r[2]) + '</span>');
+  if(due) h += '<span class="tdue">마감 ' + esc(tamShort(due)) + (withDday ? ' <b>' + esc(withDday) + '</b>' : '') + '</span>';
+  return h ? '<div class="tm">' + h + '</div>' : '';
 }
 function tamRowHTML(r, i){
   var cat = tamCat(r[1]);
@@ -3635,34 +3748,44 @@ function tamRowHTML(r, i){
   var place = tamUrl(r[10]);
   var num = String(r[0] || '').trim() || String(i + 1);
   var title = esc(r[3] || '');
-  return '<div class="trow">'
-    + '<span class="tno ' + cls + '">' + esc(num) + '</span>'
+  var head = '<span class="tno ' + cls + '">' + esc(num) + '</span>'
     + '<div class="tb">'
     +   '<div class="tt"><span class="tchip ' + cls + '">' + esc(r[1] || '선정·진행중') + '</span>'
     +     (place
             ? '<a class="ttl" href="' + esc(place) + '" target="_blank" rel="noopener">' + title + '<i>↗</i></a>'
             : title)
+    +     tamStateBadge(r)
     +     tamDayBadge(r)
-    +   '</div>'
+    +   '</div>';
+  var chb = tamChbHTML(r);
+
+  /* 리뷰완료 카드는 빈 카드처럼 보이지 않게 — 이름·채널 체크만 두고, 플랫폼·제공내역·메모 같은 상세는 화살표로 접어 둬요
+     (캡틴 지시 2026-11-30) */
+  if(cat === 'done'){
+    var key = String(r[0] || num);
+    var open = !!tamDoneOpen[key];
+    var detail = '<div class="tdetail' + (open ? ' on' : '') + '">'
+      + tamBookLine(r)
+      + tamPlatLine(r, camp, due, '')
+      + (r[4] ? '<div class="td">' + esc(r[4]) + '</div>' : '')
+      + ((r[6] || r[7]) ? '<div class="tm">'
+        + (r[6] ? '<span>' + esc(r[6]) + '</span>' : '')
+        + (r[7] ? '<span>' + esc(r[7]) + '</span>' : '') + '</div>' : '')
+      + (r[8] ? '<div class="tsn">' + esc(r[8]) + '</div>' : '')
+      + (camp ? '<a class="tlink" href="' + esc(camp) + '" target="_blank" rel="noopener">캠페인 열기 ↗</a>' : '')
+      + '</div>';
+    return '<div class="trow trow-done">' + head
+      + chb
+      + '<button class="tmore" data-act="tam-done-toggle" data-k="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      +   (open ? '▴ 접기' : '▾ 상세 보기') + '</button>'
+      + detail
+      + '</div></div>';
+  }
+
+  return '<div class="trow">' + head
     +   tamBookLine(r)
-    +   '<div class="chb">'
-    +     ['플랫폼 등록','블로그','클립','인스타','릴스','스레드'].map(function(nm, ci){
-            var v = String(r[11 + ci] || '').trim();
-            var url = tamUrl(v);
-            var on = !!url || v === '✓' || v === '✔' || v === 'O' || v === 'o';
-            var href = url;
-            var inner = nm + '<i>' + (on ? '✓' : '○') + '</i>';
-            return href
-              ? '<a class="ch on" href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + '</a>'
-              : '<span class="ch' + (on ? ' on' : '') + '">' + inner + '</span>';
-          }).join('')
-    +   '</div>'
-    +   '<div class="tm">'
-    +     (r[2] ? (camp
-              ? '<span><a class="tplat" href="' + esc(camp) + '" target="_blank" rel="noopener">' + esc(r[2]) + '</a></span>'
-              : '<span>' + esc(r[2]) + '</span>') : '')
-    +     (due ? '<span class="tdue">마감 ' + esc(tamShort(due)) + (dd ? ' <b>' + esc(dd) + '</b>' : '') + '</span>' : '')
-    +   '</div>'
+    +   chb
+    +   tamPlatLine(r, camp, due, dd)
     +   (r[4] ? '<div class="td">' + esc(r[4]) + '</div>' : '')
     +   ((r[6] || r[7]) ? '<div class="tm">'
     +     (r[6] ? '<span>' + esc(r[6]) + '</span>' : '')
@@ -3780,7 +3903,7 @@ function tamLoadRows(force){
   gvizLoad(SHEET.tabs.tam.gid, SHEET.tabs.tam.head, function(rows){
     tamBusy = false;
     if(rows && rows.length){
-      tamRows = rows;
+      tamRows = tamApplyFix(rows);
       tamLoad = 'ok';
       tamAt = nowLabel();
     } else {
