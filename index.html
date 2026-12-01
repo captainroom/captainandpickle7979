@@ -732,6 +732,38 @@ main{flex:1;padding:2px 16px 30px}
 }
 .repform button:active{transform:scale(.97)}
 
+/* ============ 주간 수익·트래픽 성과판 (2026-12-01 신설) ============ */
+.wksec{margin-top:2px}
+.wk{padding:13px 13px 11px}
+.wk-h{display:flex;align-items:center;gap:7px;margin:0 0 10px}
+.wk-h b{font-size:12.5px;font-weight:800;letter-spacing:-.4px}
+.wk-h .wkw{margin-left:auto;font-size:9.5px;font-weight:800;color:#8a6a3f;background:#f5ebdc;border-radius:999px;padding:3px 8px;letter-spacing:-.2px;white-space:nowrap}
+.wk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.wk-c{border-radius:16px;padding:9px 10px 10px;background:linear-gradient(180deg,#fffdf9,#fdf6ec);border:1px solid #f0e4d2;overflow:hidden}
+.wk-c .k{display:block;font-size:9.8px;font-weight:800;color:#8a6a3f;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-c .k i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.wk-c .v{margin-top:6px;font-size:19px;font-weight:800;line-height:1.06;letter-spacing:-.9px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-c .v em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ink2);letter-spacing:-.3px;margin-left:1px}
+.wk-c .v.wait{font-size:12.5px;color:#b1a08d;letter-spacing:-.4px}
+.wk-c .s{margin-top:4px;font-size:9.2px;font-weight:700;color:var(--sub);line-height:1.38;letter-spacing:-.2px;word-break:keep-all}
+.wk-c .d{display:inline-block;margin-top:6px;height:17px;padding:0 6px;border-radius:999px;background:#efe7db;color:#8a6a3f;font-size:8.8px;font-weight:800;line-height:17px;letter-spacing:-.2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.wk-c .d.up{background:#e4f5ec;color:#3f8a68}
+.wk-c .d.down{background:#fbe8e4;color:#b4574a}
+.wk-note{margin-top:9px;padding:9px 11px;border-radius:14px;background:#fdf5e8;border:1px solid #eeddc2}
+.wk-note b{font-size:10.5px;font-weight:800;color:#7a5a38;letter-spacing:-.3px}
+.wk-note em{font-style:normal;font-weight:800;color:#8a4b00}
+.wk-note span{display:block;margin-top:3px;font-size:9.6px;font-weight:700;color:#a08b72;line-height:1.5;letter-spacing:-.2px;word-break:keep-all}
+.wk-hist{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px}
+.wk-hist i{font-style:normal;font-size:9px;font-weight:800;color:#8a6a3f;background:#fffdf9;border:1px solid var(--line);border-radius:999px;padding:3px 7px;letter-spacing:-.2px}
+@media (min-width:560px){
+  .wk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .wk-c{padding:8px 8px 9px}
+  .wk-c .k{font-size:9.2px}
+  .wk-c .v{font-size:16px;letter-spacing:-.7px}
+  .wk-c .s{font-size:8.8px}
+  .wk-c .d{font-size:8.3px;padding:0 5px}
+}
+
 /* ============ 구역 팝업 (대회의실·휴게 라운지) ============ */
 .zone-h{display:flex;align-items:flex-start;gap:10px}
 .zone-h .zico{
@@ -1255,6 +1287,19 @@ main{flex:1;padding:2px 16px 30px}
     </section>
 
     <section class="view" id="view-report">
+      <!-- 주간 수익·트래픽 성과판 — 맨 위 고정. 값은 스크립트의 WEEKLY_PANEL 하나만 고치면 바뀝니다. -->
+      <div class="sec wksec" id="wkPanel">
+        <div class="sec-h"><h2>📊 주간 수익·트래픽 성과판</h2><span id="wkWeek">2026-11-30 ~ 12-06</span></div>
+        <div class="card wk">
+          <div class="wk-h"><b>4대 핵심 지표</b><span class="wkw" id="wkTag">1주차 · 집계 전</span></div>
+          <div class="wk-grid" id="wkGrid"></div>
+          <div class="wk-note">
+            <b>매주 월요일 오전 6시 자동 집계</b> · 첫 집계 <em>2026-12-07(월)</em>
+            <span id="wkNote"></span>
+            <div class="wk-hist" id="wkHist"></div>
+          </div>
+        </div>
+      </div>
       <div class="rep-top" id="repFilters">
         <button class="rf on" data-act="rep-filter" data-p="all">전체</button>
         <button class="rf" data-act="rep-filter" data-p="0"><i style="background:#d9605a"></i>0</button>
@@ -2320,6 +2365,85 @@ function renderReports(){
 }
 
 /* =========================================================
+   10-3) 주간 수익·트래픽 성과판 (2026-12-01 신설)
+   · 매주 월요일 06:00 집계(scheduled-actions/📊-주간-수익·트래픽-성과판-정리)가
+     아래 WEEKLY_PANEL 값만 갈아 끼우면 화면이 그대로 바뀝니다.
+   · 없는 수치는 지어내지 않습니다. v가 null이면 '집계 대기'로 보입니다.
+   ========================================================= */
+var WEEKLY_PANEL = {
+  week: '2026-11-30 ~ 12-06',   /* 이번 주(월~일) */
+  tag: '1주차 · 집계 전',        /* 우측 배지 */
+  firstAt: '2026-12-07',         /* 첫 집계일 */
+  aggregatedAt: '',              /* 집계가 끝나면 '2026-12-07 06:00' 처럼 채웁니다 */
+  history: [],                   /* [{ w:'11/30~12/06', txt:'방문 1,234 · 수익 3,200원' }] */
+  kpi: {
+    blog:    { label:'블로그 방문자',  dot:'#e8843c', v:null, u:'명', note:'진심스완 주간 방문자',    extra:'', delta:null },
+    coupang: { label:'쿠팡 클릭·수익', dot:'#e6b43c', v:null, u:'회', note:'파트너스 클릭 · 전환 수익', extra:'', delta:null },
+    best:    { label:'최고 조회수',    dot:'#4a86c8', v:null, u:'회', note:'주간 최고 조회 콘텐츠',   extra:'', delta:null },
+    tam:     { label:'체험단 절감액',  dot:'#5aa86b', v:null, u:'원', note:'',                          extra:'', delta:null }
+  }
+};
+function wkNum(n){
+  var s = String(n);
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+/* 공용 시트의 리뷰완료(완료) 건수 — 시트를 못 읽으면 앱에 저장된 최신 사본을 씁니다 */
+function wkTamDone(){
+  var rows = (tamRows && tamRows.length) ? tamRows : TAM_SEED;
+  var n = 0;
+  (rows || []).forEach(function(r){
+    if(tamRowValid(r) && tamCat(r[1]) === 'done') n++;
+  });
+  return n;
+}
+function renderWeekly(){
+  var grid = $('#wkGrid');
+  if(!grid) return;
+  var P = WEEKLY_PANEL;
+  var wk = $('#wkWeek'); if(wk) wk.textContent = P.week;
+  var tag = $('#wkTag'); if(tag) tag.textContent = P.tag;
+
+  var doneN = wkTamDone();
+  var anyVal = false;
+  var order = ['blog', 'coupang', 'best', 'tam'];
+  grid.innerHTML = order.map(function(key){
+    var m = P.kpi[key] || {};
+    var has = (m.v !== null && m.v !== undefined && m.v !== '');
+    if(has) anyVal = true;
+    var note = m.note || '';
+    if(key === 'tam') note = '공용 시트 리뷰완료 ' + doneN + '건 연동';
+    if(has && m.extra) note = note ? (note + ' · ' + m.extra) : String(m.extra);
+    var d = '전주 대비 —', dcls = '';
+    if(has && m.delta !== null && m.delta !== undefined){
+      var dv = Number(m.delta) || 0;
+      d = dv > 0 ? ('▲ ' + wkNum(Math.abs(dv))) : (dv < 0 ? ('▼ ' + wkNum(Math.abs(dv))) : '변동 없음');
+      dcls = dv > 0 ? ' up' : (dv < 0 ? ' down' : '');
+    }
+    return '<div class="wk-c">'
+      + '<span class="k"><i style="background:' + (m.dot || '#c9a071') + '"></i>' + esc(m.label || key) + '</span>'
+      + '<div class="v' + (has ? '' : ' wait') + '">' + (has ? (wkNum(m.v) + '<em>' + esc(m.u || '') + '</em>') : '집계 대기') + '</div>'
+      + '<div class="s">' + esc(note) + '</div>'
+      + '<span class="d' + dcls + '">' + esc(d) + '</span>'
+      + '</div>';
+  }).join('');
+
+  var noteEl = $('#wkNote');
+  if(noteEl){
+    noteEl.textContent = anyVal
+      ? '이번 주 수치예요. 전주 대비 증감은 직전 주 집계와 비교해 표시해요.' + (P.aggregatedAt ? ' · 최근 집계 ' + P.aggregatedAt : '')
+      : '아직 첫 집계 전이라 네 지표 모두 집계 대기로 보여요. 체험단 절감액은 공용 시트 완료 건수와 함께 맞춰 봐요.';
+  }
+
+  var hist = $('#wkHist');
+  if(hist){
+    hist.innerHTML = (P.history && P.history.length)
+      ? P.history.map(function(h){ return '<i>' + esc(h.w) + ' · ' + esc(h.txt) + '</i>'; }).join('')
+      : '';
+    hist.style.display = (P.history && P.history.length) ? '' : 'none';
+  }
+}
+
+/* =========================================================
    11) 상세 시트
    ========================================================= */
 function openSheet(pid){
@@ -2699,7 +2823,7 @@ function switchTab(tab){
   $$('.view').forEach(function(v){ v.classList.remove('on'); });
   var v = document.getElementById('view-' + tab);
   if(v) v.classList.add('on');
-  if(tab === 'report') renderReports();
+  if(tab === 'report'){ renderReports(); renderWeekly(); }
   if(tab === 'tam') renderTam();
   if(tab === 'chat') chatTabOpen();
 }
@@ -3902,8 +4026,9 @@ function renderTam(){
     else if(tamBusy) meta.textContent = '시트에서 불러오는 중…';
     else meta.textContent = '시트에서 불러오는 중…';
   }
-  /* 시트 내용이 바뀌면 체험단 일정 달력도 같이 새로 그립니다 */
+  /* 시트 내용이 바뀌면 체험단 일정 달력과 주간 성과판의 연동 건수도 같이 새로 그립니다 */
   renderCalendar();
+  renderWeekly();
 }
 function tamLoadRows(force){
   if(tamBusy) return;
@@ -4412,6 +4537,7 @@ function boot(){
   renderCalendar();
   renderMemos();
   renderReports();
+  renderWeekly();
   initBoard();
   initTam();
   noticeInit();
