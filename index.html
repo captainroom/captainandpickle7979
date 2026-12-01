@@ -91,10 +91,10 @@ a{color:inherit}
   white-space:nowrap;overflow:hidden;
 }
 .upd .upddot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--green);box-shadow:0 0 0 3px rgba(79,159,115,.14)}
-.upd.seed .upddot{background:#d99a3f;box-shadow:0 0 0 3px rgba(217,154,63,.16)}
-.upd.wait .upddot{background:var(--sub);box-shadow:0 0 0 3px rgba(155,143,131,.14)}
+.upd.upd-seed .upddot{background:#d99a3f;box-shadow:0 0 0 3px rgba(217,154,63,.16)}
+.upd.upd-wait .upddot{background:var(--sub);box-shadow:0 0 0 3px rgba(155,143,131,.14)}
 .upd b{font-weight:800;color:var(--brown-d)}
-.upd.wait{color:var(--sub)}
+.upd.upd-wait{color:var(--sub)}
 .upd #updTime{font-variant-numeric:tabular-nums}
 @media (max-width:360px){ .upd{font-size:10px;letter-spacing:-.35px;padding:0 8px;gap:4px} }
 
@@ -1169,7 +1169,7 @@ main{flex:1;padding:2px 16px 30px}
 <div class="app">
   <header class="top">
     <div class="updline">
-      <span class="upd wait" id="updStamp" role="status" aria-live="polite" aria-label="업데이트 시간 확인 중"><i class="upddot"></i><b>업데이트</b><span id="updTime">확인 중…</span></span>
+      <span class="upd upd-wait" id="updStamp" role="status" aria-live="polite" aria-label="업데이트 시간 확인 중"><i class="upddot"></i><b>업데이트</b><span id="updTime">확인 중…</span></span>
     </div>
     <div class="brand">
       <div class="ava" aria-hidden="true">
@@ -4324,15 +4324,15 @@ function renderUpdStamp(){
   var txt, state, tip;
   if(tamLoad === 'ok'){
     txt = updFmtDate(tamAtDate || new Date());
-    state = 'live';
+    state = 'upd-ok';
     tip = '시트에서 방금 불러온 시각입니다 (' + tamAt + ' 조회).';
   } else if(tamLoad === 'seed' || tamLoad === 'err'){
     txt = updFmtSeed(TAM_SEED_AT) || TAM_SEED_AT;
-    state = 'seed';
+    state = 'upd-seed';
     tip = '시트에 연결되지 않아 저장된 사본 기준입니다 (' + TAM_SEED_AT + ' KST).';
   } else {
     txt = '확인 중…';
-    state = 'wait';
+    state = 'upd-wait';
     tip = '시트에서 최신 현황을 불러오는 중입니다.';
   }
   if(t) t.textContent = txt;
