@@ -81,6 +81,23 @@ a{color:inherit}
 .bell:active{transform:scale(.95)}
 .bell svg{width:19px;height:19px;stroke:#fff6e9;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
+/* ============ 업데이트 시간 배지 (2026-12-02) — 헤더 맨 우측 상단 ============ */
+.updline{display:flex;justify-content:flex-end;align-items:center;margin:-9px 0 7px;min-height:21px}
+.upd{
+  display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  height:22px;padding:0 9px;border-radius:999px;
+  background:#fffdf9;border:1px solid var(--line);box-shadow:0 2px 6px rgba(122,88,54,.06);
+  color:var(--ink2);font-size:10.5px;font-weight:800;letter-spacing:-.25px;
+  white-space:nowrap;overflow:hidden;
+}
+.upd .upddot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--green);box-shadow:0 0 0 3px rgba(79,159,115,.14)}
+.upd.seed .upddot{background:#d99a3f;box-shadow:0 0 0 3px rgba(217,154,63,.16)}
+.upd.wait .upddot{background:var(--sub);box-shadow:0 0 0 3px rgba(155,143,131,.14)}
+.upd b{font-weight:800;color:var(--brown-d)}
+.upd.wait{color:var(--sub)}
+.upd #updTime{font-variant-numeric:tabular-nums}
+@media (max-width:360px){ .upd{font-size:10px;letter-spacing:-.35px;padding:0 8px;gap:4px} }
+
 /* ============ 알약 탭 ============ */
 .tabs{
   display:flex;gap:3px;margin-top:14px;padding:4px;
@@ -1151,6 +1168,9 @@ main{flex:1;padding:2px 16px 30px}
 <body>
 <div class="app">
   <header class="top">
+    <div class="updline">
+      <span class="upd wait" id="updStamp" role="status" aria-live="polite" aria-label="업데이트 시간 확인 중"><i class="upddot"></i><b>업데이트</b><span id="updTime">확인 중…</span></span>
+    </div>
     <div class="brand">
       <div class="ava" aria-hidden="true">
         <div class="body blob" style="--c:#7cc9f0;--cl:#bde8fb;--cd:#54a9d6">
@@ -3603,6 +3623,7 @@ function initBoard(){
    ========================================================= */
 var tamRows = null;
 var tamLoad = '';
+var tamAtDate = null;
 var tamAt = '';
 var tamBusy = false;
 var tamView = { f:'all' };
@@ -4281,9 +4302,43 @@ function renderTam(){
     else if(tamBusy) meta.textContent = '시트에서 불러오는 중…';
     else meta.textContent = '시트에서 불러오는 중…';
   }
+  renderUpdStamp();
   /* 시트 내용이 바뀌면 체험단 일정 달력과 주간 성과판의 연동 건수도 같이 새로 그립니다 */
   renderCalendar();
   renderWeekly();
+}
+
+/* 헤더 우측 상단 '업데이트 시간' — 시트 실시간 로드면 조회 시각, 저장본이면 TAM_SEED_AT 기준
+   (sync_sheet.py 가 TAM_SEED_AT 을 갱신하면 이 배지도 자동으로 새 시각을 씁니다) */
+function updFmtDate(d){
+  return pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function updFmtSeed(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
+  return m ? (m[2] + '/' + m[3] + ' ' + m[4] + ':' + m[5]) : '';
+}
+function renderUpdStamp(){
+  var el = document.getElementById('updStamp');
+  if(!el) return;
+  var t = document.getElementById('updTime');
+  var txt, state, tip;
+  if(tamLoad === 'ok'){
+    txt = updFmtDate(tamAtDate || new Date());
+    state = 'live';
+    tip = '시트에서 방금 불러온 시각입니다 (' + tamAt + ' 조회).';
+  } else if(tamLoad === 'seed' || tamLoad === 'err'){
+    txt = updFmtSeed(TAM_SEED_AT) || TAM_SEED_AT;
+    state = 'seed';
+    tip = '시트에 연결되지 않아 저장된 사본 기준입니다 (' + TAM_SEED_AT + ' KST).';
+  } else {
+    txt = '확인 중…';
+    state = 'wait';
+    tip = '시트에서 최신 현황을 불러오는 중입니다.';
+  }
+  if(t) t.textContent = txt;
+  el.className = 'upd ' + state;
+  el.title = tip;
+  el.setAttribute('aria-label', '업데이트 ' + txt + ' — ' + tip);
 }
 function tamLoadRows(force){
   if(tamBusy) return;
@@ -4296,6 +4351,7 @@ function tamLoadRows(force){
       tamRows = tamApplyFix(rows);
       tamLoad = 'ok';
       tamAt = nowLabel();
+      tamAtDate = new Date();
     } else {
       tamRows = TAM_SEED;
       tamLoad = 'seed';
