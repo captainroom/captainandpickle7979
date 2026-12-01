@@ -930,9 +930,11 @@ main{flex:1;padding:2px 16px 30px}
 .mline.warn > span{color:#8a4a3a;font-weight:800}
 .tnote{flex:none;margin-left:4px;font-size:9.5px;font-weight:700;color:#a2907d;letter-spacing:-.2px}
 
-/* 상단 탭이 일곱 개가 되어도 좁은 폭에서 한 줄로 들어가게 (2026-12-01) */
+/* 상단 탭이 일곱 개가 되어도 한 줄에서 서로 겹치지 않게 (2026-12-01) */
 .tabs{gap:2px}
-.tabs button{padding:0 1px}
+.tabs button{padding:0 1px;gap:2px;font-size:11.2px;letter-spacing:-.6px}
+.tabs button svg{width:10px;height:10px}
+.tabs button:first-child{flex:1.3}
 @media (max-width:430px){
   .tabs button{font-size:10.4px;letter-spacing:-.65px}
   .tabs button:first-child{flex:1.25}
@@ -1125,6 +1127,26 @@ main{flex:1;padding:2px 16px 30px}
 .pcard-h .pbadge{--rc:#e6d7c3;box-shadow:inset -2px -3px 6px rgba(90,60,40,.16), inset 2px 2px 4px rgba(255,255,255,.6),
   0 0 0 2px #fffdf8, 0 0 0 3.5px var(--rc), 0 3px 7px rgba(120,88,58,.16)}
 .rg-h b .pdot{width:7px;height:7px}
+
+/* ============ 인쇄 (2026-12-01) — 지금 보고 있는 목록 카드만 깔끔하게 ============ */
+.tchip.card{background:#e6ecfb;color:#3d5a9e}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  .top,.foot,.tabs,.hint,.chsec,#tamMeta,#mealMeta,
+  .sheet-wrap,.toast,.bell,.bacts,.tam-sum,.tam-filters{display:none !important}
+  .tam-top{display:block;margin:0 0 8px}
+  .tam-h{margin:0}
+  .app{max-width:none;min-height:0;box-shadow:none;background:#fff}
+  main{padding:0}
+  .card,.tamcard{border:0;border-radius:0;box-shadow:none;background:#fff;padding:0}
+  .view{display:none !important}
+  .view.on{display:block !important}
+  .trow{break-inside:avoid;page-break-inside:avoid;border-bottom:1px solid #ddd}
+  .tno,.tchip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ttl{border-bottom:0;text-decoration:none}
+  .tlink,.ttl i,.tmore{display:none !important}
+}
 </style>
 </head>
 <body>
@@ -1399,6 +1421,7 @@ main{flex:1;padding:2px 16px 30px}
           <div class="bacts">
             <button class="bact" data-act="tam-refresh" id="tamRefresh">새로고침</button>
             <a class="bact" href="https://docs.google.com/spreadsheets/d/1sY9ijYn6q6hOWuFTCDpFpARRmkmw-v8JthVF_tVtzog/edit" id="tamOpen" target="_blank" rel="noopener">시트 열기 ↗</a>
+            <button class="bact" data-act="print" id="tamPrint">🖨️ 인쇄</button>
           </div>
         </div>
         <div class="tam-sum" id="tamSum"></div>
@@ -1418,7 +1441,7 @@ main{flex:1;padding:2px 16px 30px}
       <div class="tam-top">
         <div class="tam-h">
           <h2><i></i>💳 식사 카드</h2>
-          <div class="bacts"><span class="bact" id="mealAt">2026-12-01 기준</span></div>
+          <div class="bacts"><span class="bact" id="mealAt">2026-12-01 기준</span><button class="bact" data-act="print" id="mealPrint">🖨️ 인쇄</button></div>
         </div>
         <div class="tam-sum" id="mealSum"></div>
         <div class="rep-top tam-filters" id="mealFilters">
@@ -2915,6 +2938,11 @@ document.addEventListener('click', function(ev){
     return;
   }
 
+  if(act === 'print'){
+    window.print();
+    return;
+  }
+
   if(act === 'chan-check'){
     ev.preventDefault();
     if(UPLOAD.pend[el.getAttribute('data-ck')] !== undefined) return;
@@ -4064,6 +4092,20 @@ function tamTitleBadges(r){
   if(need) return need;
   return tamStateBadge(r) + tamDayBadge(r);
 }
+/* 식사 카드 가맹점은 체험단 현황 카드에도 '💳 카드' 배지로 함께 보이게 (2026-12-01) */
+function mealNormName(s){
+  return String(s == null ? '' : s).replace(/\(#\d+\)/g, '').replace(/[\s()·ㆍ,]/g, '');
+}
+function mealCardBadge(r){
+  var key = mealNormName(r[3]);
+  if(!key) return '';
+  var hit = MEAL_CARDS.some(function(m){
+    if(!m.ok) return false;
+    var k = mealNormName(m.name);
+    return !!k && (key === k || key.indexOf(k) === 0 || k.indexOf(key) === 0);
+  });
+  return hit ? '<span class="tchip card" title="식사 카드 가맹점">💳 카드</span>' : '';
+}
 var tamDoneOpen = {};   /* 리뷰완료 카드 상세 펼침 상태 — 번호 기준으로 기억해요 */
 function tamChbHTML(r){
   return '<div class="chb">'
@@ -4102,6 +4144,7 @@ function tamRowHTML(r, i){
             ? '<a class="ttl" href="' + esc(place) + '" target="_blank" rel="noopener">' + title + '<i>↗</i></a>'
             : title)
     +     tamTitleBadges(r)
+    +     mealCardBadge(r)
     +   '</div>';
   var chb = tamChbHTML(r);
 
@@ -4358,8 +4401,7 @@ function renderMeal(){
   var c = mealCounts();
   var sum = $('#mealSum');
   if(sum){
-    sum.innerHTML = '<span class="tsum"><b>' + MEAL_AT + '</b> 기준</span>'
-      + '<span class="tsum"><i style="background:#8ed4b8"></i>식사 카드 가맹점 <b>' + c.yes + '</b></span>'
+    sum.innerHTML = '<span class="tsum"><i style="background:#8ed4b8"></i>식사 카드 가맹점 <b>' + c.yes + '</b></span>'
       + '<span class="tsum"><i style="background:#e0b7ae"></i>식사 카드 미등록 <b>' + c.no + '</b></span>';
   }
   $$('#mealFilters .rf').forEach(function(b){
