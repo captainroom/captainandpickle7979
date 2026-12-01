@@ -930,14 +930,14 @@ main{flex:1;padding:2px 16px 30px}
 .mline.warn > span{color:#8a4a3a;font-weight:800}
 .tnote{flex:none;margin-left:4px;font-size:9.5px;font-weight:700;color:#a2907d;letter-spacing:-.2px}
 
-/* 상단 탭이 일곱 개가 되어도 한 줄에서 서로 겹치지 않게 (2026-12-01) */
-.tabs{gap:2px}
-.tabs button{padding:0 1px;gap:2px;font-size:11.2px;letter-spacing:-.6px}
-.tabs button svg{width:10px;height:10px}
-.tabs button:first-child{flex:1.3}
+/* 상단 탭이 일곱 개가 되어도 한 줄에서 서로 겹치지 않게 — 아이콘은 숨기고 글자 여백을 넓힘 (2026-12-01) */
+.tabs{gap:3px}
+.tabs button{padding:0 2px;gap:0;font-size:12.5px;letter-spacing:-.55px}
+.tabs button svg{display:none}
+.tabs button:first-child{flex:1.2}
 @media (max-width:430px){
-  .tabs button{font-size:10.4px;letter-spacing:-.65px}
-  .tabs button:first-child{flex:1.25}
+  .tabs button{font-size:10.6px;letter-spacing:-.6px}
+  .tabs button:first-child{flex:1.2}
 }
 @media (max-width:375px){
   .tabs button{font-size:9.8px;letter-spacing:-.7px}
