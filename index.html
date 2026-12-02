@@ -4062,6 +4062,8 @@ function tamDaySet(r){
     /* '평일'·'휴일'·'매일' 같은 낱말 안의 글자('일')나 '필수'의 '수'를 요일로 오인하지 않도록
        낱말을 지우고, 앞뒤가 한글인 경우는 빼고 봐요 */
     var scan = t.replace(/공휴일|평일|주중|주말|휴일|매일|주6일|요일/g, ' ');
+    /* '2~3일 전 예약', '1일 전'처럼 기간을 말하는 '일'은 요일로 보지 않아요 (2026-12-03 가온서린 '업체 조율' 오인 수정) */
+    scan = scan.replace(/\d+\s*(?:[~\-]\s*\d+)?\s*일(?![가-힣])/g, ' ');
     var re2 = /(?<![가-힣])[월화수목금토일](?:\s*[~\-·,]\s*[월화수목금토일])*(?![가-힣])/g, m2;
     while((m2 = re2.exec(scan))) tamExpandDays(m2[0], b);
     if(b.length) base = b;
@@ -4124,6 +4126,7 @@ function tamNeedBadge(r){
   var t6 = tamDayText(r[6]);
   if(k === 'ship'){ cond = '비방문'; cls = 'd-none'; }
   else if(/상담/.test(t6)){ cond = '상담'; cls = 'd-none'; }
+  else if(/조율/.test(t6) && !tamDaySet(r)){ cond = '조율'; cls = 'd-none'; }
   else {
     var set = tamDaySet(r);
     if(set && set.length){
