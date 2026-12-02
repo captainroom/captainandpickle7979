@@ -3167,6 +3167,7 @@ document.addEventListener('click', function(ev){
   if(act === 'tam-refresh'){
     tamView.f = tamView.f || 'all';
     tamLoadRows(true);
+    updBogoReload();   /* 헤더 '업데이트' 시각도 함께 새로 읽습니다 */
     toast('체험단 현황을 다시 불러오는 중');
     return;
   }
@@ -3466,10 +3467,17 @@ function boardLoadAll(force){
       boardRows[k] = rows;
       boardLoad[k] = 'ok';
       boardAt[k] = nowLabel();
+      /* 보고 탭의 최신 보고시각을 헤더 '업데이트' 배지에 넘깁니다 */
+      if(k === 'bogo'){
+        UPD.bogoAt = updLatestBogo(rows) || UPD.bogoAt;
+        UPD.bogoLoad = 'ok';
+        renderUpdStamp();
+      }
       renderBoard();
       setTimeout(step, 150);
     }, function(){
       boardLoad[k] = 'err';
+      if(k === 'bogo'){ UPD.bogoLoad = 'err'; renderUpdStamp(); }
       renderBoard();
       setTimeout(step, 150);
     });
@@ -4313,37 +4321,83 @@ function renderTam(){
   renderWeekly();
 }
 
-/* 헤더 우측 상단 '업데이트 시간' — 시트 실시간 로드면 조회 시각, 저장본이면 TAM_SEED_AT 기준
-   (sync_sheet.py 가 TAM_SEED_AT 을 갱신하면 이 배지도 자동으로 새 시각을 씁니다) */
-function updFmtDate(d){
-  return pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-}
+/* 헤더 우측 상단 '업데이트 시간' — 페이지를 연(조회한) 시각이 아니라
+   '셋째가 마지막으로 시트·오피스를 업데이트한 시각'을 보여 줍니다.
+   · 보고 탭(gid 1259073681) 마지막 행 A열(보고시각)과 저장본 TAM_SEED_AT 중 더 최신 시각
+     → 셋째가 시트만 고치고 푸시하지 않았어도 최신 시각이 뜹니다.
+   · 시트 실시간 연결이면 초록 점, 저장본으로 대체되면 주황 점 (2026-12-02 캡틴 지시 반영) */
+var UPD = { bogoAt:'', bogoLoad:'', busy:false };   /* 보고 탭에서 읽은 최신 보고시각 */
 function updFmtSeed(s){
   var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
   return m ? (m[2] + '/' + m[3] + ' ' + m[4] + ':' + m[5]) : '';
+}
+/* '2026-12-02 10:24' / '2026-12-02 4:31' / '2026-12-02' → 비교 가능한 'YYYY-MM-DD HH:MM' */
+function updNorm(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T]+(\d{1,2}):(\d{2}))?/.exec(String(s == null ? '' : s).trim());
+  if(!m) return '';
+  return m[1] + '-' + m[2] + '-' + m[3] + ' ' + pad(+(m[4] || 0)) + ':' + pad(+(m[5] || 0));
+}
+function updLatestBogo(rows){
+  var best = '';
+  (rows || []).forEach(function(r){
+    var v = updNorm(r && r[0]);
+    if(v && v > best) best = v;
+  });
+  return best;
+}
+/* 실제 업데이트 시각 = 보고 탭 최신 보고시각 vs 저장본 TAM_SEED_AT 중 최신 */
+function updActualAt(){
+  var a = updNorm(TAM_SEED_AT);
+  var b = UPD.bogoAt || '';
+  return (b && (!a || b > a)) ? b : a;
 }
 function renderUpdStamp(){
   var el = document.getElementById('updStamp');
   if(!el) return;
   var t = document.getElementById('updTime');
   var txt, state, tip;
-  if(tamLoad === 'ok'){
-    txt = updFmtDate(tamAtDate || new Date());
-    state = 'upd-ok';
-    tip = '시트에서 방금 불러온 시각입니다 (' + tamAt + ' 조회).';
-  } else if(tamLoad === 'seed' || tamLoad === 'err'){
-    txt = updFmtSeed(TAM_SEED_AT) || TAM_SEED_AT;
-    state = 'upd-seed';
-    tip = '시트에 연결되지 않아 저장된 사본 기준입니다 (' + TAM_SEED_AT + ' KST).';
-  } else {
+  var at = updActualAt();
+  var atTxt = updFmtSeed(at) || at || TAM_SEED_AT;
+  var gm = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(at);
+  var tipAt = gm ? (gm[1] + '-' + gm[2] + '-' + gm[3] + ' ' + gm[4] + ':' + gm[5]) : at;
+  var bogoPending = (UPD.bogoLoad !== 'ok' && UPD.bogoLoad !== 'err');
+  if(tamLoad === '' || bogoPending){
     txt = '확인 중…';
     state = 'upd-wait';
-    tip = '시트에서 최신 현황을 불러오는 중입니다.';
+    tip = '시트에서 마지막 업데이트 시각을 확인하는 중입니다.';
+  } else if(tamLoad === 'ok'){
+    txt = atTxt;
+    state = 'upd-ok';
+    tip = '시트 실시간 연결 · 마지막 업데이트 ' + tipAt + ' KST'
+      + (UPD.bogoLoad === 'ok' ? '' : ' (보고 탭을 읽지 못해 저장본 시각 기준)');
+  } else {
+    txt = atTxt;
+    state = 'upd-seed';
+    tip = '저장본 표시 · 마지막 업데이트 ' + tipAt + ' KST'
+      + (UPD.bogoLoad === 'ok' ? ' (보고 탭에서 읽은 시각)' : ' (시트에 연결되지 않음)');
   }
   if(t) t.textContent = txt;
   el.className = 'upd ' + state;
   el.title = tip;
   el.setAttribute('aria-label', '업데이트 ' + txt + ' — ' + tip);
+}
+/* 보고 탭만 다시 읽어 최신 보고시각을 갱신 (새로고침 버튼에서 호출) */
+function updBogoReload(){
+  if(UPD.busy) return;
+  UPD.busy = true;
+  gvizLoad(SHEET.tabs.bogo.gid, SHEET.tabs.bogo.head, function(rows){
+    UPD.busy = false;
+    boardRows.bogo = rows;
+    boardLoad.bogo = 'ok';
+    boardAt.bogo = nowLabel();
+    UPD.bogoAt = updLatestBogo(rows) || UPD.bogoAt;
+    UPD.bogoLoad = 'ok';
+    renderUpdStamp();
+  }, function(){
+    UPD.busy = false;
+    UPD.bogoLoad = 'err';
+    renderUpdStamp();
+  });
 }
 function tamLoadRows(force){
   if(tamBusy) return;
@@ -4374,6 +4428,10 @@ function initTam(){
   if(a) a.href = tamSheetUrl();
   renderTam();
   tamLoadRows(false);
+  /* 보고 탭 읽기가 끝내 응답하지 않아도 배지가 '확인 중…'에 머물지 않게 */
+  setTimeout(function(){
+    if(UPD.bogoLoad !== 'ok' && UPD.bogoLoad !== 'err'){ UPD.bogoLoad = 'err'; renderUpdStamp(); }
+  }, 12000);
 }
 
 /* =========================================================
