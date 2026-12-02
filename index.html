@@ -844,6 +844,38 @@ main{flex:1;padding:2px 16px 30px}
 .tsum b:not(:first-child){margin-left:3px}
 .tsum i{width:6px;height:6px;border-radius:50%;flex:none;display:block;margin-right:4px}
 .tam-filters{margin-top:1px}
+.rf .rfc{margin-left:4px;font-size:9.5px;font-weight:800;opacity:.72;letter-spacing:0}
+.rf.on .rfc{opacity:.95}
+/* ============ 다중 필터 칩 · 정렬 (2026-12-03 캡틴 요청) ============ */
+.tam-chips{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;padding:1px 2px 0}
+.tam-chips .grp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;padding-right:5px;border-right:1px solid #efe3d2}
+.tam-chips .grp:last-of-type{border-right:0;padding-right:0}
+.tam-chips .gl{font-size:8px;font-weight:800;color:#b8a692;letter-spacing:-.2px;margin-right:1px;white-space:nowrap}
+.cchip{
+  height:23px;padding:0 7px;border-radius:999px;border:1px solid var(--line);background:#fffdf9;
+  color:var(--ink2);font-size:9.5px;font-weight:800;letter-spacing:-.35px;font-family:inherit;
+  white-space:nowrap;display:inline-flex;align-items:center;gap:3px;transition:transform .12s;
+}
+.cchip:active{transform:scale(.97)}
+.cchip.on{background:#eaf3dd;border-color:#c2d897;color:#48671d;box-shadow:0 2px 6px rgba(94,122,44,.12)}
+.creset{border-style:dashed;color:#a2907d;background:#fffdf9}
+.creset:active{background:#f7efe1}
+.tam-sort{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:0 2px}
+/* 지역별 묶기 — 생활권 섹션 헤더 */
+.tam-area-h{display:flex;align-items:center;gap:6px;padding:11px 0 3px;margin-top:4px;border-top:1px dashed #eadfcd}
+.tam-area-h:first-child{border-top:0;margin-top:0;padding-top:2px}
+.tam-area-h b{font-size:11px;font-weight:800;color:#7a5a38;letter-spacing:-.3px}
+.tam-area-h span{font-size:9px;font-weight:800;color:#a2907d;background:#f7efe1;border-radius:999px;padding:1px 7px;letter-spacing:-.2px}
+/* 리뷰완료 — 취소 업체처럼 한 줄로 접어 두고 누르면 펼침 (2026-12-03 캡틴 요청) */
+.trow.trow-done{display:block;padding:6px 0}
+.tdline{display:flex;align-items:center;gap:5px;cursor:pointer;min-height:22px;border-radius:8px;flex-wrap:wrap}
+.tdline:active{opacity:.72}
+.tdline .tchip{margin-right:0;flex:none}
+.tdn{font-size:11.5px;font-weight:800;letter-spacing:-.3px;color:var(--ink2);text-decoration:none;word-break:break-word;line-height:1.4}
+.tdn:active{opacity:.7}
+.tdp{font-size:9px;font-weight:800;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:1px 6px;white-space:nowrap;letter-spacing:-.2px;flex:none}
+.tdc{margin-left:auto;flex:none;font-size:9px;font-weight:800;color:#b1a08d;letter-spacing:-.2px}
+.trow-done .tdetail{margin-top:5px}
 .tamcard{padding:2px 14px;margin-top:11px}
 .trow{display:flex;align-items:flex-start;gap:9px;padding:11px 0;border-bottom:1px solid #f4ebde}
 .trow:last-child{border-bottom:0}
@@ -1150,7 +1182,7 @@ main{flex:1;padding:2px 16px 30px}
   @page{margin:12mm}
   body{background:#fff}
   .top,.foot,.tabs,.hint,.chsec,#tamMeta,#mealMeta,
-  .sheet-wrap,.toast,.bell,.bacts,.tam-sum,.tam-filters{display:none !important}
+  .sheet-wrap,.toast,.bell,.bacts,.tam-sum,.tam-filters,.tam-chips,.tam-sort{display:none !important}
   .tam-top{display:block;margin:0 0 8px}
   .tam-h{margin:0}
   .app{max-width:none;min-height:0;box-shadow:none;background:#fff}
@@ -1161,7 +1193,7 @@ main{flex:1;padding:2px 16px 30px}
   .trow{break-inside:avoid;page-break-inside:avoid;border-bottom:1px solid #ddd}
   .tno,.tchip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ttl{border-bottom:0;text-decoration:none}
-  .tlink,.ttl i,.tmore{display:none !important}
+  .tlink,.ttl i,.tmore,.tdc{display:none !important}
 }
 </style>
 </head>
@@ -1445,10 +1477,38 @@ main{flex:1;padding:2px 16px 30px}
         </div>
         <div class="tam-sum" id="tamSum"></div>
         <div class="rep-top tam-filters" id="tamFilters">
-          <button class="rf on" data-act="tam-filter" data-f="all">전체</button>
-          <button class="rf" data-act="tam-filter" data-f="go"><i style="background:#f4cd7c"></i>선정·진행중</button>
-          <button class="rf" data-act="tam-filter" data-f="cancel"><i style="background:#e0b7ae"></i>취소</button>
-          <button class="rf" data-act="tam-filter" data-f="done"><i style="background:#8ed4b8"></i>리뷰완료</button>
+          <button class="rf" data-act="tam-filter" data-f="all">전체<b class="rfc" data-c="all">0</b></button>
+          <button class="rf on" data-act="tam-filter" data-f="go"><i style="background:#f4cd7c"></i>선정·진행중<b class="rfc" data-c="go">0</b></button>
+          <button class="rf" data-act="tam-filter" data-f="cancel"><i style="background:#e0b7ae"></i>취소<b class="rfc" data-c="cancel">0</b></button>
+          <button class="rf" data-act="tam-filter" data-f="done"><i style="background:#8ed4b8"></i>리뷰완료<b class="rfc" data-c="done">0</b></button>
+        </div>
+        <div class="tam-chips" id="tamChips">
+          <div class="grp"><span class="gl">가능</span>
+            <button class="cchip" data-act="tam-chip" data-g="when" data-v="weekend">주말 가능</button>
+            <button class="cchip" data-act="tam-chip" data-g="when" data-v="weekday">평일만</button>
+            <button class="cchip" data-act="tam-chip" data-g="when" data-v="free">상시방문</button>
+          </div>
+          <div class="grp">
+            <button class="cchip" data-act="tam-chip" data-g="card" data-v="1">💳 식사 카드</button>
+          </div>
+          <div class="grp"><span class="gl">업종</span>
+            <button class="cchip" data-act="tam-chip" data-g="kind" data-v="food">🍽️ 음식점·카페</button>
+            <button class="cchip" data-act="tam-chip" data-g="kind" data-v="beauty">💆 뷰티·마사지</button>
+            <button class="cchip" data-act="tam-chip" data-g="kind" data-v="fun">🎟️ 놀거리·체험</button>
+            <button class="cchip" data-act="tam-chip" data-g="kind" data-v="etc">🗂 기타·상담</button>
+          </div>
+          <div class="grp"><span class="gl">지역</span>
+            <button class="cchip" data-act="tam-chip" data-g="area" data-v="nowon">노원·도봉·강북</button>
+            <button class="cchip" data-act="tam-chip" data-g="area" data-v="seongbuk">성북·동대문</button>
+            <button class="cchip" data-act="tam-chip" data-g="area" data-v="jongno">종로·대학로·중구</button>
+            <button class="cchip" data-act="tam-chip" data-g="area" data-v="etc">그 외·배송</button>
+          </div>
+          <button class="cchip creset" data-act="tam-reset">↺ 필터 초기화</button>
+        </div>
+        <div class="tam-sort" id="tamSort">
+          <span class="gl">정렬</span>
+          <button class="cchip on" data-act="tam-sort" data-v="due">마감순</button>
+          <button class="cchip" data-act="tam-sort" data-v="area">지역별 묶기</button>
         </div>
       </div>
       <div class="card tamcard" id="tamList"></div>
@@ -3165,18 +3225,43 @@ document.addEventListener('click', function(ev){
 
   /* ---- 체험단 현황 ---- */
   if(act === 'tam-refresh'){
-    tamView.f = tamView.f || 'all';
+    tamView.f = tamView.f || 'go';
     tamLoadRows(true);
     updBogoReload();   /* 헤더 '업데이트' 시각도 함께 새로 읽습니다 */
     toast('체험단 현황을 다시 불러오는 중');
     return;
   }
   if(act === 'tam-filter'){
-    tamView.f = el.getAttribute('data-f') || 'all';
+    tamView.f = el.getAttribute('data-f') || 'go';
+    renderTam();
+    return;
+  }
+  if(act === 'tam-chip'){
+    var cg = el.getAttribute('data-g') || '';
+    var cv = el.getAttribute('data-v') || '';
+    if(!tamView.chips) tamView.chips = { when:[], kind:[], area:[], card:false };
+    if(cg === 'card'){
+      tamView.chips.card = !tamView.chips.card;
+    } else {
+      var carr = tamView.chips[cg] || (tamView.chips[cg] = []);
+      var cix = carr.indexOf(cv);
+      if(cix >= 0) carr.splice(cix, 1); else carr.push(cv);
+    }
+    renderTam();
+    return;
+  }
+  if(act === 'tam-reset'){
+    tamView.chips = { when:[], kind:[], area:[], card:false };
+    renderTam();
+    return;
+  }
+  if(act === 'tam-sort'){
+    tamView.sort = el.getAttribute('data-v') || 'due';
     renderTam();
     return;
   }
   if(act === 'tam-done-toggle'){
+    if(ev.target.closest('a')) return;   /* 업체명 링크를 누를 때는 펼치지 않고 플레이스로 이동 */
     var dk = el.getAttribute('data-k') || '';
     tamDoneOpen[dk] = !tamDoneOpen[dk];
     renderTam();
@@ -3278,6 +3363,13 @@ document.addEventListener('click', function(ev){
 
 /* Enter로 바로 추가 */
 document.addEventListener('keydown', function(ev){
+  /* 리뷰완료 한 줄 — 키보드 Enter·Space로도 접고 펼치기 */
+  var dl = ev.target.closest && ev.target.closest('.tdline[data-act="tam-done-toggle"]');
+  if(dl && (ev.key === 'Enter' || ev.key === ' ')){
+    ev.preventDefault();
+    dl.click();
+    return;
+  }
   if(ev.key !== 'Enter') return;
   var id = ev.target.id || '';
   if(id.indexOf('add-') === 0){
@@ -3634,7 +3726,8 @@ var tamLoad = '';
 var tamAtDate = null;
 var tamAt = '';
 var tamBusy = false;
-var tamView = { f:'all' };
+/* 체험단 화면 상태 — 처음 열면 '선정·진행중'만, 조건 칩은 여러 개를 겹쳐 고를 수 있어요 (2026-12-03 캡틴 요청) */
+var tamView = { f:'go', chips:{ when:[], kind:[], area:[], card:false }, sort:'due' };
 var TAM_SEED_AT = '2026-12-03 07:38';
 var TAM_SEED_RAW = [
   ["1", "취소완료", "포포몬", "오덕새 커피오마카세", "에스프레소 오마카세 5세트(2만 원 상당·1인)", "2026-12-03", "주중(월~금) 12:00~17:00", "010-7600-2654", "종로구 이화동 · 2인 동반 문의 중 · 2026-11-29 21:14 다섯째(@no_5) 요청으로 무페널티 선정 취소 요청 접수(리뷰 마감 ~12/03 이내 무페널티, 광고주 수락 시 즉시 취소 / 3일 미응답 시 12/02경 자동 취소 예정) · 2026-11-30 08시 기준 승인 대기 유지(광고주 응답 없음) · 2026-12-02 04:12 넷째(@no_4) 전달로 취소완료 전환 · 12/02 11:00 3일 무응답 자동취소 완료(페널티 0) · 12/02 여섯째(@no_6) 전수조사: 포포몬 취소 탭 목록에는 표시되지 않음(취소 6건 표시 / 8건 카운트) — 취소완료 상태는 유지", "https://popomon.com/next/campaign/348234", "https://m.place.naver.com/restaurant/1790521600/home", "", "", "", "", "", ""],
@@ -3806,6 +3899,107 @@ function tamCounts(){
   });
   c.all = c.go + c.cancel + c.done;
   return c;
+}
+/* =========================================================
+   조건 칩 분류 — 업종 · 생활권 · 가능 시점 (2026-12-03 캡틴 요청)
+   · 모든 건은 업종 네 갈래(음식점·카페 / 뷰티·마사지 / 놀거리·체험 / 기타·상담) 중 하나로 분류해요.
+   · 플레이스 URL의 restaurant·hairshop·attraction이 가장 확실하고, 나머지는 이름·제공내역·비고의 낱말로 판별합니다.
+   ========================================================= */
+var TAM_KIND_ORDER = ['food', 'beauty', 'fun', 'etc'];
+var TAM_AREA_ORDER = ['nowon', 'seongbuk', 'jongno', 'etc'];
+var TAM_AREAS = {
+  nowon: { label:'노원·도봉·강북',
+    re:/노원|도봉|강북|상계|중계|하계|월계|공릉|광운대|쌍문|방학|창동|미아|수유|번동|석계|노해|도봉산/ },
+  seongbuk: { label:'성북·동대문',
+    re:/성북|정릉|하월곡|상월곡|월곡|동소문|동선|길음|석관|장위|성신여대|돈암|안암|동대문|회기|이문|외대|경희대|시립대|휘경|전농|답십리|장안|제기|청량리/ },
+  jongno: { label:'종로·대학로·중구',
+    re:/종로|당주|관철|동숭|인사동|경복궁|대학로|보신각|명동|을지로|서린|종각|광화문|청계천|익선|봉익|이화동|혜화|세운|종묘|삼청|북촌|중구|충무로|남대문|회현|신당|필동|장충/ },
+  etc: { label:'그 외·배송' }
+};
+function tamKind(r){
+  var place = String(r[10] == null ? '' : r[10]);
+  if(/\/hairshop(\/|\?|$)/i.test(place)) return 'beauty';
+  if(/\/restaurant(\/|\?|$)/i.test(place)) return 'food';
+  if(/\/attraction(\/|\?|$)/i.test(place)) return 'fun';
+  /* 플랫폼 이름('강남맛집'의 '맛집' 등)이 업종 판별을 흔들지 않게 지우고 봅니다 */
+  var t = tamDayText([r[3], r[4], r[7], r[8]].join(' · '))
+    .replace(/강남맛집|디너의여왕|포포몬|리뷰노트|리뷰플레이스|레뷰|미블|서울오빠|링블/g, ' ');
+  /* 놀거리·체험을 먼저 — '보드게임카페'·'낚시카페'처럼 이름에 카페가 붙어도 노는 곳은 여기로 */
+  if(/보드게임|방탈출|낚시|연극|공연|관람|입장권|테마파크|VR|노래방|볼링|클라이밍|서바이벌|전시|미술관|박물관|영화|사진관|스튜디오|촬영|시착|꽃집|원데이|공방|도자기|캘리그라피/i.test(t)) return 'fun';
+  if(/헤어|미용|왁싱|마사지|스파|피부|에스테틱|네일|속눈썹|눈썹|브로우|태닝|제모|두피|경락|체형관리/.test(t)) return 'beauty';
+  if(/카페|커피|식당|맛집|식사|고기|갈비|국수|칼국수|보쌈|치킨|피자|초밥|스시|와인바|포차|주점|호프|베이커리|디저트|빵|탕|찌개|덮밥|분식|떡볶이|횟집|모둠회|면옥|냉면|야시장|감자탕|해장국|오마카세|정식|뷔페|샐러드|파스타|쌀국수|마라|족발/.test(t)) return 'food';
+  return 'etc';
+}
+function tamArea(r){
+  var t = tamDayText([r[8], r[7], r[3]].join(' · '));
+  var ks = TAM_AREA_ORDER;
+  for(var i = 0; i < ks.length; i++){
+    var a = TAM_AREAS[ks[i]];
+    if(a && a.re && a.re.test(t)) return ks[i];
+  }
+  return 'etc';
+}
+function tamAreaLabel(k){ return (TAM_AREAS[k] || TAM_AREAS.etc).label; }
+/* 주말에 갈 수 있는 건인지 — 방문 가능일에서 토·일이 남는지 먼저 보고, 없으면 요일 판정을 씀 */
+function tamWeekendOK(r){
+  var set = tamDaySet(r);
+  if(set && set.length) return set.indexOf(5) >= 0 || set.indexOf(6) >= 0;
+  var t = tamDayText(r[6]);
+  if(!tamDaySignal(t)) t = tamDayNoteText(r[8]);
+  var v = tamDayVerdict(t);
+  return v === '매일' || v === '휴일';
+}
+/* 평일만 가능한 건인지 — 가능 요일에 토·일이 하나도 없으면 평일만 */
+function tamWeekdayOnly(r){
+  var set = tamDaySet(r);
+  if(set && set.length) return set.indexOf(5) < 0 && set.indexOf(6) < 0;
+  var t = tamDayText(r[6]);
+  if(!tamDaySignal(t)) t = tamDayNoteText(r[8]);
+  return tamDayVerdict(t) === '평일';
+}
+/* 예약 없이 방문(상시방문) 가능한 건인지 */
+function tamFreeVisit(r){
+  if(tamBookNeed(r) === 'free') return true;
+  var t = tamDayText([r[6], r[7], r[8]].join(' · '));
+  return /예약\s*없이|예약\s*불필요|예약\s*필요\s*없|예약\s*없음|상시\s*방문|자유\s*방문|워크인|walk-?in|예약\s*없는/i.test(t);
+}
+/* 조건 칩을 모두 통과하는지 — 칩 묶음끼리는 겹쳐(AND), 한 묶음 안에서 여러 개를 켜면 그중 하나(OR) */
+function tamChipPass(r, chips){
+  var c = chips || tamView.chips || {};
+  if(c.when && c.when.length){
+    var ok = false;
+    for(var i = 0; i < c.when.length && !ok; i++){
+      if(c.when[i] === 'weekend') ok = tamWeekendOK(r);
+      else if(c.when[i] === 'weekday') ok = tamWeekdayOnly(r);
+      else if(c.when[i] === 'free') ok = tamFreeVisit(r);
+    }
+    if(!ok) return false;
+  }
+  if(c.card && !tamMealCard(r)) return false;
+  if(c.kind && c.kind.length && c.kind.indexOf(tamKind(r)) < 0) return false;
+  if(c.area && c.area.length && c.area.indexOf(tamArea(r)) < 0) return false;
+  return true;
+}
+function tamChipsOn(c){
+  c = c || tamView.chips || {};
+  return !!((c.when && c.when.length) || c.card || (c.kind && c.kind.length) || (c.area && c.area.length));
+}
+/* 생활권 섹션 헤더 아래로 묶어 보여 주기 */
+function tamAreaSections(list){
+  var groups = {};
+  list.forEach(function(r){
+    var k = tamArea(r);
+    (groups[k] || (groups[k] = [])).push(r);
+  });
+  var h = '';
+  TAM_AREA_ORDER.forEach(function(k){
+    var g = groups[k];
+    if(!g || !g.length) return;
+    h += '<div class="tam-area"><div class="tam-area-h"><b>' + esc(tamAreaLabel(k)) + '</b><span>' + g.length + '</span></div>'
+      + tamSort(g).map(tamRowHTML).join('')
+      + '</div>';
+  });
+  return h;
 }
 /* 체험단 이용 가능 요일 — 제목 옆 배지
    평일만(주중·평일·월~금 등) → 파랑 '평일'
@@ -4151,15 +4345,17 @@ function tamTitleBadges(r){
 function mealNormName(s){
   return String(s == null ? '' : s).replace(/\(#\d+\)/g, '').replace(/[\s()·ㆍ,]/g, '');
 }
-function mealCardBadge(r){
+function tamMealCard(r){
   var key = mealNormName(r[3]);
-  if(!key) return '';
-  var hit = MEAL_CARDS.some(function(m){
+  if(!key) return false;
+  return MEAL_CARDS.some(function(m){
     if(!m.ok) return false;
     var k = mealNormName(m.name);
     return !!k && (key === k || key.indexOf(k) === 0 || k.indexOf(key) === 0);
   });
-  return hit ? '<span class="tchip card" title="식사 카드 가맹점">💳 카드</span>' : '';
+}
+function mealCardBadge(r){
+  return tamMealCard(r) ? '<span class="tchip card" title="식사 카드 가맹점">💳 카드</span>' : '';
 }
 var tamDoneOpen = {};   /* 리뷰완료 카드 상세 펼침 상태 — 번호 기준으로 기억해요 */
 function tamChbHTML(r){
@@ -4203,12 +4399,19 @@ function tamRowHTML(r, i){
     +   '</div>';
   var chb = tamChbHTML(r);
 
-  /* 리뷰완료 카드는 빈 카드처럼 보이지 않게 — 이름·채널 체크만 두고, 플랫폼·제공내역·메모 같은 상세는 화살표로 접어 둬요
-     (캡틴 지시 2026-11-30) */
+  /* 리뷰완료 카드는 취소 업체처럼 업체명·플랫폼·완료 배지 한 줄만 두고, 누르면 상세가 펼쳐져요
+     (캡틴 지시 2026-12-03 — 이전의 '상세 보기' 버튼 카드에서 한 줄 접기로 변경) */
   if(cat === 'done'){
     var key = String(r[0] || num);
     var open = !!tamDoneOpen[key];
+    var line = '<div class="tdline" data-act="tam-done-toggle" data-k="' + esc(key) + '" role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      + '<span class="tchip c-done">리뷰완료</span>'
+      + '<span class="tdn">' + title + '</span>'
+      + (r[2] ? '<span class="tdp">' + esc(r[2]) + '</span>' : '')
+      + '<span class="tdc">' + (open ? '▴ 접기' : '▾') + '</span>'
+      + '</div>';
     var detail = '<div class="tdetail' + (open ? ' on' : '') + '">'
+      + chb
       + tamBookLine(r)
       + tamPlatLine(r, camp, due, '')
       + (r[4] ? '<div class="td">' + esc(r[4]) + '</div>' : '')
@@ -4216,14 +4419,10 @@ function tamRowHTML(r, i){
         + (r[6] ? '<span>' + esc(r[6]) + '</span>' : '')
         + (r[7] ? '<span>' + esc(r[7]) + '</span>' : '') + '</div>' : '')
       + (r[8] ? '<div class="tsn">' + esc(r[8]) + '</div>' : '')
+      + (place ? '<a class="tlink" href="' + esc(place) + '" target="_blank" rel="noopener">플레이스 열기 ↗</a>' : '')
       + (camp ? '<a class="tlink" href="' + esc(camp) + '" target="_blank" rel="noopener">캠페인 열기 ↗</a>' : '')
       + '</div>';
-    return '<div class="trow trow-done">' + head
-      + chb
-      + '<button class="tmore" data-act="tam-done-toggle" data-k="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
-      +   (open ? '▴ 접기' : '▾ 상세 보기') + '</button>'
-      + detail
-      + '</div></div>';
+    return '<div class="trow trow-done">' + line + detail + '</div>';
   }
 
   return '<div class="trow">' + head
@@ -4291,6 +4490,24 @@ function renderTam(){
   $$('#tamFilters .rf').forEach(function(b){
     b.classList.toggle('on', b.getAttribute('data-f') === tamView.f);
   });
+  /* 상태 필터 버튼에 총 건수 표시 (2026-12-03 캡틴 요청 — 시트에서 읽은 실시간 데이터 기준) */
+  $$('#tamFilters .rfc').forEach(function(b){
+    var ck = b.getAttribute('data-c');
+    if(ck && c[ck] != null) b.textContent = c[ck];
+  });
+  /* 조건 칩 · 정렬 스위치 켜짐 표시 */
+  var cchips = tamView.chips || {};
+  $$('#tamChips .cchip[data-g]').forEach(function(b){
+    var g = b.getAttribute('data-g'), v = b.getAttribute('data-v');
+    var on = (g === 'card') ? !!cchips.card : ((cchips[g] || []).indexOf(v) >= 0);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  var cr = $('#tamChips .creset');
+  if(cr) cr.classList.toggle('on', tamChipsOn());
+  $$('#tamSort .cchip').forEach(function(b){
+    b.classList.toggle('on', (b.getAttribute('data-v') || 'due') === (tamView.sort || 'due'));
+  });
   var rb = $('#tamRefresh');
   if(rb) rb.classList.toggle('busy', tamBusy);
 
@@ -4309,11 +4526,14 @@ function renderTam(){
   } else {
     var list = tamRows.filter(tamRowValid);
     if(tamView.f !== 'all') list = list.filter(function(r){ return tamCat(r[1]) === tamView.f; });
+    if(tamChipsOn()) list = list.filter(function(r){ return tamChipPass(r); });
     if(!list.length){
-      var waiting = (tamView.f === 'all');
-      html = '<div class="tam-empty"><b>' + (waiting ? '넷째 현황 연동 대기 중' : '이 구분에 해당하는 체험단이 없어요') + '</b>'
-        + '<span>' + (waiting ? '넷째(@no_4)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.' : '다른 구분을 눌러 보세요.') + '</span>'
+      var chipsOn = tamChipsOn();
+      var waiting = (tamView.f === 'all' && !chipsOn);
+      html = '<div class="tam-empty"><b>' + (waiting ? '넷째 현황 연동 대기 중' : (chipsOn ? '고른 조건에 맞는 체험단이 없어요' : '이 구분에 해당하는 체험단이 없어요')) + '</b>'
+        + '<span>' + (waiting ? '넷째(@no_4)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.' : (chipsOn ? '켜진 칩을 다시 누르거나 ↺ 필터 초기화를 눌러 보세요.' : '다른 구분을 눌러 보세요.')) + '</span>'
         + '<a href="' + esc(tamSheetUrl()) + '" target="_blank" rel="noopener">시트 열기 ↗</a>'
+        + (chipsOn ? '<div style="margin-top:10px"><button class="zbtn ghost" data-act="tam-reset" style="max-width:170px;margin:0 auto">↺ 필터 초기화</button></div>' : '')
         + '</div>';
     } else {
       var sorted = tamSort(list);
@@ -4323,7 +4543,7 @@ function renderTam(){
         if(tamCat(r[1]) === 'cancel') cancels.push(r);
         else rest.push(r);
       });
-      html = rest.map(tamRowHTML).join('') + tamCancelBlock(cancels);
+      html = (tamView.sort === 'area' ? tamAreaSections(rest) : rest.map(tamRowHTML).join('')) + tamCancelBlock(cancels);
     }
   }
   box.innerHTML = html;
