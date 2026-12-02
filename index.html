@@ -1460,7 +1460,7 @@ main{flex:1;padding:2px 16px 30px}
       <div class="tam-top">
         <div class="tam-h">
           <h2><i></i>💳 식사 카드</h2>
-          <div class="bacts"><span class="bact" id="mealAt">2026-12-02 기준</span><button class="bact" data-act="print" id="mealPrint">🖨️ 인쇄</button></div>
+          <div class="bacts"><span class="bact" id="mealAt">2026-12-03 기준</span><button class="bact" data-act="print" id="mealPrint">🖨️ 인쇄</button></div>
         </div>
         <div class="tam-sum" id="mealSum"></div>
         <div class="rep-top tam-filters" id="mealFilters">
@@ -1470,7 +1470,7 @@ main{flex:1;padding:2px 16px 30px}
         </div>
       </div>
       <div class="card tamcard" id="mealList"></div>
-      <div class="bsmeta" id="mealMeta">2026-12-02 기준</div>
+      <div class="bsmeta" id="mealMeta">2026-12-03 기준</div>
       <p class="hint">업체명을 누르면 플레이스, <b>방문</b>을 누르면 체험단 공고 페이지가 열려요 · 2026-12-03 기준 식당·카페 27곳</p>
     </section>
   </main>
@@ -4597,6 +4597,7 @@ function mealCardHTML(m){
 function renderMeal(){
   var box = $('#mealList');
   if(!box) return;
+  var atEl = $('#mealAt'); if(atEl) atEl.textContent = MEAL_AT + ' 기준';
   var c = mealCounts();
   var sum = $('#mealSum');
   if(sum){
