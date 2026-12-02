@@ -1464,9 +1464,9 @@ main{flex:1;padding:2px 16px 30px}
         </div>
         <div class="tam-sum" id="mealSum"></div>
         <div class="rep-top tam-filters" id="mealFilters">
-          <button class="rf on" data-act="meal-filter" data-f="all">전체 16</button>
+          <button class="rf on" data-act="meal-filter" data-f="all">전체 20</button>
           <button class="rf" data-act="meal-filter" data-f="yes">✅ 식사 카드 가맹점 10</button>
-          <button class="rf" data-act="meal-filter" data-f="no">❌ 식사 카드 미등록 6</button>
+          <button class="rf" data-act="meal-filter" data-f="no">❌ 식사 카드 미등록 10</button>
         </div>
       </div>
       <div class="card tamcard" id="mealList"></div>
@@ -4566,7 +4566,10 @@ function renderMeal(){
       + '<span class="tsum"><i style="background:#e0b7ae"></i>식사 카드 미등록 <b>' + c.no + '</b></span>';
   }
   $$('#mealFilters .rf').forEach(function(b){
-    b.classList.toggle('on', b.getAttribute('data-f') === mealView.f);
+    var f = b.getAttribute('data-f');
+    b.textContent = f === 'yes' ? ('✅ 식사 카드 가맹점 ' + c.yes)
+      : (f === 'no' ? ('❌ 식사 카드 미등록 ' + c.no) : ('전체 ' + c.all));
+    b.classList.toggle('on', f === mealView.f);
   });
   var list = MEAL_CARDS.filter(function(m){
     if(mealView.f === 'yes') return !!m.ok;
