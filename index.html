@@ -2213,8 +2213,13 @@ function kstDate(d){
     return k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate());
   }
 }
-function uploadKey(g, c){ return g.name + '_' + c.short; }
+/* 채널 이름은 '진심스완'으로 통일 — 시트에 옛 이름 '진심백조'로 적힌 행도 같은 채널로 봅니다 (2026-12-03) */
+function uploadNormKey(k){
+  return String(k == null ? '' : k).replace(/\s+/g, '').split('진심백조').join('진심스완');
+}
+function uploadKey(g, c){ return uploadNormKey(g.name + '_' + c.short); }
 function uploadDone(key){
+  key = uploadNormKey(key);
   if(UPLOAD.pend[key] !== undefined) return UPLOAD.pend[key];
   var r = UPLOAD.map[key];
   return !!(r && r.date === kstDate() && String(r.status).indexOf('완료') >= 0);
@@ -2252,12 +2257,19 @@ function kstStamp(){
     return kstDate(d) + ' ' + pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes()) + ':' + pad(k.getUTCSeconds());
   }
 }
+/* 웹앱 주소를 저장하지 않은 기기(새 브라우저·공개 페이지 방문자)에서도 '채널' 탭을 읽도록
+   시트의 탭 번호를 기본값으로 둡니다. 웹앱이 응답하면 그 값이 우선입니다. (2026-12-03) */
+function uploadFallbackGid(){
+  try{ return (SHEET && SHEET.tabs && SHEET.tabs.chan && SHEET.tabs.chan.gid) ? String(SHEET.tabs.chan.gid) : ''; }catch(e){ return ''; }
+}
 function uploadInit(){
-  uploadGidFetch(function(ok){ if(ok) uploadRead(); });
+  if(!UPLOAD.gid) UPLOAD.gid = uploadFallbackGid();
+  uploadGidFetch(function(){ uploadRead(); });
   if(UPLOAD.timer) clearInterval(UPLOAD.timer);
   UPLOAD.timer = setInterval(function(){
     if(document.hidden) return;
-    if(!UPLOAD.gid){ uploadGidFetch(function(ok){ if(ok) uploadRead(); }); return; }
+    if(!UPLOAD.gid) UPLOAD.gid = uploadFallbackGid();
+    if(!UPLOAD.gid){ uploadGidFetch(function(){ uploadRead(); }); return; }
     uploadRead();
   }, 45000);
   document.addEventListener('visibilitychange', function(){
@@ -2293,7 +2305,7 @@ function uploadRead(){
     UPLOAD.busy = false;
     var map = {};
     (rows || []).forEach(function(r){
-      var k = String(r[1] || '').trim();
+      var k = uploadNormKey(r[1]);
       var d = String(r[0] || '').slice(0, 10);
       if(!k) return;
       if(!map[k] || d > map[k].date){
@@ -3448,7 +3460,8 @@ var SHEET = {
     jisi:  { label:'지시', gid:'273313893', head:'번호' },
     hyeon: { label:'현황', gid:'1037892461', head:'피클' },
     bogo:  { label:'보고', gid:'1259073681', head:'보고시각' },
-    tam:   { label:'체험단 현황', gid:'401754398', head:'번호' }
+    tam:   { label:'체험단 현황', gid:'401754398', head:'번호' },
+    chan:  { label:'채널', gid:'1974510662', head:'날짜' }   /* '내 채널' 오늘 업로드 체크가 읽는 탭 (2026-12-03) */
   }
 };
 var BOARD_LIMIT = 5;
@@ -3728,7 +3741,7 @@ var tamAt = '';
 var tamBusy = false;
 /* 체험단 화면 상태 — 처음 열면 '선정·진행중'만, 조건 칩은 여러 개를 겹쳐 고를 수 있어요 (2026-12-03 캡틴 요청) */
 var tamView = { f:'go', chips:{ when:[], kind:[], area:[], card:false }, sort:'due' };
-var TAM_SEED_AT = '2026-12-03 09:45';
+var TAM_SEED_AT = '2026-12-03 11:05';
 var TAM_SEED_RAW = [
   ["1", "취소완료", "포포몬", "오덕새 커피오마카세", "에스프레소 오마카세 5세트(2만 원 상당·1인)", "2026-12-03", "주중(월~금) 12:00~17:00", "010-7600-2654", "종로구 이화동 · 2인 동반 문의 중 · 2026-11-29 21:14 다섯째(@no_5) 요청으로 무페널티 선정 취소 요청 접수(리뷰 마감 ~12/03 이내 무페널티, 광고주 수락 시 즉시 취소 / 3일 미응답 시 12/02경 자동 취소 예정) · 2026-11-30 08시 기준 승인 대기 유지(광고주 응답 없음) · 2026-12-02 04:12 넷째(@no_4) 전달로 취소완료 전환 · 12/02 11:00 3일 무응답 자동취소 완료(페널티 0) · 12/02 여섯째(@no_6) 전수조사: 포포몬 취소 탭 목록에는 표시되지 않음(취소 6건 표시 / 8건 카운트) — 취소완료 상태는 유지", "https://popomon.com/next/campaign/348234", "https://m.place.naver.com/restaurant/1790521600/home", "", "", "", "", "", ""],
   ["2", "리뷰완료", "포포몬", "소보심 사가정", "2만 원 상당 소보로빵", "2026-12-07", "주말(토·일) 11:00~20:00(월 휴무)", "010-3024-8430 필수", "중랑구 면목동 · 11/29 방문 후 리뷰 링크 제출 완료(포포몬 '제출 1') → 광고주 리뷰 확정 대기 · 리뷰 마감 12/07", "https://popomon.com/next/campaign/350600", "https://m.place.naver.com/restaurant/2021878905/home", "✓", "https://blog.naver.com/mioswan_/224496205077", "https://naver.me/IgMlBGwd", "", "https://www.instagram.com/reel/DgT36GANi1o/", "https://www.threads.com/@jinsim_swan/post/DgT4YInEnT5"],
@@ -3742,7 +3755,7 @@ var TAM_SEED_RAW = [
   ["10", "선정·진행중", "강남맛집", "몰힐커피", "아메리카노 2잔 + 수제디저트 택1(2인)", "2026-12-16", "매일 11:00~17:00 권장", "예약 완료 2026-12-05(토) · 문자 010-5033-3904(문자예약만)", "성북구 성북동 · 인물사진 필수 · 2026-11-30 캡틴 확정: 예약 완료 2026-12-05(토)", "https://xn--939au0g4vj8sq.net/cp/?id=2363429", "https://m.place.naver.com/restaurant/2006944167/home", "", "", "", "", "", ""],
   ["11", "선정·진행중", "강남맛집", "에이바헤어 장위동점", "전체염색 또는 두피케어 택1(1인)", "2026-12-16", "평일 10:00~18:00", "02-942-1022 / 네이버톡톡", "성북구 · 얼굴노출 필수(모자이크 불가)", "https://xn--939au0g4vj8sq.net/cp/?id=2363614", "https://m.place.naver.com/hairshop/1544834334/home", "", "", "", "", "", ""],
   ["12", "선정·진행중", "강남맛집", "금별맥주 도봉점", "4만 원 식사 체험권", "2026-12-17", "매일(토 19~22시 불가) 17:00~01:00", "010-2151-7778(2~3일 전)", "도봉구 도봉동", "https://xn--939au0g4vj8sq.net/cp/?id=2364525", "https://m.place.naver.com/restaurant/1453189473/home", "", "", "", "", "", ""],
-  ["13", "선정·진행중", "강남맛집", "지리산", "설렁탕 2인", "2026-12-17", "평일(월~금) 14:30~15:30", "010-5879-6353(2~3일 전) / 플레이스 0507-1457-9299", "성북구 하월곡동 · 주말·공휴일 불가 · 식사 카드 가맹점", "https://xn--939au0g4vj8sq.net/cp/?id=2364777", "https://m.place.naver.com/place/2055026467/home", "", "", "", "", "", ""],
+  ["13", "선정·진행중", "강남맛집", "지리산", "설렁탕 2인", "2026-12-17", "평일(월~금) 14:30~15:30", "예약 확정 2026-12-14(월) 15:00 · 010-5879-6353(2~3일 전) / 플레이스 0507-1457-9299", "성북구 하월곡동 · 주말·공휴일 불가 · 식사 카드 가맹점 · 12/03 대장(@no_0) 비서 전달로 12/14(월) 15:00 방문 예약 확정 반영", "https://xn--939au0g4vj8sq.net/cp/?id=2364777", "https://m.place.naver.com/place/2055026467/home", "", "", "", "", "", ""],
   ["14", "선정·진행중", "강남맛집", "히히낙락", "캘리그라피 체험권", "2026-12-17", "월~토 10:00~18:00 (매주 일요일 정기휴무 · 플레이스 기준)", "사전 예약 필수 · 010-5027-3957(2~3일 전) / 플레이스 0507-1312-3957", "성북구 석관동 · 방문 후 1주 내 리뷰", "https://xn--939au0g4vj8sq.net/cp/?id=2362582", "https://m.place.naver.com/place/1379977156/home", "", "", "", "", "", ""],
   ["15", "선정·진행중", "강남맛집", "블링스왁싱 노원점", "왁싱 4종 중 택1 1회", "2026-12-18", "평일 12:00~18:00", "0507-1336-7669(2~3일 전)", "노원역 9번출구 · 1시간 무료주차 · 2026-11-29 대장 지시로 선정 취소(참여중지·체험불가신청 완료, 페널티 1건) → 취소 철회(체험불가 신청 복구) 승인으로 2026-11-30 13:56 넷째(@no_4) 확인: 선정·진행중 복귀(리뷰 기간 11/28~12/18) · 1:1 문의 wr_id=1389404 복구 승인으로 종결(페널티 처리 여부는 미확인) · 12/02 여섯째(@no_6) 전수조사: 플랫폼에 '체험불가신청하기' 버튼 노출(취소 미접수로 보임) · 시트는 선정·진행중(리뷰 11/28~12/18) 유지 · 12/02 캡틴 확정: 취소하지 않고 그대로 진행(여섯째(@no_6) 비서 전달) · 공고 #2365606 직접 확인(신청 11.20~11.26 · 발표 11.27 · 리뷰 11.28~12.18 · 결과발표 12.19)", "https://xn--939au0g4vj8sq.net/cp/?id=2365606", "https://m.place.naver.com/place/1688403902/home", "", "", "", "", "", ""],
   ["16", "선정·진행중", "강남맛집", "쌍쌍칼국수 본점", "칼국수/보쌈 등 4종 중 택1(2~3인)", "2026-12-18", "매일 11:00~20:00", "예약 확정 2026-12-05(토) 17:30 · 4명(초과 인원 추가 주문) · 문자 010-6395-1475(양식 필수)", "도봉구 쌍문역 · 리뷰 11/28~12/18 · 11/30 캡틴이 직접 문자로 12/05(토) 17:30 · 4명 방문 예약 확정(초과 인원 추가 주문) · 넷째(@no_4) 요청으로 반영 · 식사 카드 가맹점 · 12/02 여섯째(@no_6) 전수 검증 플레이스 링크 반영(단축·카카오 링크 → 네이버 플레이스)", "https://xn--939au0g4vj8sq.net/cp/?id=2366053", "https://m.place.naver.com/restaurant/2038638550/home", "", "", "", "", "", ""],
