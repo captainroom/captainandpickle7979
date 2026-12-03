@@ -8,6 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#faf6ef">
 <title>캡틴 오피스</title>
+<link rel="icon" href="data:,">
 <style>
 /* ============ 색 토큰 ============ */
 :root{
@@ -351,6 +352,21 @@ main{flex:1;padding:2px 16px 30px}
 #view-tam .chsec .sec-h span{font-size:10px;text-align:right}
 #view-tam .chsec .channels{padding:12px 13px 11px}
 #view-tam .chsec .channels .chfoot{margin-top:-2px}
+/* 390px 모바일에서 세 줄(진심스완·빵꿀잼·트렌드노트) 모두 한 줄에 — 칩 여백·글자를 살짝 줄임 (2026-12-03 캡틴 요청) */
+#view-tam .chsec .channels{padding:11px 11px 10px;gap:9px}
+#view-tam .chsec .chg+.chg{padding-top:9px}
+#view-tam .chsec .chg-h{margin:0 0 5px 1px;gap:5px}
+#view-tam .chsec .chg-h b{font-size:12px}
+#view-tam .chsec .chg-h span{font-size:9px}
+#view-tam .chsec .chg-h .today{font-size:8.5px;padding:1px 6px}
+#view-tam .chsec .chrow{gap:4px}
+#view-tam .chsec .chan-wrap{padding:2px 7px 2px 3px;gap:2px}
+#view-tam .chsec .chan-wrap .chan{font-size:10.5px;padding:4px 1px;gap:4px;letter-spacing:-.45px}
+#view-tam .chsec .chan-wrap .chan i{width:6px;height:6px}
+#view-tam .chsec .chk{width:14px;height:14px;font-size:9px;border-radius:4px}
+#view-tam .chsec .chan-col{gap:2px}
+#view-tam .chsec .chan-time{font-size:9px}
+#view-tam .chsec .chan.small.coupang{font-size:9.5px;padding:5px 9px;margin-left:auto;align-self:center;background:#fdf8f0}
 
 /* ============ 빵꿀잼 채널 카드 ============ */
 .bbang{margin-top:10px;padding:15px 15px 14px}
@@ -844,6 +860,35 @@ main{flex:1;padding:2px 16px 30px}
 .tsum b:not(:first-child){margin-left:3px}
 .tsum i{width:6px;height:6px;border-radius:50%;flex:none;display:block;margin-right:4px}
 .tam-filters{margin-top:1px}
+/* 업체 검색 (2026-12-03 캡틴 요청) */
+.tam-search{display:flex;align-items:center;gap:7px;margin:0 2px 1px}
+.tam-search .tsbox{position:relative;flex:1;min-width:0}
+.tam-search input{
+  width:100%;height:33px;border:1px solid var(--line);border-radius:11px;background:#fffdf9;
+  padding:0 30px 0 30px;font-size:12px;font-weight:700;color:var(--ink);font-family:inherit;
+  letter-spacing:-.3px;box-shadow:0 2px 6px rgba(122,88,54,.06);-webkit-appearance:none;appearance:none;
+}
+.tam-search input::-webkit-search-cancel-button{display:none}
+.tam-search input:focus{outline:none;border-color:#d9b98a;box-shadow:0 0 0 3px rgba(217,185,138,.18)}
+.tam-search input::placeholder{color:#b8a692;font-weight:700}
+.tam-search .tsico{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:11px;opacity:.55;pointer-events:none}
+.tam-search .tsx{
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);width:24px;height:24px;
+  border:0;border-radius:50%;background:transparent;color:#b1a08d;font-size:12px;font-weight:800;
+  font-family:inherit;cursor:pointer;display:none;line-height:1;
+}
+.tam-search.hasq .tsx{display:block}
+.tam-search .tscount{flex:none;font-size:10px;font-weight:800;color:#8a6a3f;letter-spacing:-.2px;white-space:nowrap}
+.tam-search.hasq .tscount{color:#a2691f}
+.tm .tphone{
+  color:#5b4634;font-weight:800;letter-spacing:0;font-family:inherit;cursor:pointer;
+  display:inline-flex;align-items:center;gap:3px;
+  border:1px solid #e8d9c2;background:#fdf7ec;border-radius:999px;padding:4px 10px;
+  font-size:11px;line-height:1.25;min-height:25px;-webkit-tap-highlight-color:transparent;
+  transition:background .15s,border-color .15s,transform .12s;
+}
+.tm .tphone:active{transform:scale(.96)}
+.tm .tphone.copied{background:#eaf6ef;border-color:#bfe3d0;color:#2f7a58}
 .rf .rfc{margin-left:4px;font-size:9.5px;font-weight:800;opacity:.72;letter-spacing:0}
 .rf.on .rfc{opacity:.95}
 /* ============ 다중 필터 칩 · 정렬 (2026-12-03 캡틴 요청) ============ */
@@ -874,6 +919,7 @@ main{flex:1;padding:2px 16px 30px}
 .tdn{font-size:11.5px;font-weight:800;letter-spacing:-.3px;color:var(--ink2);text-decoration:none;word-break:break-word;line-height:1.4}
 .tdn:active{opacity:.7}
 .tdp{font-size:9px;font-weight:800;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:1px 6px;white-space:nowrap;letter-spacing:-.2px;flex:none}
+a.tdp{text-decoration:none}
 .tdc{margin-left:auto;flex:none;font-size:9px;font-weight:800;color:#b1a08d;letter-spacing:-.2px}
 .trow-done .tdetail{margin-top:5px}
 .tamcard{padding:2px 14px;margin-top:11px}
@@ -957,7 +1003,7 @@ main{flex:1;padding:2px 16px 30px}
 .chb .ch.on i{color:#2f7a55}
 .tlink{display:inline-block;margin-top:5px;font-size:9.5px;font-weight:800;color:#8a6a3f;text-decoration:underline;text-underline-offset:2px}
 .tlink + .tlink{margin-left:9px}
-.ttl{color:inherit;text-decoration:none;border-bottom:1px dashed #d8c1a0}
+.ttl{color:inherit;text-decoration:none}
 
 /* ============ 식사 카드 (2026-12-01 신설) ============ */
 .tchip.c-yes{background:#dcf2e6;color:#3f7a5c}
@@ -991,7 +1037,7 @@ main{flex:1;padding:2px 16px 30px}
   .tabs button:first-child{flex:none}
 }
 .ttl:active{opacity:.7}
-.ttl i{font-style:normal;font-size:9.5px;font-weight:800;color:#a2691f;margin-left:2px;vertical-align:1px}
+.ttl i{font-style:normal;font-size:9.5px;font-weight:800;color:#c0ab92;margin-left:2px;vertical-align:1px}
 .tm .tplat{color:#8a6a3f;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 /* 취소 건은 길게 쓰지 않고 '취소 업체' 아래 업체 이름만 적어요 (캡틴 지시 2026-11-30) */
 .tam-cancel{margin-top:4px;padding:12px 0 2px;border-top:1px dashed #f0dfd8}
@@ -999,6 +1045,27 @@ main{flex:1;padding:2px 16px 30px}
 .tam-cancel-h i{width:6px;height:6px;border-radius:50%;background:#e0b7ae;display:inline-block}
 .tam-cancel-names{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 5px}
 .tam-cancel-names li{font-size:10.5px;font-weight:700;color:#8a6a5f;background:#fbf2ef;border:1px solid #f0ded8;border-radius:999px;padding:2px 8px;letter-spacing:-.2px;word-break:break-word}
+/* 리뷰완료도 '취소 업체'와 같은 모양 — 업체명 칩만 쭉 (캡틴 지시 2026-12-03) */
+.tam-done{margin-top:4px;padding:12px 0 2px;border-top:1px dashed #e2efe6}
+.tam-done-h{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#3f7a5c;letter-spacing:-.2px}
+.tam-done-h i{width:6px;height:6px;border-radius:50%;background:#a8dcc2;display:inline-block}
+.tam-done-h b{font-size:9.5px;font-weight:900;color:#7aa48f}
+.tam-done-names{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 5px}
+.tam-done-names li{display:block}
+.tam-done-names button{
+  font-family:inherit;font-size:10.5px;font-weight:700;color:#3f6b56;background:#f3faf6;border:1px solid #dcf0e5;
+  border-radius:999px;padding:2px 8px;letter-spacing:-.2px;cursor:pointer;word-break:break-word;line-height:1.5;
+}
+.tam-done-names button.on{background:#dcf2e6;border-color:#b6e0c8;color:#2f6b4d;font-weight:900}
+.tam-done-names button:active{opacity:.72}
+.tdpanel{margin-top:8px;padding:9px 11px;border:1px solid #e6f1ea;background:#fbfefc;border-radius:11px}
+/* 카드 위치·시간 한 줄 — '📍 OO구 OO동 / 방문: … · 영업: …' (캡틴 지시 2026-12-03) */
+.tplc{display:block;margin-top:3px;font-size:10px;font-weight:700;color:#8b7660;letter-spacing:-.25px;line-height:1.45;word-break:break-word}
+.tplc b{font-weight:900;color:#63503c}
+.tplc i{font-style:normal;color:#cbb79d;font-weight:800;margin:0 1px}
+.tplc .tpt{color:#7f6a54}
+.tplc .tpt.visit{color:#8a6a3f}
+.tplc .tpt.biz{color:#6f7f6a}
 .tam-empty{text-align:center;padding:26px 14px 22px}
 .tam-empty b{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);letter-spacing:-.3px}
 .tam-empty span{display:block;margin-top:6px;font-size:10.5px;font-weight:700;color:var(--sub);line-height:1.6;letter-spacing:-.2px}
@@ -1182,7 +1249,7 @@ main{flex:1;padding:2px 16px 30px}
   @page{margin:12mm}
   body{background:#fff}
   .top,.foot,.tabs,.hint,.chsec,#tamMeta,#mealMeta,
-  .sheet-wrap,.toast,.bell,.bacts,.tam-sum,.tam-filters,.tam-chips,.tam-sort{display:none !important}
+  .sheet-wrap,.toast,.bell,.bacts,.tam-sum,.tam-filters,.tam-search,.tam-chips,.tam-sort{display:none !important}
   .tam-top{display:block;margin:0 0 8px}
   .tam-h{margin:0}
   .app{max-width:none;min-height:0;box-shadow:none;background:#fff}
@@ -1475,10 +1542,17 @@ main{flex:1;padding:2px 16px 30px}
             <button class="bact" data-act="print" id="tamPrint">🖨️ 인쇄</button>
           </div>
         </div>
-        <div class="tam-sum" id="tamSum"></div>
+        <div class="tam-search" id="tamSearchWrap">
+          <div class="tsbox">
+            <span class="tsico" aria-hidden="true">🔍</span>
+            <input type="search" id="tamSearch" placeholder="업체명·제공 내역 검색" autocomplete="off" enterkeyhint="search" aria-label="체험단 업체 검색">
+            <button class="tsx" type="button" data-act="tam-search-clear" aria-label="검색어 지우기">✕</button>
+          </div>
+          <span class="tscount" id="tamSearchCount"></span>
+        </div>
         <div class="rep-top tam-filters" id="tamFilters">
-          <button class="rf" data-act="tam-filter" data-f="all">전체<b class="rfc" data-c="all">0</b></button>
-          <button class="rf on" data-act="tam-filter" data-f="go"><i style="background:#f4cd7c"></i>선정·진행중<b class="rfc" data-c="go">0</b></button>
+          <button class="rf on" data-act="tam-filter" data-f="all">전체<b class="rfc" data-c="all">0</b></button>
+          <button class="rf" data-act="tam-filter" data-f="go"><i style="background:#f4cd7c"></i>선정·진행중<b class="rfc" data-c="go">0</b></button>
           <button class="rf" data-act="tam-filter" data-f="cancel"><i style="background:#e0b7ae"></i>취소<b class="rfc" data-c="cancel">0</b></button>
           <button class="rf" data-act="tam-filter" data-f="done"><i style="background:#8ed4b8"></i>리뷰완료<b class="rfc" data-c="done">0</b></button>
         </div>
@@ -1531,7 +1605,7 @@ main{flex:1;padding:2px 16px 30px}
       </div>
       <div class="card tamcard" id="mealList"></div>
       <div class="bsmeta" id="mealMeta">2026-12-03 기준</div>
-      <p class="hint">업체명을 누르면 플레이스, <b>방문</b>을 누르면 체험단 공고 페이지가 열려요 · 2026-12-03 기준 식당·카페 27곳</p>
+      <p class="hint">업체명을 누르면 플레이스, <b>방문</b>을 누르면 체험단 공고 페이지가 열려요 · 2026-12-03 기준 식당·카페 29곳</p>
     </section>
   </main>
 
@@ -2025,7 +2099,7 @@ function calTamEvents(){
   (rows || []).forEach(function(r){
     if(!tamRowValid(r)) return;
     if(tamCat(r[1]) !== 'go') return;                 /* 취소요청·리뷰완료는 달력에서 제외 */
-    var name = String(r[3] == null ? '' : r[3]).replace(/\s+/g, ' ').trim();
+    var name = tamFixName(r[3]);   /* 달력에도 '(#번호)' 없이 */
     if(!name) return;
     var due = tamDate(r[5]);
     if(due){
@@ -2180,6 +2254,10 @@ function renderChannels(){
         + (tm ? '<span class="chan-time" aria-label="오늘 올린 시각 ' + esc(tm) + '">' + esc(tm) + '</span>' : '')
         + '</span>';
     }).join('');
+    /* 쿠팡 파트너스는 트렌드노트 칩들 옆 같은 줄에 (2026-12-03 캡틴 요청 — 따로 한 줄 쓰지 않게) */
+    if(g.id === 'note'){
+      chips += '<a class="chan small coupang" href="https://partners.coupang.com/" target="_blank" rel="noopener" title="쿠팡 파트너스">쿠팡 파트너스</a>';
+    }
     var badge = '';
     if(track){
       var n = uploadCountOf(g);
@@ -2190,7 +2268,6 @@ function renderChannels(){
       + '<div class="chrow">' + chips + '</div>'
       + '</div>';
   }).join('');
-  html += '<div class="chfoot"><a class="chan small" href="https://partners.coupang.com/" target="_blank" rel="noopener">쿠팡 파트너스</a></div>';
   $('#channels').innerHTML = html;
 }
 
@@ -3237,14 +3314,14 @@ document.addEventListener('click', function(ev){
 
   /* ---- 체험단 현황 ---- */
   if(act === 'tam-refresh'){
-    tamView.f = tamView.f || 'go';
+    tamView.f = tamView.f || 'all';
     tamLoadRows(true);
     updBogoReload();   /* 헤더 '업데이트' 시각도 함께 새로 읽습니다 */
     toast('체험단 현황을 다시 불러오는 중');
     return;
   }
   if(act === 'tam-filter'){
-    tamView.f = el.getAttribute('data-f') || 'go';
+    tamView.f = el.getAttribute('data-f') || 'all';
     renderTam();
     return;
   }
@@ -3264,12 +3341,46 @@ document.addEventListener('click', function(ev){
   }
   if(act === 'tam-reset'){
     tamView.chips = { when:[], kind:[], area:[], card:false };
+    tamView.q = '';
+    var sreset = $('#tamSearch');
+    if(sreset) sreset.value = '';
+    renderTam();
+    return;
+  }
+  if(act === 'tam-search-clear'){
+    tamView.q = '';
+    var sclr = $('#tamSearch');
+    if(sclr){ sclr.value = ''; sclr.focus(); }
     renderTam();
     return;
   }
   if(act === 'tam-sort'){
     tamView.sort = el.getAttribute('data-v') || 'due';
     renderTam();
+    return;
+  }
+  if(act === 'tam-done-pick'){
+    var pk = el.getAttribute('data-k') || '';
+    tamDonePick = (tamDonePick === pk) ? '' : pk;
+    renderTam();
+    return;
+  }
+  /* 카드의 ☎ 번호를 누르면 클립보드로 바로 복사 + '복사됨!' 잠깐 표시 (2026-12-03) */
+  if(act === 'tam-phone-copy'){
+    var ph = el.getAttribute('data-phone') || '';
+    var numEl = el.querySelector('.tpnum');
+    var back = numEl ? numEl.textContent : '';
+    copyText(ph);
+    if(numEl){
+      numEl.textContent = '복사됨!';
+      el.classList.add('copied');
+      clearTimeout(tamPhoneCopyT);
+      tamPhoneCopyT = setTimeout(function(){
+        var cur = el.querySelector('.tpnum');
+        if(cur) cur.textContent = back;
+        el.classList.remove('copied');
+      }, 1300);
+    }
     return;
   }
   if(act === 'tam-done-toggle'){
@@ -3422,6 +3533,11 @@ document.addEventListener('input', function(ev){
     state.notice = ev.target.value;
     save();
     noticeQueueSave();
+  }
+  /* 체험단 업체 검색 — 타이핑하는 대로 바로 걸러 보여 줍니다 (2026-12-03 캡틴 요청) */
+  if(ev.target.id === 'tamSearch'){
+    tamView.q = ev.target.value || '';
+    renderTam();
   }
 });
 
@@ -3740,8 +3856,8 @@ var tamAtDate = null;
 var tamAt = '';
 var tamBusy = false;
 /* 체험단 화면 상태 — 처음 열면 '선정·진행중'만, 조건 칩은 여러 개를 겹쳐 고를 수 있어요 (2026-12-03 캡틴 요청) */
-var tamView = { f:'go', chips:{ when:[], kind:[], area:[], card:false }, sort:'due' };
-var TAM_SEED_AT = '2026-12-03 11:05';
+var tamView = { f:'all', q:'', chips:{ when:[], kind:[], area:[], card:false }, sort:'due' };
+var TAM_SEED_AT = '2026-12-03 13:28';
 var TAM_SEED_RAW = [
   ["1", "취소완료", "포포몬", "오덕새 커피오마카세", "에스프레소 오마카세 5세트(2만 원 상당·1인)", "2026-12-03", "주중(월~금) 12:00~17:00", "010-7600-2654", "종로구 이화동 · 2인 동반 문의 중 · 2026-11-29 21:14 다섯째(@no_5) 요청으로 무페널티 선정 취소 요청 접수(리뷰 마감 ~12/03 이내 무페널티, 광고주 수락 시 즉시 취소 / 3일 미응답 시 12/02경 자동 취소 예정) · 2026-11-30 08시 기준 승인 대기 유지(광고주 응답 없음) · 2026-12-02 04:12 넷째(@no_4) 전달로 취소완료 전환 · 12/02 11:00 3일 무응답 자동취소 완료(페널티 0) · 12/02 여섯째(@no_6) 전수조사: 포포몬 취소 탭 목록에는 표시되지 않음(취소 6건 표시 / 8건 카운트) — 취소완료 상태는 유지", "https://popomon.com/next/campaign/348234", "https://m.place.naver.com/restaurant/1790521600/home", "", "", "", "", "", ""],
   ["2", "리뷰완료", "포포몬", "소보심 사가정", "2만 원 상당 소보로빵", "2026-12-07", "주말(토·일) 11:00~20:00(월 휴무)", "010-3024-8430 필수", "중랑구 면목동 · 11/29 방문 후 리뷰 링크 제출 완료(포포몬 '제출 1') → 광고주 리뷰 확정 대기 · 리뷰 마감 12/07", "https://popomon.com/next/campaign/350600", "https://m.place.naver.com/restaurant/2021878905/home", "✓", "https://blog.naver.com/mioswan_/224496205077", "https://naver.me/IgMlBGwd", "", "https://www.instagram.com/reel/DgT36GANi1o/", "https://www.threads.com/@jinsim_swan/post/DgT4YInEnT5"],
@@ -3793,7 +3909,7 @@ var TAM_SEED_RAW = [
   ["48", "선정·진행중", "디너의여왕", "커피는 기억의 끌림 (#1664753)", "2만 원 식사권(2인 기준 1팀 · 1인 단독 불가)", "2026-12-16", "매일 08:00~22:00 (일 09:00~22:00 · 21:30 주문마감 · 연중무휴)", "문자 2~3일 전 예약 필수 · 예약 번호는 선정 초대권 링크에서 확인 · 플레이스 02-911-7735", "서울 노원구 석계로 98-1 1층(지번 월계동 414-2) · 광운대역 2번출구 15m · [서울 노원][클립] 캠페인 · 디너의여왕 #1664753 · 12/01 발표 · 리뷰기간 12.02~12.16 · 필수 해시태그 #협찬 #월계동카페 #광운대역카페 #노원카페추천 · 2026-12-02 04:12 넷째(@no_4) 전달로 신규 선정 반영 · 식사 카드 미등록", "https://dinnerqueen.net/taste/1664753", "https://m.place.naver.com/restaurant/33253625/home", "", "", "", "", "", ""],
   ["50", "선정·진행중", "강남맛집", "회의정석 (#2369100)", "정석모둠회 체험권(2인 기준)", "2026-12-22", "매일 가능(요일 제한 없음)", "최소 2~3일 전 예약 필수 · 당일 예약 불가", "서울 도봉구 쌍문동 507-5 · 강남맛집 #2369100 · 12/01 발표(리뷰 12.02~12.22) · 2026-12-02 15:18 넷째(@no_4) 전달 누락분 추가 · 식사 카드 미등록 · 12/02 여섯째(@no_6) 전수 검증 플레이스 링크 반영(단축·카카오 링크 → 네이버 플레이스)", "https://xn--939au0g4vj8sq.net/cp/?id=2369100", "https://m.place.naver.com/restaurant/1846620257/home", "", "", "", "", "", ""],
   ["51", "선정·진행중", "강남맛집", "착한붕어낚시카페 대학로점 (#2368612)", "낚시카페 체험권(3만 원 상당 · 2인 기준)", "2026-12-22", "매일 가능(요일 제한 없음)", "최소 2~3일 전 예약 필수 · 당일 예약 불가", "서울 종로구 동숭동 1-48 · 강남맛집 #2368612 · 12/01 발표(리뷰 12.02~12.22) · 2026-12-02 15:18 넷째(@no_4) 전달 누락분 추가 · 공고 플레이스는 카카오맵 https://place.map.kakao.com/1101931029 · 식사 카드 미등록 · 12/02 여섯째(@no_6) 전수 검증 플레이스 링크 반영(단축·카카오 링크 → 네이버 플레이스)", "https://xn--939au0g4vj8sq.net/cp/?id=2368612", "https://m.place.naver.com/place/1509380180/home", "", "", "", "", "", ""],
-  ["52", "리뷰완료", "강남맛집", "플로어스24시꽃집 (#2369303)", "원하는 꽃 1개 체험권(1인 기준)", "2026-12-23", "매일 가능(요일 제한 없음)", "최소 2~3일 전 예약 필수 · 당일 예약 불가", "서울 동대문구 이문동 305-62 · 강남맛집 #2369303 · 12/02 발표(리뷰 12.03~12.23) · 키워드 24시꽃집·외대앞역 꽃집·동대문 꽃집·이문동꽃집·동대문 24시꽃집 · 2026-12-02 15:18 넷째(@no_4) 전달로 신규 선정 반영 · 식사 카드 미등록 · 12/02 여섯째(@no_6) 전수 검증 플레이스 링크 반영(단축·카카오 링크 → 네이버 플레이스) · 12/03 08:43 첫째(@no_1) 블로그·클립·릴스·스레드 4종 게시 및 강남맛집(#2369303) 리뷰 URL 등록 완료", "https://xn--939au0g4vj8sq.net/cp/?id=2369303", "https://m.place.naver.com/place/2078813391/home", "✓", "https://blog.naver.com/mioswan_/224502182351", "https://naver.me/5ho8cs2V", "", "https://www.instagram.com/reel/Dgduyz8xnaa/", "https://www.threads.com/@jinsim_swan/post/Dgdv4EKkkQM"],
+  ["52", "리뷰완료", "강남맛집", "플로어스24시꽃집 (#2369303)", "원하는 꽃 1개 체험권(1인 기준)", "2026-12-23", "매일 가능(요일 제한 없음)", "최소 2~3일 전 예약 필수 · 당일 예약 불가", "서울 동대문구 이문동 305-62 · 강남맛집 #2369303 · 12/02 발표(리뷰 12.03~12.23) · 키워드 24시꽃집·외대앞역 꽃집·동대문 꽃집·이문동꽃집·동대문 24시꽃집 · 2026-12-02 15:18 넷째(@no_4) 전달로 신규 선정 반영 · 식사 카드 미등록 · 12/02 여섯째(@no_6) 전수 검증 플레이스 링크 반영(단축·카카오 링크 → 네이버 플레이스) · 12/03 08:43 첫째(@no_1) 블로그·클립·릴스·스레드 4종 게시 및 강남맛집(#2369303) 리뷰 URL 등록 완료", "https://xn--939au0g4vj8sq.net/cp/?id=2369303", "https://m.place.naver.com/place/2078813391/home", "✓", "https://blog.naver.com/mioswan_/224502182351", "https://naver.me/5ho8cs2V", "https://www.instagram.com/p/DgeCp8rkfSt/", "https://www.instagram.com/reel/Dgduyz8xnaa/", "https://www.threads.com/@jinsim_swan/post/Dgdv4EKkkQM"],
   ["53", "선정·진행중", "강남맛집", "홈즈앤루팡 보드게임카페 경희대점 (#2369936)", "2시간 이용권 + 음료 2잔 체험권(2인 기준)", "2026-12-23", "매일(주말 16~18시 불가)", "최소 2~3일 전 문자 예약 필수 · 당일 예약 불가", "서울 동대문구 회기동 39-3 3층 · 강남맛집 #2369936 · 12/02 발표(리뷰 12.03~12.23) · 키워드 외대데이트·시립대데이트·외대놀거리·시립대놀거리·회기보드게임·회기데이트장소·경희대데이트·경희대놀거리 · 2026-12-02 15:18 넷째(@no_4) 전달로 신규 선정 반영 · 식사 카드 미등록 · 12/02 여섯째(@no_6) 전수 검증 플레이스 링크 반영(단축·카카오 링크 → 네이버 플레이스)", "https://xn--939au0g4vj8sq.net/cp/?id=2369936", "https://m.place.naver.com/place/1715182818/home", "", "", "", "", "", ""],
   ["54", "선정·진행중", "강남맛집", "트윈스포차 (#2370261)", "3만 원 체험권", "2026-12-23", "매일 가능(요일 제한 없음)", "최소 2~3일 전 예약 필수 · 당일 예약 불가", "서울 강북구 번동 468-2 · 강남맛집 #2370261 · 12/02 발표(리뷰 12.03~12.23) · 2026-12-02 15:18 넷째(@no_4) 전달로 신규 선정 반영 · 식사 카드 미등록 · 12/02 여섯째(@no_6) 전수 검증 플레이스 링크 반영(단축·카카오 링크 → 네이버 플레이스)", "https://xn--939au0g4vj8sq.net/cp/?id=2370261", "https://m.place.naver.com/restaurant/2022131045/home", "", "", "", "", "", ""],
   ["55", "선정·진행중", "디너의여왕", "콘콘", "2만 원 식사권 + 연태골드 125ml(1만 2천 원) · 2~4인 1팀", "2026-12-17", "평일·주말 가능(금·토 불가) 17:00~24:00 (90분 이용)", "사전 예약 필수 · 010-3937-3605(15~22시)", "서울 강북구 미아동 75-68 · 식사 카드 가맹점 · 2026-12-02 여섯째(@no_6) 전 플랫폼 전수조사 정리본으로 확인·반영(마감일·조건은 조사 원문 기준) · 12/02 여섯째(@no_6) 전수 검증 플레이스 링크 반영", "https://dinnerqueen.net/i/x8DPHjRB", "https://m.place.naver.com/restaurant/2000031528/home", "", "", "", "", "", ""],
@@ -3808,7 +3924,17 @@ var TAM_SEED_RAW = [
   ["64", "취소완료", "포포몬", "대학로연극 「동상이몽」", "", "", "", "", "포포몬 취소 완료 · 12/02 여섯째(@no_6) 전수조사 취소 탭 확인 · 캠페인 번호·조건 미확인", "", "", "", "", "", "", "", ""],
   ["65", "취소완료", "포포몬", "데셍헤어 성신여대입구본점", "", "", "", "", "포포몬 취소 완료 · 12/02 여섯째(@no_6) 전수조사 취소 탭 확인 · 캠페인 번호·조건 미확인", "", "", "", "", "", "", "", ""],
   ["66", "선정·진행중", "강남맛집", "가온서린 (#2370606)", "3만 원 체험권(2인 기준 · 초과분 본인 부담)", "2026-12-23", "업체 조율(당일 예약 불가 · 최소 2~3일 전 예약 필수)", "최소 2~3일 전 예약 필수 · 당일 예약 불가 · 010-7735-7619(부재 시 문자)", "서울 종로구 청계천로 35 B1층(서린동 88 · 관정빌딩) · 종각역 5번 출구 195m · 강남맛집 #2370606 · 12/02 발표(등록기간 12.03~12.23) · 블로그 · 2026-12-03 04:00 여섯째(@no_6) 전수조사로 신규 선정 반영 · 식사 카드 가맹점", "https://xn--939au0g4vj8sq.net/cp/?id=2370606", "https://m.place.naver.com/restaurant/2064484073/home", "", "", "", "", "", ""],
-  ["67", "선정·진행중", "강남맛집", "네이처헤어 상계백병원점 (#2369307)", "커트·펌·염색·크리닉 중 택1(1인 · 염색·크리닉 시 커트 +1만 8천 원 등 추가금)", "2026-12-23", "평일·주말 가능(주말은 연락 순 예약·대기 · 당일 예약 불가)", "최소 2~3일 전 예약 필수 · 당일 예약 불가 · 010-7735-6132", "서울 노원구 동일로 1352 2층(상계동 749-7) · 강남맛집 #2369307 · 12/02 발표(등록기간 12.03~12.23) · 블로그(애프터 사진 3장 이상 필수 · 클립 우대) · 2026-12-03 04:00 여섯째(@no_6) 전수조사로 신규 선정 반영 · 식사 카드 미등록", "https://xn--939au0g4vj8sq.net/cp/?id=2369307", "https://m.place.naver.com/hairshop/1929353842/home", "", "", "", "", "", ""]
+  ["67", "선정·진행중", "강남맛집", "네이처헤어 상계백병원점 (#2369307)", "커트·펌·염색·크리닉 중 택1(1인 · 염색·크리닉 시 커트 +1만 8천 원 등 추가금)", "2026-12-23", "평일·주말 가능(주말은 연락 순 예약·대기 · 당일 예약 불가)", "최소 2~3일 전 예약 필수 · 당일 예약 불가 · 010-7735-6132", "서울 노원구 동일로 1352 2층(상계동 749-7) · 강남맛집 #2369307 · 12/02 발표(등록기간 12.03~12.23) · 블로그(애프터 사진 3장 이상 필수 · 클립 우대) · 2026-12-03 04:00 여섯째(@no_6) 전수조사로 신규 선정 반영 · 식사 카드 미등록", "https://xn--939au0g4vj8sq.net/cp/?id=2369307", "https://m.place.naver.com/hairshop/1929353842/home", "", "", "", "", "", ""],
+  ["68", "선정·진행중", "강남맛집", "으뜸50안경 장안사거리점 (#2370001)", "5만 원 체험권 — 안경·안경렌즈·선글라스 중 선택(콘택트렌즈 불가)", "2026-12-23", "평일·주말 가능 10:00~20:30 (휴무 없음 · 당일 예약 불가)", "최소 2~3일 전 예약 필수 · 당일 예약 불가 · 010-9929-9053", "서울 동대문구 답십리로 293 2층(장안동 330-2) · 강남맛집 #2370001 · 12/02 발표(기존 목록 누락분) · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 미등록(안경점)", "https://xn--939au0g4vj8sq.net/cp/?id=2370001", "https://m.place.naver.com/place/1379130436/home", "", "", "", "", "", ""],
+  ["69", "선정·진행중", "강남맛집", "TSC커피 (#2370731)", "선택 음료 2잔 + 치즈케이크 또는 고구마마탕시에 택1(2인 기준)", "2026-12-24", "평일·주말 가능 (당일 예약 불가 · 영업시간 미확인)", "최소 2~3일 전 예약 필수 · 당일 예약 불가 · 010-5355-8526", "서울 동대문구 사가정로 35 1층(답십리동 467-44) · 강남맛집 #2370731 · 12/03 발표 · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 미등록", "https://xn--939au0g4vj8sq.net/cp/?id=2370731", "https://m.place.naver.com/place/2001650991/home", "", "", "", "", "", ""],
+  ["70", "선정·진행중", "강남맛집", "미아칼국수 (#2371068)", "3만 원 체험권", "2026-12-24", "평일·주말 가능 (예약 없이 방문 · 라스트오더 20:30)", "예약 없이 방문(방문 시 체험단·리뷰어라고 말하기)", "서울 강북구 솔매로45길 99(미아동 217-2) · 미아역 8번 출구 423m · 강남맛집 #2371068 · 12/03 발표 · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 가맹점", "https://xn--939au0g4vj8sq.net/cp/?id=2371068", "https://m.place.naver.com/place/1122691411/home", "", "", "", "", "", ""],
+  ["71", "선정·진행중", "강남맛집", "와인일레븐 (#2370774)", "4만 원 체험권(2인 기준)", "2026-12-24", "평일·주말 가능(월요일 휴무·토요일 체험 불가) 17:00 영업 시작", "최소 2~3일 전 예약 필수 · 당일 예약 불가 · 010-4706-8739", "서울 종로구 명륜4가 188-14 2층(혜화역 4번 출구 301m) · 강남맛집 #2370774 · 12/03 발표 · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 미등록", "https://xn--939au0g4vj8sq.net/cp/?id=2370774", "https://m.place.naver.com/place/2022064618/home", "", "", "", "", "", ""],
+  ["72", "선정·진행중", "디너의여왕", "수빈마마 장안본점 (#1622529)", "수빈마마 닭도리탕(32,000원 상당)", "2026-12-18", "평일·주말 가능(일요일 불가) 11:00~22:00 (15:00~17:00 브레이크)", "전화 예약 필수('디너의여왕' 체험단 명시 · 1일 전)", "서울 동대문구 사가정로 221 1층 103호(장안동 100-8) · 디너의여왕 #1622529 · 12/03 오전 발표 · 리뷰: 네이버 클립(방문 후 작성) · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 가맹점", "https://dinnerqueen.net/taste/1622529", "https://m.place.naver.com/restaurant/1970019324/home", "", "", "", "", "", ""],
+  ["73", "선정·진행중", "디너의여왕", "밸류마크 동대문지점 (#1658512)", "30만 원 상당 재무컨설팅 상담 2회 + 개인 맞춤보고서", "2026-12-18", "평일·주말 가능 / 월~일 10:00~20:00 (연중무휴)", "예약 필수(2일 전 · 초대권 링크로 예약 문의)", "서울 동대문구 회기로 165(서울청년센터 동대문) · 디너의여왕 #1658512 · 12/03 오전 발표 · 네이버 플레이스 미등록 · 리뷰: 블로그(키워드·영상 1개·스폰서배너·1,000자·사진 15장·지도 필수) · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 미등록(업종 무관)", "https://dinnerqueen.net/taste/1658512", "", "", "", "", "", "", ""],
+  ["74", "선정·진행중", "디너의여왕", "비밀베이커리 공리단길점 (#1670768)", "3택1 — 소금빵 2+1 / 치아바타 1+아메리카노 1 / 샌드위치 1종+아메리카노 1 (2인 기준 · 초과분 본인 부담 · 포장 불가)", "2026-12-18", "평일·주말 가능(연중무휴) 체험 12:00~20:00 (매일 08:00~21:00)", "예약 필수(초대권 링크 · 2~3일 전 · '비밀베이커리 공리단길점' 명시)", "서울 노원구 동일로184길 66 1층 101,102호(공릉동 559-28) · 디너의여왕 #1670768 · 12/03 오전 발표 · 리뷰: 네이버 클립(20초 이상·장소 버튼 필수) · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 미등록", "https://dinnerqueen.net/taste/1670768", "https://m.place.naver.com/restaurant/2014835739/home", "", "", "", "", "", ""],
+  ["75", "선정·진행중", "디너의여왕", "달별아래 더 레드 (#1671185)", "4만 원 자유체험권(2인 1팀 · 초과분 본인 부담)", "2026-12-18", "화·수·목만 가능(금~월 체험 불가) 18:00~20:00", "예약 필수(초대권 링크 · 2~3일 전 · '당첨자' 명시)", "서울 노원구 덕릉로83길 19-10(중계동 154-33) · 매일 17:00~익일 02:00 · 디너의여왕 #1671185 · 12/03 오전 발표 · 리뷰: 네이버 클립(20초 이상·장소 버튼 필수) · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 미등록", "https://dinnerqueen.net/taste/1671185", "https://m.place.naver.com/restaurant/1589011666/home", "", "", "", "", "", ""],
+  ["76", "선정·진행중", "리뷰노트", "모노무드 랩 (#1558982)", "1컨셉 촬영 16만 원(메이크업 미포함)", "2026-12-19", "월·수·목·금·일 가능(화·토 방문 어려움) 01:00~19:00", "당일 예약 불가 · 담당 010-5252-8426", "서울 노원구 공릉로59가길 9 지하1층(하계동 276-1) · 리뷰노트 #1558982 · 공지 발표일 12/04이나 마이페이지 '진행중' 노출(조기 선정) · 포포몬 #352557 취소 요청 건과 별도(진행/취소 캡틴 결정 필요) · 리뷰: 블로그(키워드·사진 15장 이상·1,000자·지도·동영상 or GIF·공정위 표기) · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 미등록(사진관)", "https://www.reviewnote.co.kr/campaigns/1558982", "https://m.place.naver.com/place/1532736210/home", "", "", "", "", "", ""],
+  ["77", "선정·진행중", "리뷰노트", "파티룸 도시룸 (#1566705)", "5만 원 상당 5시간 이용권", "2026-12-21", "월·화·수·목만 가능 12:00~17:00", "당일 예약 불가 · 담당 010-6533-0278", "서울 도봉구 도당로29길 65 2층(도봉동 611-19 · 방학역 1번 출구 296m) · 리뷰노트 #1566705 · 공지 발표일 12/04이나 마이페이지 '진행중' 노출(조기 선정) · 리뷰: 블로그(키워드·사진 15장 이상·1,000자·지도·동영상 or GIF·공정위 표기) · 2026-12-03 13:00 여섯째(@no_6) 13시 전수 정리본으로 신규 선정 반영 · 식사 카드 미등록(파티룸)", "https://www.reviewnote.co.kr/campaigns/1566705", "https://m.place.naver.com/place/2017715234/home", "", "", "", "", "", ""]
 ];
 
 /* 캡틴이 확정한 체험단 상태를 시트와 저장본 어느 쪽에나 똑같이 맞추는 자리
@@ -4371,26 +4497,144 @@ function mealCardBadge(r){
   return tamMealCard(r) ? '<span class="tchip card" title="식사 카드 가맹점">💳 카드</span>' : '';
 }
 var tamDoneOpen = {};   /* 리뷰완료 카드 상세 펼침 상태 — 번호 기준으로 기억해요 */
-function tamChbHTML(r){
+var tamPhoneCopyT = 0;  /* ☎ 복사 후 '복사됨!' 표시를 되돌리는 타이머 */
+function tamChbHTML(r, onlyOn){
+  var items = ['플랫폼 등록','블로그','클립','인스타','릴스','스레드'].map(function(nm, ci){
+    var v = String(r[11 + ci] || '').trim();
+    var url = tamUrl(v);
+    var on = !!url || v === '✓' || v === '✔' || v === 'O' || v === 'o';
+    return { nm: nm, url: url, on: on };
+  });
+  /* onlyOn — 빈 ○ 칩은 빼고 이미 표시된 채널만 보여 줍니다 (2026-12-03 캡틴 요청) */
+  if(onlyOn) items = items.filter(function(it){ return it.on; });
+  if(!items.length) return '';
   return '<div class="chb">'
-    + ['플랫폼 등록','블로그','클립','인스타','릴스','스레드'].map(function(nm, ci){
-        var v = String(r[11 + ci] || '').trim();
-        var url = tamUrl(v);
-        var on = !!url || v === '✓' || v === '✔' || v === 'O' || v === 'o';
-        var inner = nm + '<i>' + (on ? '✓' : '○') + '</i>';
-        return url
-          ? '<a class="ch on" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '</a>'
-          : '<span class="ch' + (on ? ' on' : '') + '">' + inner + '</span>';
+    + items.map(function(it){
+        var inner = it.nm + '<i>' + (it.on ? '✓' : '○') + '</i>';
+        return it.url
+          ? '<a class="ch on" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + inner + '</a>'
+          : '<span class="ch' + (it.on ? ' on' : '') + '">' + inner + '</span>';
       }).join('')
     + '</div>';
 }
-function tamPlatLine(r, camp, due, withDday){
+/* 예약·문의(r[7]) 줄을 카드에서 빼고, 그 안의 전화번호만 작게 한 곳에 남깁니다 (2026-12-03 캡틴 요청) */
+function tamPhone(r){
+  var m = String(r[7] == null ? '' : r[7]).match(/(?:^|[^\d-])(0\d{1,3}-\d{3,4}-\d{4})(?![\d-])/);
+  return m ? m[1] : '';
+}
+function tamChbAny(r){
+  for(var ci = 0; ci < 6; ci++){
+    var v = String(r[11 + ci] || '').trim();
+    if(tamUrl(v) || v === '✓' || v === '✔' || v === 'O' || v === 'o') return true;
+  }
+  return false;
+}
+/* 업체 검색 — 업체명·플랫폼·제공 내역·비고에서 낱말을 찾습니다 */
+function tamQueryPass(r){
+  var q = String(tamView.q || '').trim().toLowerCase();
+  if(!q) return true;
+  var hay = tamDayText([r[2], r[3], r[4], r[8]].join(' · ')).toLowerCase();
+  return q.split(/\s+/).every(function(w){ return !w || hay.indexOf(w) >= 0; });
+}
+function tamPlatLine(r, camp, due, withDday, phone){
   var h = '';
   if(r[2]) h += (camp
     ? '<span><a class="tplat" href="' + esc(camp) + '" target="_blank" rel="noopener">' + esc(r[2]) + '</a></span>'
     : '<span>' + esc(r[2]) + '</span>');
   if(due) h += '<span class="tdue">마감 ' + esc(tamShort(due)) + (withDday ? ' <b>' + esc(withDday) + '</b>' : '') + '</span>';
+  /* 전화번호는 누르면 바로 복사 (2026-12-03 캡틴 요청) — 손가락으로 누르기 편하게 버튼으로 두고 글자를 조금 키웠어요 */
+  if(phone) h += '<button type="button" class="tphone" data-act="tam-phone-copy" data-phone="' + esc(phone) + '"'
+    + ' aria-label="' + esc(phone) + ' 복사" title="눌러서 번호 복사">'
+    + '☎ <span class="tpnum">' + esc(phone) + '</span></button>';
   return h ? '<div class="tm">' + h + '</div>' : '';
+}
+/* 카드 둘째 줄 — '📍 OO구 OO동 / 방문: …' · '📍 OO구 OO동 / 영업: …' (캡틴 지시 2026-12-03)
+   · 캠페인에 방문·체험 가능 시간 조건이 있으면 '방문:',
+     따로 정해져 있지 않으면 그 매장의 플레이스 '영업:' 시간을 적어요.
+     (배송형·화상수업·방문상담은 '배송:'·'수업:'·'방문:'으로 자연스럽게)
+   · 값은 네이버 플레이스 번호(K열) → 캠페인 번호(J열) 순으로 찾고,
+     플레이스에서 확인한 주소·영업시간과 시트 방문조건(G열)·비고(I열)를 대조해 넣었어요.
+   · 시트에 새 업체가 올라오면 여기에 한 줄만 추가하면 됩니다. */
+var TAM_PLACE_META = {
+  /* 네이버 플레이스 번호 기준 */
+  '37486443':   { d: '노원구 공릉동',       t: '방문: 매일 · 목 12~14시 제외' },
+  '1825628158': { d: '강북구 번동',         t: '방문: 매일 18:00~02:00 · 금·토 18:30 이전' },
+  '2006944167': { d: '성북구 성북동',       t: '방문: 11:00~17:00' },
+  '1544834334': { d: '성북구 장위동',       t: '방문: 평일 10:00~18:00' },
+  '1453189473': { d: '도봉구 도봉동',       t: '방문: 매일 17:00~01:00 · 토 19~22시 제외' },
+  '2055026467': { d: '성북구 하월곡동',     t: '방문: 평일 14:30~15:30' },
+  '1379977156': { d: '성북구 석관동',       t: '영업: 월~토 10:00~18:00 (일 휴무)' },
+  '1688403902': { d: '노원구 상계동',       t: '방문: 평일 12:00~18:00' },
+  '2038638550': { d: '도봉구 쌍문동',       t: '영업: 11:00~20:00' },
+  '2062461152': { d: '종로구 관철동',       t: '영업: 17:00~21:00' },
+  '1826622151': { d: '종로구 적선동',       t: '방문: 평일 · 11:30~13:30 제외' },
+  '13171417':   { d: '성북구 길음동',       t: '영업: 월~토 09:30~21:00 · 일 12:00~19:00' },
+  '1012483234': { d: '성북구 동선동4가',     t: '영업: 화~금 15:00~23:00 · 주말 11~21시 (월 휴무)' },
+  '1727235527': { d: '노원구 상계동',       t: '영업: 10:30~21:00 (수 휴무)' },
+  '632648241':  { d: '종로구 익선동',       t: '영업: 18:30~24:00' },
+  '38322052':   { d: '노원구 상계동',       t: '방문: 11:00~20:00 (금 휴무)' },
+  '2025098984': { d: '도봉구 도봉동',       t: '방문: 11:00~21:30 (15:00~16:30 브레이크)' },
+  '2073074329': { d: '강북구 미아동',       t: '영업: 평일 16:00~24:00 · 주말 12:00~24:00' },
+  '1808727757': { d: '성북구 동소문동1가',   t: '영업: 수~월 11:00~20:20 (화 휴무)' },
+  '1557025158': { d: '도봉구 쌍문동',       t: '영업: 11:00~22:00' },
+  '4245618901': { d: '강북구 수유동',       t: '영업: 화~일 18:00~01:00 (월 휴무)' },
+  '2098625104': { d: '동대문구 이문동',     t: '영업: 17:00~05:00' },
+  '2014814212': { d: '성북구 정릉동',       t: '영업: 15:00~02:00' },
+  '33253625':   { d: '노원구 월계동',       t: '영업: 08:00~22:00 (일 09:00~)' },
+  '1846620257': { d: '도봉구 쌍문동',       t: '영업: 17:00~23:00 (수 휴무)' },
+  '1509380180': { d: '종로구 동숭동',       t: '영업: 12:00~02:00 (주말 11:00~)' },
+  '1715182818': { d: '동대문구 회기동',     t: '방문: 매일 12:30~24:00 · 주말 16~18시 제외' },
+  '2022131045': { d: '강북구 번동',         t: '영업: 17:00~02:00 (월 휴무)' },
+  '2000031528': { d: '강북구 미아동',       t: '방문: 17:00~24:00 (금·토 불가)' },
+  '1755465285': { d: '종로구 당주동',       t: '방문: 17:00~20:30' },
+  '2080600707': { d: '종로구 관철동',       t: '방문: 24시간 (11~13시 · 주말 18~20시 제외)' },
+  '2090060606': { d: '노원구 공릉동',       t: '방문: 10:00~02:00' },
+  '2056296469': { d: '성북구 동선동1가',     t: '방문: 18:00~24:00 사이 입장' },
+  '2000245113': { d: '강북구 수유동',       t: '방문: 일~목 17:00~21:00 (금·토 불가)' },
+  '1746654998': { d: '종로구 봉익동',       t: '영업: 10:00~18:00 (일 휴무)' },
+  '2064484073': { d: '종로구 서린동',       t: '영업: 11:00~20:30 (일 휴무)' },
+  '1929353842': { d: '노원구 상계동',       t: '영업: 10:00~20:00' },
+  '1379130436': { d: '동대문구 장안동',     t: '방문: 10:00~20:30 (휴무 없음)' },
+  '2001650991': { d: '동대문구 답십리동',   t: '방문: 평일·주말 · 영업시간 미확인' },
+  '1122691411': { d: '강북구 미아동',       t: '방문: 평일·주말 · 예약 없이 방문' },
+  '2022064618': { d: '종로구 명륜4가',      t: '방문: 17:00~ · 월 휴무·토 불가' },
+  '1970019324': { d: '동대문구 장안동',     t: '방문: 11:00~22:00 (일 휴무)' },
+  '2014835739': { d: '노원구 공릉동',       t: '방문: 12:00~20:00 (매일 08:00~21:00)' },
+  '1589011666': { d: '노원구 중계동',       t: '방문: 화·수·목 18:00~20:00' },
+  '1532736210': { d: '노원구 하계동',       t: '방문: 01:00~19:00 · 화·토 제외' },
+  '2017715234': { d: '도봉구 도봉동',       t: '방문: 월~목 12:00~17:00' },
+  /* 플레이스가 없는 건 — 캠페인 번호 기준 */
+  '2358471':    { d: '온라인(화상)',        t: '수업: 주중 16~18시' },
+  '1549028':    { d: '방문상담(서울·경기·인천)', t: '방문: 상담 일정 조율' },
+  '1561441':    { d: '배송형(택배)',        t: '배송: 배송지 입력 후 발송' },
+  '1658512':    { d: '동대문구 회기동',     t: '방문: 월~일 10:00~20:00' }
+};
+/* 링크에서 플레이스·캠페인 번호만 뽑아요 */
+function tamUrlId(url){
+  var s = String(url || '');
+  var m = /\/(\d{5,})(?:\/|$)/.exec(s);
+  if(m) return m[1];
+  m = /[?&]id=(\d+)/.exec(s);
+  if(m) return m[1];
+  m = /\/campaigns?\/(\d+)/.exec(s);
+  if(m) return m[1];
+  m = /\/taste\/(\d+)/.exec(s);
+  return m ? m[1] : '';
+}
+function tamPlaceMeta(r){
+  var k = tamUrlId(r[10]);
+  if(k && TAM_PLACE_META[k]) return TAM_PLACE_META[k];
+  k = tamUrlId(r[9]);
+  if(k && TAM_PLACE_META[k]) return TAM_PLACE_META[k];
+  return null;
+}
+function tamPlaceLine(r){
+  var m = tamPlaceMeta(r);
+  if(!m) return '';
+  var cls = /^방문/.test(m.t) ? 'visit' : (/^영업/.test(m.t) ? 'biz' : '');
+  return '<div class="tplc">📍 <b>' + esc(m.d) + '</b>'
+    + (m.t ? '<i>/</i><span class="tpt ' + cls + '">' + esc(m.t) + '</span>' : '')
+    + '</div>';
 }
 function tamRowHTML(r, i){
   var cat = tamCat(r[1]);
@@ -4400,7 +4644,7 @@ function tamRowHTML(r, i){
   var camp = tamUrl(r[9]);
   var place = tamUrl(r[10]);
   var num = String(r[0] || '').trim() || String(i + 1);
-  var title = esc(r[3] || '');
+  var title = esc(tamFixName(r[3] || ''));   /* 업체명 뒤 '(#번호)' 꼬리는 화면에서 뗌 (2026-12-03 캡틴 요청) */
   var head = '<span class="tno ' + cls + '">' + esc(num) + '</span>'
     + '<div class="tb">'
     +   '<div class="tt"><span class="tchip ' + cls + '">' + esc(r[1] || '선정·진행중') + '</span>'
@@ -4410,7 +4654,8 @@ function tamRowHTML(r, i){
     +     tamTitleBadges(r)
     +     mealCardBadge(r)
     +   '</div>';
-  var chb = tamChbHTML(r);
+  var chb = tamChbAny(r) ? tamChbHTML(r, true) : '';   /* 채널 체크는 표시된 채널만 (2026-12-03 캡틴 요청 — 빈 ○ 줄 없애기) */
+  var phone = tamPhone(r);
 
   /* 리뷰완료 카드는 취소 업체처럼 업체명·플랫폼·완료 배지 한 줄만 두고, 누르면 상세가 펼쳐져요
      (캡틴 지시 2026-12-03 — 이전의 '상세 보기' 버튼 카드에서 한 줄 접기로 변경) */
@@ -4420,34 +4665,32 @@ function tamRowHTML(r, i){
     var line = '<div class="tdline" data-act="tam-done-toggle" data-k="' + esc(key) + '" role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">'
       + '<span class="tchip c-done">리뷰완료</span>'
       + '<span class="tdn">' + title + '</span>'
-      + (r[2] ? '<span class="tdp">' + esc(r[2]) + '</span>' : '')
+      + (r[2] ? (camp
+          ? '<a class="tdp" href="' + esc(camp) + '" target="_blank" rel="noopener">' + esc(r[2]) + '</a>'
+          : '<span class="tdp">' + esc(r[2]) + '</span>') : '')
       + '<span class="tdc">' + (open ? '▴ 접기' : '▾') + '</span>'
       + '</div>';
     var detail = '<div class="tdetail' + (open ? ' on' : '') + '">'
-      + chb
       + tamBookLine(r)
-      + tamPlatLine(r, camp, due, '')
+      + tamPlatLine(r, camp, due, '', phone)
       + (r[4] ? '<div class="td">' + esc(r[4]) + '</div>' : '')
       + ((r[6] || r[7]) ? '<div class="tm">'
         + (r[6] ? '<span>' + esc(r[6]) + '</span>' : '')
         + (r[7] ? '<span>' + esc(r[7]) + '</span>' : '') + '</div>' : '')
       + (r[8] ? '<div class="tsn">' + esc(r[8]) + '</div>' : '')
       + (place ? '<a class="tlink" href="' + esc(place) + '" target="_blank" rel="noopener">플레이스 열기 ↗</a>' : '')
-      + (camp ? '<a class="tlink" href="' + esc(camp) + '" target="_blank" rel="noopener">캠페인 열기 ↗</a>' : '')
       + '</div>';
     return '<div class="trow trow-done">' + line + detail + '</div>';
   }
 
+  /* 선정·진행중 카드는 꼭 필요한 네 줄만 — 제목·제공 내역·플랫폼/마감/전화·방문 예약
+     (방문 조건·예약 문의·주소·비고·해시태그·캠페인 열기 링크는 빼고 플랫폼 배지가 캠페인으로 연결됩니다 · 2026-12-03 캡틴 요청) */
   return '<div class="trow">' + head
+    +   tamPlaceLine(r)
     +   tamBookLine(r)
-    +   chb
-    +   tamPlatLine(r, camp, due, dd)
     +   (r[4] ? '<div class="td">' + esc(r[4]) + '</div>' : '')
-    +   ((r[6] || r[7]) ? '<div class="tm">'
-    +     (r[6] ? '<span>' + esc(r[6]) + '</span>' : '')
-    +     (r[7] ? '<span>' + esc(r[7]) + '</span>' : '') + '</div>' : '')
-    +   (r[8] ? '<div class="tsn">' + esc(r[8]) + '</div>' : '')
-    +   (camp ? '<a class="tlink" href="' + esc(camp) + '" target="_blank" rel="noopener">캠페인 열기 ↗</a>' : '')
+    +   tamPlatLine(r, camp, due, dd, phone)
+    +   chb
     + '</div>'
     + '</div>';
 }
@@ -4489,17 +4732,58 @@ function tamCancelBlock(list){
     + '</ul>'
     + '</div>';
 }
+/* 리뷰완료도 '취소 업체'와 똑같이 업체명 칩만 쭉 나열 (캡틴 지시 2026-12-03)
+   · 칩을 누르면 그 업체의 상세(플랫폼·마감·제공내역·비고·플레이스·캠페인 링크)가 아래에 펼쳐져요. */
+var tamDonePick = '';
+function tamDoneDetail(r){
+  var camp = tamUrl(r[9]), place = tamUrl(r[10]), due = tamDate(r[5]), phone = tamPhone(r);
+  return '<div class="tdpanel">'
+    + tamBookLine(r)
+    + tamPlatLine(r, camp, due, '', phone)
+    + (r[4] ? '<div class="td">' + esc(r[4]) + '</div>' : '')
+    + ((r[6] || r[7]) ? '<div class="tm">'
+      + (r[6] ? '<span>' + esc(r[6]) + '</span>' : '')
+      + (r[7] ? '<span>' + esc(r[7]) + '</span>' : '') + '</div>' : '')
+    + (r[8] ? '<div class="tsn">' + esc(r[8]) + '</div>' : '')
+    + (place ? '<a class="tlink" href="' + esc(place) + '" target="_blank" rel="noopener">플레이스 열기 ↗</a>' : '')
+    + (camp ? '<a class="tlink" href="' + esc(camp) + '" target="_blank" rel="noopener">캠페인 열기 ↗</a>' : '')
+    + '</div>';
+}
+function tamDoneBlock(list){
+  if(!list || !list.length) return '';
+  var seen = {}, items = [];
+  list.forEach(function(r){
+    var v = tamCancelName(r);
+    if(!v || seen[v]) return;
+    seen[v] = 1;
+    items.push({ k: String(r[0] || v), n: v, r: r });
+  });
+  if(!items.length) return '';
+  var pick = null;
+  items.forEach(function(it){ if(it.k === tamDonePick) pick = it; });
+  return '<div class="tam-done">'
+    + '<div class="tam-done-h"><i></i>리뷰완료<b>' + items.length + '</b></div>'
+    + '<ul class="tam-done-names">'
+    + items.map(function(it){
+        var on = !!(pick && pick.k === it.k);
+        return '<li><button type="button" data-act="tam-done-pick" data-k="' + esc(it.k) + '"'
+          + ' aria-expanded="' + (on ? 'true' : 'false') + '"'
+          + (on ? ' class="on"' : '') + '>' + esc(it.n) + '</button></li>';
+      }).join('')
+    + '</ul>'
+    + (pick ? tamDoneDetail(pick.r) : '')
+    + '</div>';
+}
 function renderTam(){
   var box = $('#tamList');
   if(!box) return;
   var c = tamCounts();
-  var sum = $('#tamSum');
-  if(sum){
-    sum.innerHTML = '<span class="tsum"><b>' + c.all + '</b>건 전체</span>'
-      + '<span class="tsum"><i style="background:#f4cd7c"></i>선정·진행중 <b>' + c.go + '</b></span>'
-      + '<span class="tsum"><i style="background:#e0b7ae"></i>취소 <b>' + c.cancel + '</b></span>'
-      + '<span class="tsum"><i style="background:#8ed4b8"></i>리뷰완료 <b>' + c.done + '</b></span>';
-  }
+  /* 상단 요약 줄은 없애고 상태 버튼 한 줄로 통일했어요 (2026-12-03 캡틴 요청 — 같은 버튼 두 줄 중복 제거) */
+  var q = String(tamView.q || '').trim();
+  var swrap = $('#tamSearchWrap');
+  if(swrap) swrap.classList.toggle('hasq', !!q);
+  var sinp = $('#tamSearch');
+  if(sinp && sinp.value !== tamView.q) sinp.value = tamView.q || '';
   $$('#tamFilters .rf').forEach(function(b){
     b.classList.toggle('on', b.getAttribute('data-f') === tamView.f);
   });
@@ -4539,24 +4823,33 @@ function renderTam(){
   } else {
     var list = tamRows.filter(tamRowValid);
     if(tamView.f !== 'all') list = list.filter(function(r){ return tamCat(r[1]) === tamView.f; });
+    if(q) list = list.filter(tamQueryPass);
     if(tamChipsOn()) list = list.filter(function(r){ return tamChipPass(r); });
+    var scnt = $('#tamSearchCount');
+    if(scnt) scnt.textContent = (q || tamChipsOn() || tamView.f !== 'all') ? (list.length + '건') : '';
     if(!list.length){
       var chipsOn = tamChipsOn();
-      var waiting = (tamView.f === 'all' && !chipsOn);
-      html = '<div class="tam-empty"><b>' + (waiting ? '넷째 현황 연동 대기 중' : (chipsOn ? '고른 조건에 맞는 체험단이 없어요' : '이 구분에 해당하는 체험단이 없어요')) + '</b>'
-        + '<span>' + (waiting ? '넷째(@no_4)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.' : (chipsOn ? '켜진 칩을 다시 누르거나 ↺ 필터 초기화를 눌러 보세요.' : '다른 구분을 눌러 보세요.')) + '</span>'
+      var waiting = (tamView.f === 'all' && !chipsOn && !q);
+      html = '<div class="tam-empty"><b>' + (waiting ? '넷째 현황 연동 대기 중' : (q ? '검색 결과가 없어요' : (chipsOn ? '고른 조건에 맞는 체험단이 없어요' : '이 구분에 해당하는 체험단이 없어요'))) + '</b>'
+        + '<span>' + (waiting ? '넷째(@no_4)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.' : (q ? '업체명을 줄여 쓰거나 다른 낱말로 찾아보세요.' : (chipsOn ? '켜진 칩을 다시 누르거나 ↺ 필터 초기화를 눌러 보세요.' : '다른 구분을 눌러 보세요.'))) + '</span>'
         + '<a href="' + esc(tamSheetUrl()) + '" target="_blank" rel="noopener">시트 열기 ↗</a>'
-        + (chipsOn ? '<div style="margin-top:10px"><button class="zbtn ghost" data-act="tam-reset" style="max-width:170px;margin:0 auto">↺ 필터 초기화</button></div>' : '')
+        + ((chipsOn || q) ? '<div style="margin-top:10px"><button class="zbtn ghost" data-act="tam-reset" style="max-width:170px;margin:0 auto">↺ 필터 초기화</button></div>' : '')
         + '</div>';
     } else {
       var sorted = tamSort(list);
       var cancels = [];
+      var dones = [];
       var rest = [];
       sorted.forEach(function(r){
-        if(tamCat(r[1]) === 'cancel') cancels.push(r);
+        var ct = tamCat(r[1]);
+        if(ct === 'cancel') cancels.push(r);
+        else if(ct === 'done') dones.push(r);
         else rest.push(r);
       });
-      html = (tamView.sort === 'area' ? tamAreaSections(rest) : rest.map(tamRowHTML).join('')) + tamCancelBlock(cancels);
+      /* 리뷰완료를 먼저, 취소 업체를 아래로 (2026-12-03 캡틴 요청 — 위아래 순서 바꿈) */
+      html = (tamView.sort === 'area' ? tamAreaSections(rest) : rest.map(tamRowHTML).join(''))
+        + tamDoneBlock(dones)
+        + tamCancelBlock(cancels);
     }
   }
   box.innerHTML = html;
@@ -4690,7 +4983,7 @@ function initTam(){
 
 /* =========================================================
    13-4) 식사 카드 (2026-12-01 신설 · 2026-12-02 갱신)
-   식당·카페 27곳의 식사 카드 가맹 여부·제공내역·방문 가능일을 한 화면에 모읍니다.
+   식당·카페 29곳의 식사 카드 가맹 여부·제공내역·방문 가능일을 한 화면에 모읍니다.
    업체명 → 네이버 플레이스, '방문' 라벨 → 체험단 공고 링크.
    ❗ 화면·시트 어디에도 카드 종류를 특정하는 다른 이름을 쓰지 않습니다 — '식사 카드'로만 표기.
    ========================================================= */
@@ -4797,7 +5090,13 @@ var MEAL_CARDS = [
     place:'https://m.place.naver.com/restaurant/2080600707/home', camp:'https://dinnerqueen.net/i/6VFMcYIO' },
   { no:27, ok:false, name:'구미호야시장', amount:'3만 원 체험권 (2인 1팀)', date:'~ 12/17',
     visit:'평일·주말 가능 (18:00~24:00 사이 입장 · 네이버 예약 필수)', note:'동선동',
-    place:'https://m.place.naver.com/restaurant/2056296469/home', camp:'https://dinnerqueen.net/i/jrWqA8Ol' }
+    place:'https://m.place.naver.com/restaurant/2056296469/home', camp:'https://dinnerqueen.net/i/jrWqA8Ol' },
+  { no:28, ok:true,  name:'수빈마마 장안본점', amount:'수빈마마 닭도리탕 (32,000원 상당)', date:'~ 12/18',
+    visit:'평일·주말 가능 (일요일 불가 · 11:00~22:00 · 15:00~17:00 브레이크 · 1일 전 전화 예약)', note:'장안동',
+    place:'https://m.place.naver.com/restaurant/1970019324/home', camp:'https://dinnerqueen.net/taste/1622529' },
+  { no:29, ok:true,  name:'미아칼국수', amount:'3만 원 체험권', date:'~ 12/24',
+    visit:'평일·주말 가능 (예약 없이 방문 · 라스트오더 20:30)', note:'미아동',
+    place:'https://m.place.naver.com/place/1122691411/home', camp:'https://xn--939au0g4vj8sq.net/cp/?id=2371068' }
 ];
 var mealView = { f:'all' };
 
