@@ -6326,7 +6326,19 @@ function geoMapInit(){
   MAPF.map = map;
   MAPF.layer = L.layerGroup().addTo(map);
   MAPF.ready = true;
+  /* 지도 저작권 표기(Leaflet · OpenStreetMap) 링크도 오피스를 덮지 않게 새 창으로 (2026-12-05) */
+  var _attr = el.querySelector('.leaflet-control-attribution');
+  if(_attr && window.MutationObserver){
+    new MutationObserver(geoAttrBlank).observe(_attr, { childList:true, subtree:true, attributes:true });
+  }
+  geoAttrBlank();
   return true;
+}
+
+function geoAttrBlank(){
+  $$('#tamMap .leaflet-control-attribution a').forEach(function(a){
+    if(a.target !== '_blank'){ a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  });
 }
 
 function geoDraw(){
