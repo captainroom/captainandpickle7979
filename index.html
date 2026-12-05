@@ -987,6 +987,8 @@ a.tdp{text-decoration:none}
   font-size:9.5px;font-weight:800;letter-spacing:-.25px;line-height:1.5;white-space:nowrap;
   color:#456080;background:#eef2f9;border:1px solid #d9e2f0;border-radius:6px;padding:0 5px;
 }
+/* 집에서 차로 약 ~분 + 주차 배지는 한 묶음으로 — 390px에서 둘이 떨어져 줄바꿈되지 않게 (2026-12-05) */
+.tm .tgrp{display:inline-flex;flex-wrap:nowrap;gap:8px;align-items:center}
 .td{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.55;margin-top:3px;letter-spacing:-.25px;word-break:break-word}
 .tsn{font-size:10px;font-weight:600;color:#a2907d;line-height:1.5;margin-top:3px;letter-spacing:-.2px;word-break:break-word}
 /* 이용 가능 요일 — 평일만(파랑) / 평일·휴일 모두(매일, 보라) / 휴일만(빨강) */
@@ -5125,11 +5127,14 @@ function tamPlatLine(r, camp, due, withDday, phone){
     ? '<span><a class="tplat" href="' + esc(camp) + '" target="_blank" rel="noopener noreferrer">' + esc(r[2]) + '</a></span>'
     : '<span>' + esc(r[2]) + '</span>');
   if(due) h += '<span class="tdue">마감 ' + esc(tamShort(due)) + (withDday ? ' <b>' + esc(withDday) + '</b>' : '') + '</span>';
-  /* 플랫폼·마감 옆에 주차 여부 · 집에서 차로 몇 분 (2026-12-05 캡틴 지시) */
-  var pkv = tamParkingOf(r);
-  if(pkv) h += '<span class="tpk' + (pkv === '불가' ? ' no' : '') + '">🅿️ 주차' + esc(pkv) + '</span>';
+  /* 플랫폼·마감 옆에 집에서 차로 몇 분 → 주차 여부 순서 (지도 상세 카드와 같은 문구 · 2026-12-05 캡틴 지시)
+     두 배지는 한 묶음(.tgrp)으로 두어 줄바꿔도 나란히 남게 합니다 */
   var dvm = tamDriveOf(r[0]);
-  if(dvm !== null) h += '<span class="tdrv">🚗 약 ' + dvm + '분</span>';
+  var pkv = tamParkingOf(r);
+  if(dvm !== null || pkv) h += '<span class="tgrp">'
+    + (dvm !== null ? '<span class="tdrv">🚗 집에서 차로 약 ' + dvm + '분</span>' : '')
+    + (pkv ? '<span class="tpk' + (pkv === '불가' ? ' no' : '') + '">🅿️ 주차' + esc(pkv) + '</span>' : '')
+    + '</span>';
   /* 전화번호는 누르면 바로 복사 (2026-12-03 캡틴 요청)
      + 번호 옆에 바로 전화(tel:)·바로 문자(sms:) 알약 버튼을 나란히 (2026-12-05 캡틴 요청) */
   var msg = tamResvMsg(r[2], r[3]);
