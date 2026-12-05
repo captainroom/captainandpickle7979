@@ -5497,15 +5497,23 @@ function renderTam(){
   } else {
     var list = tamRows.filter(tamRowValid);
     if(tamView.f !== 'all') list = list.filter(function(r){ return tamCat(r[1]) === tamView.f; });
-    if(q) list = list.filter(tamQueryPass);
+    /* filter는 콜백에 (행, 인덱스)를 넘기므로 tamQueryPass를 그대로 넘기면 두 번째 인자 qq가
+       인덱스로 덮여 검색어가 무시됩니다 — 반드시 행만 넘기는 래퍼를 씁니다 (2026-12-05 수정) */
+    if(q) list = list.filter(function(r){ return tamQueryPass(r); });
     if(tamChipsOn()) list = list.filter(function(r){ return tamChipPass(r); });
     var scnt = $('#tamSearchCount');
     if(scnt) scnt.textContent = (q || tamChipsOn() || tamView.f !== 'all') ? (list.length + '건') : '';
     if(!list.length){
       var chipsOn = tamChipsOn();
       var waiting = (tamView.f === 'all' && !chipsOn && !q);
+      /* 고른 구분(예: 선정·진행중)에 없어도 다른 구분(리뷰완료·취소)에 있으면 그 건수를 알려 줍니다
+         — '검색이 안 된다'고 느끼던 경우를 줄이려고 (2026-12-05) */
+      var qElse = 0;
+      if(q && tamRows){
+        qElse = tamRows.filter(tamRowValid).filter(function(r){ return tamQueryPass(r); }).length;
+      }
       html = '<div class="tam-empty"><b>' + (waiting ? '넷째 현황 연동 대기 중' : (q ? '검색 결과가 없어요' : (chipsOn ? '고른 조건에 맞는 체험단이 없어요' : '이 구분에 해당하는 체험단이 없어요'))) + '</b>'
-        + '<span>' + (waiting ? '넷째(@no_4)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.' : (q ? '업체명을 줄여 쓰거나 다른 낱말로 찾아보세요.' : (chipsOn ? '켜진 칩을 다시 누르거나 ↺ 필터 초기화를 눌러 보세요.' : '다른 구분을 눌러 보세요.'))) + '</span>'
+        + '<span>' + (waiting ? '넷째(@no_4)가 체험단 현황을 시트에 올리면 매일 여기에 자동으로 떠요.' : (q ? ((qElse ? '위의 ‘전체’를 누르면 ' + qElse + '건 찾을 수 있어요.' : '업체명을 줄여 쓰거나 다른 낱말로 찾아보세요.')) : (chipsOn ? '켜진 칩을 다시 누르거나 ↺ 필터 초기화를 눌러 보세요.' : '다른 구분을 눌러 보세요.'))) + '</span>'
         + '<a href="' + esc(tamSheetUrl()) + '" target="_blank" rel="noopener noreferrer">시트 열기 ↗</a>'
         + ((chipsOn || q) ? '<div style="margin-top:10px"><button class="zbtn ghost" data-act="tam-reset" style="max-width:170px;margin:0 auto">↺ 필터 초기화</button></div>' : '')
         + '</div>';
