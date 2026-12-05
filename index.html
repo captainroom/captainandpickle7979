@@ -1330,6 +1330,8 @@ a.tdp{text-decoration:none}
 .tampane[hidden]{display:none !important}
 
 /* ---------- 🗺️ 지도 ---------- */
+/* 지도 탭 업체 검색 — 목록 탭 검색과 같은 모양 (2026-12-05 캡틴 요청) */
+.mapsearch{margin:0 2px 8px}
 .mapchips{display:flex;flex-wrap:wrap;gap:5px;padding:1px 1px 9px}
 .mchip{
   flex:none;height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#fffdf9;
@@ -1378,16 +1380,38 @@ a.tdp{text-decoration:none}
   font-size:9.5px;font-weight:800;letter-spacing:-.25px;line-height:1.6;word-break:keep-all;
 }
 .mapnote b{color:#7a4d10}
-/* 핀을 누르면 지도 아래에서 올라오는 정보 카드 */
+/* 검색 결과가 없을 때 지도 가운데 안내 */
+.mapempty{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:500;
+  background:rgba(255,254,251,.95);border:1px solid var(--line);border-radius:12px;
+  padding:9px 13px;font-size:10.5px;font-weight:800;color:#8a6a3f;letter-spacing:-.25px;
+  box-shadow:0 6px 14px rgba(80,54,26,.12);white-space:nowrap;
+}
+.mapempty[hidden]{display:none}
+/* 핀을 누르면 지도 아래에서 올라오는 정보 카드 = 목록 카드 그대로 (2026-12-05 캡틴 요청) */
 .mcard{
   position:absolute;left:8px;right:8px;bottom:8px;z-index:600;
   background:#fffefb;border:1px solid var(--line2);border-radius:16px;
   box-shadow:0 14px 30px rgba(80,54,26,.24), 0 2px 6px rgba(80,54,26,.12);
-  padding:11px 12px 12px;
+  padding:11px 12px 11px;
+  max-height:calc(100% - 12px);
+  display:flex;flex-direction:column;
   transform:translateY(140%);opacity:0;pointer-events:none;
   transition:transform .22s ease,opacity .18s ease;
 }
 .mcard.on{transform:none;opacity:1;pointer-events:auto}
+/* 카드 안쪽 = 목록 카드 한 장 */
+.mcard .mcard-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mcard .mcard-body .trow{padding:0;border-bottom:0;gap:8px}
+.mcard .mcard-body .tno{margin-top:2px}
+.mcard .mcard-body .tt{padding-right:26px}
+.mcard .mcard-body .td{margin-top:4px}
+.mcard .mcard-body .tlink{display:inline-block;margin-top:4px;font-size:10px;font-weight:800;color:#8a6a3f}
+/* 닫기 버튼은 카드 오른쪽 위에 떠 있게 */
+.mcard .mc-x{position:absolute;top:8px;right:8px;z-index:3;flex:none;width:26px;height:26px;border:0;border-radius:50%;background:#f5ebdc;color:#8a6a3f;font-size:12px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mcard .mc-x:active{transform:scale(.95)}
+/* 지도용 네이버 지도 버튼 한 줄 */
+.mcard .mc-acts{display:flex;gap:5px;margin-top:9px;flex:none}
 .mcard .mc-top{display:flex;align-items:flex-start;gap:7px}
 .mcard .mc-nm{flex:1;min-width:0;font-size:13px;font-weight:800;letter-spacing:-.4px;line-height:1.35;word-break:keep-all}
 .mcard .mc-pf{flex:none;font-size:9px;font-weight:800;color:#5b4634;background:#efe7db;border-radius:999px;padding:2px 7px;letter-spacing:-.2px;margin-top:1px}
@@ -1935,6 +1959,14 @@ body.tamscrolled .top{background:#fcf8f2}
       </div><!-- /pane-list -->
 
       <div class="tampane" id="pane-map" hidden>
+        <div class="tam-search mapsearch" id="mapSearchWrap">
+          <div class="tsbox">
+            <span class="tsico" aria-hidden="true">🔍</span>
+            <input type="search" id="mapSearch" placeholder="업체명·제공 내역 검색" autocomplete="off" enterkeyhint="search" aria-label="지도 업체 검색">
+            <button class="tsx" type="button" data-act="map-search-clear" aria-label="검색어 지우기">✕</button>
+          </div>
+          <span class="tscount" id="mapSearchCount"></span>
+        </div>
         <div class="mapchips" id="mapChips">
           <button class="mchip on" data-act="map-filter" data-f="go">선정·진행중 <span class="cn" data-cn="go">53</span></button>
           <button class="mchip" data-act="map-filter" data-f="book"><i style="background:#4f9f73"></i>예약 확정 <span class="cn" data-cn="book">0</span></button>
@@ -1944,6 +1976,7 @@ body.tamscrolled .top{background:#fcf8f2}
         </div>
         <div class="mapwrap">
           <div id="tamMap" role="application" aria-label="당선 매장 지도"></div>
+          <div class="mapempty" id="mapEmpty" hidden>🔍 검색 결과가 없어요</div>
           <div class="mcard" id="mapCard" aria-live="polite"></div>
         </div>
         <div class="maplegend">
@@ -3610,6 +3643,18 @@ document.addEventListener('click', function(ev){
     return;
   }
 
+  /* 지도 탭 검색어 지우기 (2026-12-05 캡틴 요청) */
+  if(act === 'map-search-clear'){
+    MAPF.q = '';
+    var mclr = document.getElementById('mapSearch');
+    if(mclr){ mclr.value = ''; try{ mclr.focus(); }catch(e){} }
+    var mclrw = document.getElementById('mapSearchWrap');
+    if(mclrw) mclrw.classList.remove('hasq');
+    tamMapClose();
+    if(MAPF.on) geoDraw();
+    return;
+  }
+
   if(act === 'map-close'){
     tamMapClose();
     return;
@@ -4075,6 +4120,14 @@ document.addEventListener('input', function(ev){
   if(ev.target.id === 'tamSearch'){
     tamView.q = ev.target.value || '';
     renderTam();
+  }
+  /* 지도 탭 검색 — 고른 지도 필터 칩과 같이 걸러 핀·라벨을 다시 그립니다 (2026-12-05) */
+  if(ev.target.id === 'mapSearch'){
+    MAPF.q = ev.target.value || '';
+    var msw = document.getElementById('mapSearchWrap');
+    if(msw) msw.classList.toggle('hasq', !!MAPF.q.trim());
+    clearTimeout(MAPF.qt);
+    MAPF.qt = setTimeout(function(){ if(MAPF.on) geoDraw(); }, 160);
   }
 });
 
@@ -5080,9 +5133,9 @@ function tamChbAny(r){
   }
   return false;
 }
-/* 업체 검색 — 업체명·플랫폼·제공 내역·비고에서 낱말을 찾습니다 */
-function tamQueryPass(r){
-  var q = String(tamView.q || '').trim().toLowerCase();
+/* 업체 검색 — 업체명·플랫폼·제공 내역·비고에서 낱말을 찾습니다 (목록·지도 공용) */
+function tamQueryPass(r, qq){
+  var q = String((qq == null ? tamView.q : qq) || '').trim().toLowerCase();
   if(!q) return true;
   var hay = tamDayText([r[2], r[3], r[4], r[8]].join(' · ')).toLowerCase();
   return q.split(/\s+/).every(function(w){ return !w || hay.indexOf(w) >= 0; });
@@ -5255,7 +5308,7 @@ function tamPlaceLine(r){
     + (m.t ? '<i>/</i><span class="tpt ' + cls + '">' + esc(m.t) + '</span>' : '')
     + '</div>';
 }
-function tamRowHTML(r, i){
+function tamRowHTML(r, i, forceOpen){
   var cat = tamCat(r[1]);
   var cls = 'c-' + cat;
   var due = tamDate(r[5]);
@@ -5280,14 +5333,16 @@ function tamRowHTML(r, i){
      (캡틴 지시 2026-12-03 — 이전의 '상세 보기' 버튼 카드에서 한 줄 접기로 변경) */
   if(cat === 'done'){
     var key = String(r[0] || num);
-    var open = !!tamDoneOpen[key];
-    var line = '<div class="tdline" data-act="tam-done-toggle" data-k="' + esc(key) + '" role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">'
+    /* forceOpen — 지도 카드처럼 접기 없이 상세까지 바로 보여 줄 때 (2026-12-05) */
+    var open = forceOpen ? true : !!tamDoneOpen[key];
+    var line = '<div class="tdline"' + (forceOpen ? '' : ' data-act="tam-done-toggle" data-k="' + esc(key) + '" role="button" tabindex="0"')
+      + ' aria-expanded="' + (open ? 'true' : 'false') + '">'
       + '<span class="tchip c-done">리뷰완료</span>'
       + '<span class="tdn">' + title + '</span>'
       + (r[2] ? (camp
           ? '<a class="tdp" href="' + esc(camp) + '" target="_blank" rel="noopener noreferrer">' + esc(r[2]) + '</a>'
           : '<span class="tdp">' + esc(r[2]) + '</span>') : '')
-      + '<span class="tdc">' + (open ? '▴ 접기' : '▾') + '</span>'
+      + (forceOpen ? '' : '<span class="tdc">' + (open ? '▴ 접기' : '▾') + '</span>')
       + '</div>';
     var detail = '<div class="tdetail' + (open ? ' on' : '') + '">'
       + tamBookLine(r)
@@ -6522,7 +6577,7 @@ var TAM_PARKING = {
   /* '89' 산마루쉼터 — 2026-12-05 네이버 플레이스 '정보' 탭(모바일·PC 모두)에 주차 안내 항목이 없어 확인 불가 → 값을 두지 않아 배지가 붙지 않습니다. */
   '90': '가능'
 };
-var MAPF = { on:false, f:'go', map:null, ovs:[], ovm:{}, pins:[], sel:'', ready:false, loading:false, waiting:[] };
+var MAPF = { on:false, f:'go', map:null, ovs:[], ovm:{}, pins:[], sel:'', ready:false, loading:false, waiting:[], q:'', qt:0 };
 
 function geoList(){
   return TAM_GEO_RAW.map(function(a){
@@ -6563,6 +6618,23 @@ function geoPass(g){
   if(MAPF.f === 'soon') return geoState(g) === 'red';
   return true;
 }
+/* 지도 핀 → 체험단 현황 행. 지도의 id(번호)가 시트 행 번호와 같아 목록 카드를 그대로 그릴 수 있어요.
+   혹시 행이 없으면 지도 자료로 같은 모양의 행을 만들어 대신합니다. (2026-12-05) */
+function tamGeoRow(g){
+  var rows = (tamRows && tamRows.length ? tamRows : null) || TAM_SEED || [];
+  var id = String(g.id == null ? '' : g.id).trim();
+  for(var i = 0; i < rows.length; i++){
+    if(String(rows[i][0] == null ? '' : rows[i][0]).trim() === id) return { r: rows[i], i: i };
+  }
+  return { r: [g.id, (g.done ? '리뷰완료' : '선정·진행중'), g.pf, g.nm, '', g.due, g.hrs, g.res, '',
+               '', g.place || '', g.tel || '', g.book || '', g.done ? '✓' : ''], i: 0 };
+}
+/* 지도 검색 — 목록 탭과 같은 기준(업체명·플랫폼·제공 내역·비고)으로 거릅니다 */
+function geoQueryPass(g){
+  var q = String(MAPF.q || '').trim();
+  if(!q) return true;
+  return tamQueryPass(tamGeoRow(g).r, q);
+}
 function geoMMDD(s){
   var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
   return m ? (+m[2] + '/' + m[3]) : '';
@@ -6594,6 +6666,11 @@ function tamSegGo(seg){
   if(vs) vs.setAttribute('data-seg', seg);
   if(seg !== 'map') tamMapClose();
   if(seg === 'map'){
+    /* 지도 검색어는 탭을 오가도 유지 — 입력칸에 다시 채워 둡니다 (2026-12-05) */
+    var mi = document.getElementById('mapSearch');
+    if(mi && mi.value !== (MAPF.q || '')) mi.value = MAPF.q || '';
+    var mw = document.getElementById('mapSearchWrap');
+    if(mw) mw.classList.toggle('hasq', !!(MAPF.q || '').trim());
     geoPaintCounts();
     setTimeout(function(){ if(MAPF.on) geoDraw(); }, 60);
   }
@@ -6688,9 +6765,19 @@ function geoBuildMap(){
     draggable: true,
     scrollwheel: false
   });
+  /* 두 손가락 핀치 확대·축소 — 2026-12-05 캡틴 "+를 눌러야만 확대가 되네" 수정
+     카카오맵 SDK 4.5.31 은 scrollwheel 옵션 하나로 마우스휠과 '모바일 핀치'를 함께 켜고 끕니다.
+     그래서 scrollwheel:false 로 두면 휴대폰에서 두 손가락 확대가 아예 먹지 않습니다.
+     ⇒ 터치스크린(pointer:coarse) 기기에서만 setZoomable(true) 로 핀치를 되살리고,
+        마우스를 쓰는 PC 에서는 그대로 두어 휠이 지도를 확대하는 대신 페이지가 스크롤됩니다. */
+  try{
+    var coarsePtr = window.matchMedia ? window.matchMedia('(pointer:coarse)').matches
+                                      : (('ontouchstart' in document.documentElement) && navigator['maxTouchPoints'] > 0);
+    if(coarsePtr) map.setZoomable(true);
+  }catch(e){}
   kakao.maps.event.addListener(map, 'click', function(){ tamMapClose(); });
   /* 확대·이동이 끝나면 라벨 겹침을 다시 계산해 보여 줍니다 */
-  kakao.maps.event.addListener(map, 'idle', function(){ geoFitLabels(); });
+  kakao.maps.event.addListener(map, 'idle', function(){ geoFitLabels(); geoBlankLinks(); });
   /* 모바일에서도 확대할 수 있게 +/− 컨트롤 (2026-12-05) */
   try{ map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT); }catch(e){}
   /* 핀과 라벨 모두 누를 수 있게 — 오버레이 DOM에 한 번만 클릭 위임 */
@@ -6708,7 +6795,23 @@ function geoBuildMap(){
   MAPF.ovs = [];
   MAPF.ovm = {};
   MAPF.ready = true;
+  /* 카카오맵이 스스로 그리는 로고·저작권 링크도 새 창에서 열리게 (2026-12-05) */
+  setTimeout(geoBlankLinks, 0);
+  setTimeout(geoBlankLinks, 600);
   return true;
+}
+
+/* 지도 안에 들어오는 외부 링크(카카오 로고·저작권 표기 포함)는 모두 새 창으로 */
+function geoBlankLinks(){
+  var el = document.getElementById('tamMap');
+  if(!el) return;
+  var as = Array.prototype.slice.call(el.querySelectorAll('a[href]'));
+  as.forEach(function(a){
+    var h = a.getAttribute('href') || '';
+    if(!/^https?:/i.test(h)) return;
+    if(a.getAttribute('target') !== '_blank') a.setAttribute('target', '_blank');
+    if(!/noopener/.test(a.getAttribute('rel') || '')) a.setAttribute('rel', 'noopener noreferrer');
+  });
 }
 
 /* 업체명 라벨용 짧은 이름 — (#번호)·괄호 꼬리를 떼고 핵심 이름만 (2026-12-05) */
@@ -6754,7 +6857,17 @@ function geoRender(){
   map.relayout();
   (MAPF.ovs || []).forEach(function(o){ try{ o.setMap(null); }catch(e){} });
   MAPF.ovs = []; MAPF.ovm = {}; MAPF.pins = [];
-  var pts = [], list = geoList().filter(geoPass);
+  var pts = [], list = geoList().filter(geoPass).filter(geoQueryPass);
+  /* 검색어 표시 · 건수 · 결과 없음 안내 (2026-12-05) */
+  var mq = String(MAPF.q || '').trim();
+  var mw = document.getElementById('mapSearchWrap');
+  if(mw) mw.classList.toggle('hasq', !!mq);
+  var mi = document.getElementById('mapSearch');
+  if(mi && mi.value !== (MAPF.q || '')) mi.value = MAPF.q || '';
+  var mc = document.getElementById('mapSearchCount');
+  if(mc) mc.textContent = mq ? (list.length + '곳') : '';
+  var emp = document.getElementById('mapEmpty');
+  if(emp) emp.hidden = !(mq && !list.length);
   /* 1) 색 동그라미 핀 */
   list.forEach(function(g){
     var s = geoState(g);
@@ -6799,6 +6912,7 @@ function geoRender(){
     map.setBounds(b, 34, 30, 34, 30);
   }
   if(MAPF.sel && !MAPF.ovm[MAPF.sel]) tamMapClose();
+  geoBlankLinks();
   /* 라벨은 지도가 자리를 잠근 뒤 여러 번 정리 (확대 애니메이션 중 측정 오차 방지) */
   if(window.requestAnimationFrame){
     requestAnimationFrame(function(){ requestAnimationFrame(geoFitLabels); });
@@ -6873,64 +6987,40 @@ function tamMapPick(id){
     l.classList.toggle('sel', !!w && w.getAttribute('data-mpin') === id);
   });
   geoFitLabels();
-  /* 핀이 하단 카드에 가리지 않게 — 아래쪽 핀이면 그 핀을 화면 가운데로 */
-  if(MAPF.map){
-    var pos = new kakao.maps.LatLng(g.lat, g.lng);
-    var cy = null;
-    try{ cy = MAPF.map.getProjection().containerPointFromCoords(pos).y; }catch(e){}
-    if(cy === null || cy > 200) MAPF.map.panTo(pos);
-  }
   var card = document.getElementById('mapCard');
   if(!card) return;
-  var st = geoState(g);
-  var badges = '';
-  if(g.book) badges += '<span class="mc-b b-book">📅 예약 확정 ' + geoMMDD(g.book) + '</span>';
-  if(g.meal) badges += '<span class="mc-b b-meal">💳 식사카드</span>';
-  if(g.done) badges += '<span class="mc-b b-done">✓ 리뷰완료</span>';
-  if(!g.tel) badges += '<span class="mc-b b-np">전화번호 미기재</span>';
-  var telNum = tamTelNum(g.tel);
-  var rmsg = tamResvMsg(g.pf, g.nm);
-  var pkM = tamParkingMark(g.id, g.hrs);
-  var dvM = tamDriveOf(g.id);
+  /* 하단 카드는 목록 탭 카드와 똑같이 그립니다 — 링크·배지·제공 내역·전화/문자/문구까지 그대로
+     (캡틴 지시 2026-12-05 · tamRowHTML 렌더러 재사용) */
+  var hit = tamGeoRow(g);
   card.innerHTML =
-      '<div class="mc-top">'
-    +   '<div class="mc-nm">' + esc(g.nm) + '</div>'
-    +   '<span class="mc-pf p-' + esc(g.pf) + '">' + esc(g.pf) + '</span>'
-    +   '<button class="mc-x" type="button" data-act="map-close" aria-label="정보 닫기">✕</button>'
-    + '</div>'
-    + '<div class="mc-line"><i>📍</i><span>' + esc(g.area || '위치 미기재') + ' · ' + esc(g.hrs || '영업시간 미확인') + '</span></div>'
-    + '<div class="mc-line due"><i>⏳</i><span>' + esc(geoDueText(g))
-    +   (geoBookSoon(g) ? ' · ' + (geoDiffDay(g.book) === 0 ? '오늘 예약' : '내일 예약')
-        : (st === 'red' ? ' · 마감 임박' : '')) + '</span></div>'
-    /* 집에서 차로 몇 분 · 주차 여부 (2026-12-05 캡틴 지시) */
-    + ((pkM || dvM !== null)
-        ? '<div class="mc-line"><i>' + (dvM !== null ? '🚗' : '🅿️') + '</i><span>'
-          + (dvM !== null ? '집에서 차로 약 ' + dvM + '분' : '')
-          + (pkM ? (dvM !== null ? ' · ' : '') + '🅿️ 주차' + esc(pkM) : '') + '</span></div>'
-        : '')
-    + (badges ? '<div class="mc-badges">' + badges + '</div>' : '')
-    /* 번호 자체를 누르면 복사 — 작은 복사 아이콘을 함께 둡니다 (2026-12-05) */
-    + '<div class="mc-telrow">'
-    +   (g.tel
-          ? '<button type="button" class="mc-tel" data-act="map-tel" data-tel="' + esc(g.tel) + '"'
-            + ' aria-label="' + esc(g.tel) + ' 복사" title="누르면 번호 복사">☎ <span>' + esc(g.tel) + '</span> <i>⧉ 복사</i></button>'
-          : '<span class="mc-np">☎ 전화번호 미기재</span>')
-    /* 번호 줄 오른쪽에 예약 문자 문구 복사 (2026-12-05 캡틴 확정) */
-    +   '<button type="button" class="mc-tmsg" data-act="tam-msg-copy" data-plat="' + esc(g.pf) + '" data-nm="' + esc(g.nm) + '"'
-          + ' aria-label="예약 문구 복사">📋 문구 복사</button>'
-    + '</div>'
-    /* 바로 전화 · 바로 문자 · 네이버 지도 — 한 줄 (2026-12-05) */
-    + '<div class="mc-acts">'
-    +   (telNum
-          ? '<a class="cal" href="tel:' + esc(telNum) + '" aria-label="' + esc(g.tel) + ' 바로 전화">📞 전화</a>'
-          : '<a class="cal" href="#" aria-disabled="true">📞 전화</a>')
-    +   (telNum
-          ? '<a class="sms" href="' + esc(tamSmsHref(g.tel, rmsg)) + '" data-plat="' + esc(g.pf) + '" data-nm="' + esc(g.nm) + '"'
-            + ' aria-label="' + esc(g.tel) + ' 예약 문구로 문자 보내기">💬 문자</a>'
-          : '<a class="sms" href="#" aria-disabled="true">💬 문자</a>')
-    +   '<a class="map" href="' + esc(geoMapHref(g)) + '" target="_blank" rel="noopener noreferrer">📍 네이버 지도</a>'
-    + '</div>';
+      '<button class="mc-x" type="button" data-act="map-close" aria-label="정보 닫기">✕</button>'
+    + '<div class="mcard-body">' + tamRowHTML(hit.r, hit.i, true) + '</div>'
+    /* 지도에서만 쓰는 네이버 지도 바로가기 */
+    + '<div class="mc-acts"><a class="map" href="' + esc(geoMapHref(g)) + '" target="_blank" rel="noopener noreferrer">📍 네이버 지도</a></div>';
   card.classList.add('on');
+  /* 카드에 가리지 않게 — 핀이 보이는 위쪽 영역(카드 위) 가운데로 이동 (2026-12-05) */
+  tamMapPanPin(g);
+}
+
+/* 카드 높이를 재서, 고른 핀이 카드 위 보이는 영역의 가운데에 오도록 지도를 부드럽게 옮깁니다 */
+function tamMapPanPin(g){
+  if(!MAPF.map || !(window.kakao && kakao.maps)) return;
+  var el = document.getElementById('tamMap');
+  if(!el) return;
+  var H = el.clientHeight || 432, W = el.clientWidth || 390;
+  var card = document.getElementById('mapCard');
+  var ch = card ? card.getBoundingClientRect().height : 0;
+  var targetY = Math.max(54, Math.round((H - ch - 12) / 2) + 2);
+  var pos = new kakao.maps.LatLng(g.lat, g.lng);
+  try{
+    var proj = MAPF.map.getProjection();
+    var cp = proj.containerPointFromCoords(pos);
+    if(cp && cp.y > targetY - 6 && cp.y < H - ch - 12) return;   /* 이미 보이면 그대로 */
+    var nc = proj.coordsFromContainerPoint(new kakao.maps.Point(cp ? cp.x : W / 2, (cp ? cp.y : H / 2) + (H / 2 - targetY)));
+    MAPF.map.panTo(nc);
+  }catch(e){
+    try{ MAPF.map.panTo(pos); }catch(e2){}
+  }
 }
 
 function tamMapClose(){
