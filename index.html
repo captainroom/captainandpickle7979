@@ -1831,7 +1831,7 @@ body.tamscrolled .top{background:#fcf8f2}
       <div class="sec wksec" id="wkPanel">
         <div class="sec-h"><h2>📊 주간 수익·트래픽 성과판</h2><span id="wkWeek">2026-11-30 ~ 12-06</span></div>
         <div class="card wkcard">
-          <div class="wk-h"><b>4대 핵심 지표</b><span class="wkw" id="wkTag">1주차 · 집계 전</span></div>
+          <div class="wk-h"><b>4대 핵심 지표</b><span class="wkw" id="wkTag">1주차</span></div>
           <div class="wk-grid" id="wkGrid"></div>
           <div class="wk-note">
             <b>매주 월요일 오전 6시 자동 집계</b> · 첫 집계 <em>2026-12-07(월)</em>
@@ -3154,15 +3154,15 @@ function renderReports(){
    ========================================================= */
 var WEEKLY_PANEL = {
   week: '2026-11-30 ~ 12-06',   /* 이번 주(월~일) */
-  tag: '1주차 · 집계 전',        /* 우측 배지 */
+  tag: '1주차',                  /* 우측 배지 */
   firstAt: '2026-12-07',         /* 첫 집계일 */
-  aggregatedAt: '',              /* 집계가 끝나면 '2026-12-07 06:00' 처럼 채웁니다 */
+  aggregatedAt: '2026-12-07 06:15', /* 집계 시각 */
   history: [],                   /* [{ w:'11/30~12/06', txt:'방문 1,234 · 수익 3,200원' }] */
   kpi: {
-    blog:    { label:'블로그 방문자',  dot:'#e8843c', v:null, u:'명', note:'진심스완 주간 방문자',    extra:'', delta:null },
-    coupang: { label:'쿠팡 클릭·수익', dot:'#e6b43c', v:null, u:'회', note:'파트너스 클릭 · 전환 수익', extra:'', delta:null },
-    best:    { label:'최고 조회수',    dot:'#4a86c8', v:null, u:'회', note:'주간 최고 조회 콘텐츠',   extra:'', delta:null },
-    tam:     { label:'체험단 절감액',  dot:'#5aa86b', v:null, u:'원', note:'',                          extra:'', delta:null }
+    blog:    { label:'블로그 방문자',  dot:'#e8843c', v:180,    u:'명', note:'진심스완 순방문 · 조회 289회',   extra:'인스타 릴스 221회', delta:null },
+    coupang: { label:'쿠팡 클릭·수익', dot:'#e6b43c', v:6,      u:'회', note:'파트너스 클릭 · 구매 0건 ₩0',     extra:'12월 누적 5클릭 ₩0', delta:null },
+    best:    { label:'최고 조회수',    dot:'#4a86c8', v:13,     u:'회', note:'사가정 소보심 베이커리 후기',      extra:'', delta:null },
+    tam:     { label:'체험단 절감액',  dot:'#5aa86b', v:328000, u:'원', note:'',                                 extra:'이번 주 12건 중 금액 표기 9건', delta:null }
   }
 };
 function wkNum(n){
