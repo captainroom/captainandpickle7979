@@ -1583,9 +1583,10 @@ body.tamscrolled .top{background:#fcf8f2}
 }
 .tamfix .tamseg{margin:0 0 8px}
 .tamfix .tam-top{gap:7px}
-/* 지도·페널티 화면에서는 검색·필터 줄을 감춤 (목록 전용) */
+/* 지도·페널티·내 채널 화면에서는 검색·필터 줄을 감춤 (목록 전용) */
 #view-tam[data-seg="map"] .tam-top,
-#view-tam[data-seg="pen"] .tam-top{display:none}
+#view-tam[data-seg="pen"] .tam-top,
+#view-tam[data-seg="ch"] .tam-top{display:none}
 
 /* ②-1 상태 버튼 + 접기 토글 한 줄 */
 .tamfilter-row{display:flex;align-items:center;gap:4px;min-width:0}
@@ -1607,20 +1608,12 @@ body.tamscrolled .top{background:#fcf8f2}
 .tam-top.folded .tam-foldbody{display:none}
 .tam-sort .creset{margin-left:auto}
 
-/* ④ 내 채널 — 접이식 한 줄로 바꿔 카드 목록 자리를 넓힘 */
-#view-tam .chsec{margin:9px 0 0;padding:0;border:0}
-.chsec-sum{
-  list-style:none;display:flex;align-items:center;gap:6px;
-  padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:#fffdf9;
-  box-shadow:var(--shadow-sm);font-size:11.5px;font-weight:800;color:var(--ink2);
-  letter-spacing:-.3px;cursor:pointer;
-}
-.chsec-sum::-webkit-details-marker{display:none}
-.chsec-sum b{font-size:12px;font-weight:900;color:var(--ink);letter-spacing:-.35px}
-.chsec-sum span{margin-left:auto;font-size:9.5px;font-weight:800;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:1px 8px;letter-spacing:-.2px}
-.chsec-sum span.all{color:#2f7a55;background:#e9f5ee;border-color:#cbe6d7}
-.chsec-sum i{font-style:normal;font-size:10px;color:#b1a08d;transition:transform .18s}
-#chsecWrap[open] .chsec-sum i{transform:rotate(180deg)}
+/* ④ 내 채널 — 2026-12-06 상단 4번째 칸(📺 내 채널)으로 옮김 */
+#view-tam .chsec{margin:0;padding:0;border:0}
+#view-tam .chsum{display:flex;align-items:center;gap:6px;margin:0 4px 8px}
+#view-tam .chsum b{font-size:12.5px;font-weight:900;color:var(--ink);letter-spacing:-.4px}
+#view-tam .chsum span{margin-left:auto;font-size:9.5px;font-weight:800;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:1px 8px;letter-spacing:-.2px}
+#view-tam .chsum span.all{color:#2f7a55;background:#e9f5ee;border-color:#cbe6d7}
 .chsec-hint{margin:8px 4px 6px;font-size:10px;font-weight:700;color:var(--sub);letter-spacing:-.2px}
 </style>
 </head>
@@ -1886,6 +1879,7 @@ body.tamscrolled .top{background:#fcf8f2}
         <button data-act="tam-seg" data-s="list" class="on" role="tab" aria-selected="true">📋 목록</button>
         <button data-act="tam-seg" data-s="map" role="tab" aria-selected="false">🗺️ 지도<span class="segb" id="segMapN">53</span></button>
         <button data-act="tam-seg" data-s="pen" role="tab" aria-selected="false">⚠️ 페널티</button>
+        <button data-act="tam-seg" data-s="ch" role="tab" aria-selected="false">📺 내 채널</button>
       </div>
 
       <div class="tam-top" id="tamTop">
@@ -1948,11 +1942,6 @@ body.tamscrolled .top{background:#fcf8f2}
       </div><!-- /tamfix -->
 
       <div class="tampane" id="pane-list">
-      <details class="sec chsec" id="chsecWrap">
-        <summary class="chsec-sum"><b>내 채널</b><span id="chSumStat">불러오는 중…</span><i>▾</i></summary>
-        <p class="chsec-hint">눌러서 바로 열기 · ✓ 누르면 올린 시각 표시</p>
-        <div class="card channels" id="channels"></div>
-      </details>
       <div class="card tamcard" id="tamList"></div>
       <div class="bsmeta" id="tamMeta">시트에서 불러오는 중…</div>
       <p class="hint">넷째(@no_4)가 공용 시트에 올린 체험단 현황을 그대로 읽어요 · 읽기 전용 · 제목을 누르면 네이버 플레이스, 플랫폼을 누르면 캠페인 페이지</p>
@@ -2095,6 +2084,14 @@ body.tamscrolled .top{background:#fcf8f2}
           <div class="penfoot">참고 — 2026-12-04 다섯째(@no_5)가 플랫폼 약관·마이페이지에서 직접 확인해 정리한 내용이에요 · 페널티 수치는 12/04 실측값에 12/06 디너의여왕 2점(넷째(@no_4) 전달)을 더한 값이라 이후 변동될 수 있어요</div>
         </div>
       </div><!-- /pane-pen -->
+
+      <div class="tampane" id="pane-ch" hidden>
+        <div class="chsec" id="chsecWrap">
+          <div class="chsum"><b>내 채널</b><span id="chSumStat">불러오는 중…</span></div>
+          <div class="card channels" id="channels"></div>
+          <p class="chsec-hint">눌러서 바로 열기 · ✓ 누르면 올린 시각 표시</p>
+        </div>
+      </div><!-- /pane-ch -->
     </section>
 
     <section class="view" id="view-meal">
@@ -2778,7 +2775,7 @@ function renderChannels(){
       + '</div>';
   }).join('');
   $('#channels').innerHTML = html;
-  /* 접힌 '내 채널' 한 줄에 오늘 업로드 진행을 요약 (2026-12-05) */
+  /* '내 채널' 탭(2026-12-06) — 오늘 업로드 진행을 칸 안 요약 줄에 표시 */
   var st = document.getElementById('chSumStat');
   if(st){
     var sd = 0, stt = 0;
@@ -4449,7 +4446,7 @@ var tamAt = '';
 var tamBusy = false;
 /* 체험단 화면 상태 — 처음 열면 '선정·진행중'만, 조건 칩은 여러 개를 겹쳐 고를 수 있어요 (2026-12-03 캡틴 요청) */
 var tamView = { f:'go', q:'', chips:{ when:[], kind:[], area:[], card:false }, sort:'due', fold:false };
-var TAM_SEED_AT = '2026-12-06 16:25';
+var TAM_SEED_AT = '2026-12-06 16:30';
 var TAM_SEED_RAW = [
   ["1", "취소완료", "포포몬", "오덕새 커피오마카세", "에스프레소 오마카세 5세트(2만 원 상당·1인)", "2026-12-03", "주중(월~금) 12:00~17:00", "010-7600-2654", "종로구 이화동 · 2인 동반 문의 중 · 2026-11-29 21:14 다섯째(@no_5) 요청으로 무페널티 선정 취소 요청 접수(리뷰 마감 ~12/03 이내 무페널티, 광고주 수락 시 즉시 취소 / 3일 미응답 시 12/02경 자동 취소 예정) · 2026-11-30 08시 기준 승인 대기 유지(광고주 응답 없음) · 2026-12-02 04:12 넷째(@no_4) 전달로 취소완료 전환 · 12/02 11:00 3일 무응답 자동취소 완료(페널티 0) · 12/02 여섯째(@no_6) 전수조사: 포포몬 취소 탭 목록에는 표시되지 않음(취소 6건 표시 / 8건 카운트) — 취소완료 상태는 유지", "https://popomon.com/next/campaign/348234", "https://m.place.naver.com/restaurant/1790521600/home", "", "", "", "", "", ""],
   ["2", "리뷰완료", "포포몬", "소보심 사가정", "2만 원 상당 소보로빵", "2026-12-07", "주말(토·일) 11:00~20:00(월 휴무)", "010-3024-8430 필수", "중랑구 면목동 · 11/29 방문 후 리뷰 링크 제출 완료(포포몬 '제출 1') → 광고주 리뷰 확정 대기 · 리뷰 마감 12/07", "https://popomon.com/next/campaign/350600", "https://m.place.naver.com/restaurant/2021878905/home", "✓", "https://blog.naver.com/mioswan_/224496205077", "https://naver.me/IgMlBGwd", "", "https://www.instagram.com/reel/DgT36GANi1o/", "https://www.threads.com/@jinsim_swan/post/DgT4YInEnT5"],
@@ -4538,7 +4535,7 @@ var TAM_SEED_RAW = [
   ["86", "선정·진행중", "강남맛집", "숲칼프 쌍문역점 (#2370787)", "청정한숲(두피 스케일링) 60분 체험권(1인 · 6만 6천 원 상당)", "2026-12-24", "평일만 가능(주말 불가) 10:00~20:00 (일요일 정기휴무)", "최소 2~3일 전 예약 필수 · 예약금 1만 원 발생 · 당일 취소 불가 · 010-6586-5840", "서울 도봉구 도봉로110라길 69-32 1층(창동 593-11) · 강남맛집 #2370787 · 12/03 발표(리뷰등록 12.04~12.24) · 식사 카드 미등록 · ⚠️ 2026-12-02 캡틴 '숲칼프는 취소하고' 지시가 실행되지 않아 선정됨 — 진행/취소 재확인 필요(조회만 했고 어떤 버튼도 누르지 않음) · 2026-12-05 04시 여섯째(@no_6) 전수 정리본으로 신규 선정 반영", "https://xn--939au0g4vj8sq.net/cp/?id=2370787", "https://m.place.naver.com/place/1570371604/home", "", "", "", "", "", ""],
   ["87", "선정·진행중", "강남맛집", "묵호쌩쌩막회 (#2372644)", "홍새우무침 小 + 백골뱅이탕 小 포장 체험권(2인 기준)", "2026-12-25", "화·수·목·금·일 가능(월요일 휴무 · 체험 16:00~24:00) 16:00~24:00 (금·토 ~01:00 · 일 라스트오더 23:00)", "최소 2~3일 전 예약 필수 · 당일 예약 불가 · 010-2435-8040 · 매장 02-6369-8003", "서울 도봉구 시루봉로 199 지하1층(방학동 616-19) · 강남맛집 #2372644 · 12/04 발표(리뷰등록 12.05~12.25) · 식사 카드 가맹점(포장 체험권이라 포장 시 사용 제한 가능 — 매장 식사 시 사용) · 2026-12-05 04시 여섯째(@no_6) 전수 정리본으로 신규 선정 반영", "https://xn--939au0g4vj8sq.net/cp/?id=2372644", "https://m.place.naver.com/restaurant/2028794668/home", "", "", "", "", "", ""],
   ["88", "선정·진행중", "강남맛집", "그린라이트 볼링장 (#2372244)", "볼링 2게임 + 신발 대여 + 음료 2잔(2인 기준)", "2026-12-25", "평일·주말 가능(금 20시 이후·토·일 체험 불가 · 2~3일 전 예약) 월~목 10:00~04:00 · 금·토 10:00~05:00 · 일 10:00~03:00", "최소 2~3일 전 예약 필수 · 당일 예약 불가 · 010-7942-8487", "서울 노원구 상계로 55 위성프라자 지하1층(상계동 693-2) · 강남맛집 #2372244 · 12/04 발표(리뷰등록 12.05~12.25) · 식사 카드 미등록(건물 내 음식점만 등재) · 블링스왁싱 노원점과 같은 건물 · 2026-12-05 04시 여섯째(@no_6) 전수 정리본으로 신규 선정 반영", "https://xn--939au0g4vj8sq.net/cp/?id=2372244", "https://m.place.naver.com/place/36683037/home", "", "", "", "", "", ""],
-  ["89", "리뷰완료", "포포몬", "산마루쉼터 (#356300)", "5만 원 상당 요리류 2인 식사(닭볶음탕·제육볶음) — 식사 카드 가맹점", "2026-12-23", "평일·주말 가능(금요일 불가) 06:00~20:00", "포포몬 채팅으로 예약 필수 · '포포몬 체험단' 사전 고지 · 방문일정은 캘린더에 등록하지 말고 구글폼으로 제출", "서울 강북구 4.19로12길 41 1층(수유동 596-6 · 4.19민주묘지역 776m) · 포포몬 #356300 · 12/05 발표(리뷰 마감 12/23) · 매일 06:00~20:00·금요일 휴무 · 식사 카드 가맹점 · 리뷰: 블로그+네이버 클립+네이버 영수증리뷰(스폰서배너·1,300자·사진 10장 이상·동영상·지도·해시태그) · 제공 내역 외 추가 요청 금지 · 영수증 리뷰는 매장 방문 인증용(방문 전 캡틴 안내 필요) · 2026-12-05 08시 넷째(@no_4) 추가 신청분 → 12/05 10시 여섯째(@no_6) 전수 정리본으로 신규 선정 반영 · 2026-12-06 블로그·클립 발행 및 포포몬 리뷰 등록 완료(영수증 리뷰·채팅 클립 전달은 캡틴 확인 대기, 인스타 릴스/카드 추후 예정) · 첫째(@no_1) 전달 반영", "https://popomon.com/next/campaign/356300", "https://m.place.naver.com/restaurant/18614748/home", "", "https://blog.naver.com/mioswan_/224506117377", "https://naver.me/xy7ohZQL", "", "", ""],
+  ["89", "리뷰완료", "포포몬", "산마루쉼터 (#356300)", "5만 원 상당 요리류 2인 식사(닭볶음탕·제육볶음) — 식사 카드 가맹점", "2026-12-23", "평일·주말 가능(금요일 불가) 06:00~20:00", "포포몬 채팅으로 예약 필수 · '포포몬 체험단' 사전 고지 · 방문일정은 캘린더에 등록하지 말고 구글폼으로 제출", "서울 강북구 4.19로12길 41 1층(수유동 596-6 · 4.19민주묘지역 776m) · 포포몬 #356300 · 12/05 발표(리뷰 마감 12/23) · 매일 06:00~20:00·금요일 휴무 · 식사 카드 가맹점 · 리뷰: 블로그+네이버 클립+네이버 영수증리뷰(스폰서배너·1,300자·사진 10장 이상·동영상·지도·해시태그) · 제공 내역 외 추가 요청 금지 · 영수증 리뷰는 매장 방문 인증용(방문 전 캡틴 안내 필요) · 2026-12-05 08시 넷째(@no_4) 추가 신청분 → 12/05 10시 여섯째(@no_6) 전수 정리본으로 신규 선정 반영 · 2026-12-06 블로그·클립 발행 및 포포몬 리뷰 등록 완료(포포몬 채팅(ZELVO젤보대행사 방) 클립 링크 전달 완료(16:21) · 현재 네이버 방문자 리뷰만 캡틴 영수증 유무 확인 대기 중 · 인스타 릴스/카드 추후 예정) · 첫째(@no_1) 전달 반영", "https://popomon.com/next/campaign/356300", "https://m.place.naver.com/restaurant/18614748/home", "", "https://blog.naver.com/mioswan_/224506117377", "https://naver.me/xy7ohZQL", "", "", ""],
   ["90", "선정·진행중", "리뷰노트", "모크라테스 (#1564471)", "두피스켈링 3만 원 상당(1인)", "2026-12-18", "수·목·금·토만 가능 11:00~17:00 (매일 10:30~19:00 · 격주 일요일 휴무 · 12/06 휴무)", "당일 예약·방문 가능 · 010-9447-3254 담당 예약", "서울 도봉구 도봉로149길 5 1층(방학동 · 방학역 3번 출구 248m) · 리뷰노트 #1564471 · 12/05 발표(리뷰 마감 12/18) · 체험 가능 요일이 수·목·금·토 11:00~17:00으로 좁음 · 12/06(일) 휴무 · 리뷰: 블로그(키워드·사진 15장 이상·1,000자·지도·동영상/GIF·공정위 표기) · 식사 카드 미등록 · 2026-12-05 10시 여섯째(@no_6) 전수 정리본으로 신규 선정 반영", "https://www.reviewnote.co.kr/campaigns/1564471", "https://m.place.naver.com/hairshop/2028869729/home", "", "", "", "", "", ""],
   ["91", "선정·진행중", "리뷰노트", "이루다 스튜디오 (#1562265)", "취업사진 디지털합성(헤어+정장+배경) 반명함 3×4 8장 + 5×7 포켓사진 2장 (7만 원 상당) — 식사 카드 미등록", "2026-12-20", "월·화·수·목·금·토 가능(일요일 불가) 12:00~18:00 · 당일 예약·방문 가능", "당일 예약·방문 가능 · 010-8675-7625 담당자에게 일정 조율(2호선 경복궁역 도보 1분)", "서울 종로구 효자로 5 3층(통의동 · 영연빌딩 3층 · 경복궁역 4번 출구 134m) · 리뷰노트 #1562265 · 12/06 발표(리뷰 마감 12/20) · 매일 10:00~19:00·일요일 불가·체험 12:00~18:00 · 리뷰: 블로그(키워드 '경복궁 취업사진' 등·사진 15장 이상·1,000자·지도·동영상 or GIF·공정위 표기) · 식사 카드 미등록 · 2026-12-06 04시 여섯째(@no_6) 전수 정리본으로 신규 선정 반영", "https://www.reviewnote.co.kr/campaigns/1562265", "https://m.place.naver.com/place/1023473758/home", "", "", "", "", "", ""]
 ];
@@ -6674,7 +6671,7 @@ function tamSegGo(seg){
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  ['list', 'map', 'pen'].forEach(function(s){
+  ['list', 'map', 'pen', 'ch'].forEach(function(s){
     var p = document.getElementById('pane-' + s);
     if(p) p.hidden = (s !== seg);
   });
