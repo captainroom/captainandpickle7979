@@ -925,6 +925,8 @@ main{flex:1;padding:2px 16px 30px}
 .tam-chips .grp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;padding-right:5px;border-right:1px solid #efe3d2}
 .tam-chips .grp:last-of-type{border-right:0;padding-right:0}
 .tam-chips .gl{font-size:8px;font-weight:800;color:#b8a692;letter-spacing:-.2px;margin-right:1px;white-space:nowrap}
+/* 업체(플랫폼) 칩 — '업체' 라벨과 칩이 한 덩어리로 줄바꿈돼 라벨만 떨어지지 않게 (2026-12-07) */
+.tam-chips .plats{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
 .cchip{
   height:23px;padding:0 7px;border-radius:999px;border:1px solid var(--line);background:#fffdf9;
   color:var(--ink2);font-size:9.5px;font-weight:800;letter-spacing:-.35px;font-family:inherit;
@@ -939,6 +941,8 @@ main{flex:1;padding:2px 16px 30px}
 .tam-area-h{display:flex;align-items:center;gap:6px;padding:11px 0 3px;margin-top:4px;border-top:1px dashed #eadfcd}
 .tam-area-h:first-child{border-top:0;margin-top:0;padding-top:2px}
 .tam-area-h b{font-size:11px;font-weight:800;color:#7a5a38;letter-spacing:-.3px}
+/* 섹션 사이에는 점선 — 맨 첫 섹션만 선을 뺀다 (지역별·업체별 묶기 공통 · 2026-12-07) */
+.tamcard > .tam-area:not(:first-child) > .tam-area-h{border-top:1px dashed #eadfcd;margin-top:4px;padding-top:11px}
 .tam-area-h span{font-size:9px;font-weight:800;color:#a2907d;background:#f7efe1;border-radius:999px;padding:1px 7px;letter-spacing:-.2px}
 /* 리뷰완료 — 취소 업체처럼 한 줄로 접어 두고 누르면 펼침 (2026-12-03 캡틴 요청) */
 .trow.trow-done{display:block;padding:6px 0}
@@ -1559,7 +1563,7 @@ a.tdp{text-decoration:none}
 
 /* =========================================================
    2026-12-05 시안 — ① 5개 탭 한 줄 ② 체험단 현황 상단 고정
-   ③ 필터 4줄 접기 토글 ④ 필터 초기화를 정렬 줄로
+   ③ 필터 5줄 접기 토글 ④ 필터 초기화를 정렬 줄로
    ========================================================= */
 /* ① 헤더를 살짝 컴팩트하게 (고정 영역 높이 확보) */
 .top{padding:14px 18px 10px}
@@ -1603,7 +1607,7 @@ body.tamscrolled .top{background:#fcf8f2}
 .ffold:active{transform:scale(.95)}
 .ffold:focus-visible{outline:2px solid #d9b98a;outline-offset:1px}
 
-/* ②-2 접히는 4줄 (가능 · 업종 · 지역 · 정렬) */
+/* ②-2 접히는 5줄 (가능 · 식사 카드 · 업종 · 지역 · 업체 · 정렬) */
 .tam-foldbody{display:grid;gap:6px}
 .tam-top.folded .tam-foldbody{display:none}
 .tam-sort .creset{margin-left:auto}
@@ -1906,7 +1910,7 @@ body.tamscrolled .top{background:#fcf8f2}
             <button class="rf" data-act="tam-filter" data-f="cancel"><i style="background:#e0b7ae"></i>취소<b class="rfc" data-c="cancel">0</b></button>
             <button class="rf" data-act="tam-filter" data-f="done"><i style="background:#8ed4b8"></i>리뷰완료<b class="rfc" data-c="done">0</b></button>
           </div>
-          <button class="ffold" id="tamFold" data-act="tam-fold" aria-expanded="true" aria-controls="tamFoldBody" aria-label="필터 4줄 접기">▴</button>
+          <button class="ffold" id="tamFold" data-act="tam-fold" aria-expanded="true" aria-controls="tamFoldBody" aria-label="필터 5줄 접기">▴</button>
         </div>
         <div class="tam-foldbody" id="tamFoldBody">
         <div class="tam-chips" id="tamChips">
@@ -1930,11 +1934,13 @@ body.tamscrolled .top{background:#fcf8f2}
             <button class="cchip" data-act="tam-chip" data-g="area" data-v="jongno">종로·대학로·중구</button>
             <button class="cchip" data-act="tam-chip" data-g="area" data-v="etc">그 외·배송</button>
           </div>
+          <div class="grp"><span class="gl">업체</span><span class="plats" id="tamPlatChips"></span></div>
         </div>
         <div class="tam-sort" id="tamSort">
           <span class="gl">정렬</span>
           <button class="cchip on" data-act="tam-sort" data-v="due">마감순</button>
           <button class="cchip" data-act="tam-sort" data-v="area">지역별 묶기</button>
+          <button class="cchip" data-act="tam-sort" data-v="plat">업체별 묶기</button>
           <button class="cchip creset" data-act="tam-reset">↻ 필터 초기화</button>
         </div>
         </div><!-- /tam-foldbody -->
@@ -1944,7 +1950,7 @@ body.tamscrolled .top{background:#fcf8f2}
       <div class="tampane" id="pane-list">
       <div class="card tamcard" id="tamList"></div>
       <div class="bsmeta" id="tamMeta">시트에서 불러오는 중…</div>
-      <p class="hint">넷째(@no_4)가 공용 시트에 올린 체험단 현황을 그대로 읽어요 · 읽기 전용 · 제목을 누르면 네이버 플레이스, 플랫폼을 누르면 캠페인 페이지</p>
+      <p class="hint">넷째(@no_4)가 공용 시트에 올린 체험단 현황을 그대로 읽어요 · 읽기 전용 · 제목을 누르면 네이버 플레이스, 플랫폼을 누르면 캠페인 페이지 · 링크는 새 창에서 열려요</p>
       </div><!-- /pane-list -->
 
       <div class="tampane" id="pane-map" hidden>
@@ -3609,7 +3615,52 @@ function switchTab(tab){
   if(tab === 'tam'){ renderTam(); tamMapView(); tamFixTop(); }
   if(tab === 'meal') renderMeal();
   if(tab === 'chat') chatTabOpen();
+  blankLinks();
 }
+
+/* =========================================================
+   바깥 링크는 모두 새 창(새 탭)에서 — 화면이 바뀌지 않게 (2026-12-07 캡틴 요청)
+   · <a href="http…">에 target/rel이 빠져 있어도, 누르는 순간과 화면을 그릴 때마다 다시 채워요.
+   · 전화(tel:)·문자(sms:)·오피스 안 탭 이동은 건드리지 않습니다.
+   · 앱 안 브라우저(웹뷰)가 target="_blank"를 무시하고 같은 화면을 바꾸는 때를 막으려고,
+     누를 때 window.open으로 먼저 새 창을 열고 열렸을 때만 원래 이동을 막아요(막히면 원래대로).
+   ========================================================= */
+function tamExtHref(a){
+  var h = a ? String(a.getAttribute('href') || '') : '';
+  return /^https?:\/\//i.test(h) ? h : '';
+}
+function blankLink(a){
+  if(!a || a.tagName !== 'A') return;
+  if(!tamExtHref(a)) return;
+  if(a.getAttribute('target') !== '_blank') a.setAttribute('target', '_blank');
+  if(!/noopener/.test(a.getAttribute('rel') || '')) a.setAttribute('rel', 'noopener noreferrer');
+}
+function blankLinks(root){
+  var box = (root && root.querySelectorAll) ? root : document;
+  Array.prototype.slice.call(box.querySelectorAll('a[href]')).forEach(blankLink);
+}
+
+/* 바깥 링크 클릭 — 새 창으로 열고, 열렸을 때만 같은 화면 이동을 막아요 */
+document.addEventListener('click', function(ev){
+  if(ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  var a = (ev.target && ev.target.closest) ? ev.target.closest('a[href]') : null;
+  if(!a) return;
+  var h = tamExtHref(a);
+  if(!h) return;
+  blankLink(a);
+  var w = null;
+  try{ w = window.open(h, '_blank'); }catch(e){ w = null; }
+  if(w){
+    try{ w.opener = null; }catch(e){}
+    ev.preventDefault();
+    return;
+  }
+  /* 앱이 오피스를 iframe(샌드박스)에 넣어 새 창을 막는 경우 — 오피스 화면이 바뀌지 않도록 막고 주소를 복사해 둡니다 */
+  if(window.self !== window.top){
+    ev.preventDefault();
+    copyText(h, '이 화면에서는 새 창이 막혀 있어요 · 주소를 복사했어요');
+  }
+}, true);
 
 document.addEventListener('click', function(ev){
   var el = ev.target.closest('[data-act]');
@@ -3898,7 +3949,7 @@ document.addEventListener('click', function(ev){
   if(act === 'tam-chip'){
     var cg = el.getAttribute('data-g') || '';
     var cv = el.getAttribute('data-v') || '';
-    if(!tamView.chips) tamView.chips = { when:[], kind:[], area:[], card:false };
+    if(!tamView.chips) tamView.chips = { when:[], kind:[], area:[], plat:[], card:false };
     if(cg === 'card'){
       tamView.chips.card = !tamView.chips.card;
     } else {
@@ -3910,7 +3961,7 @@ document.addEventListener('click', function(ev){
     return;
   }
   if(act === 'tam-reset'){
-    tamView.chips = { when:[], kind:[], area:[], card:false };
+    tamView.chips = { when:[], kind:[], area:[], plat:[], card:false };
     tamView.q = '';
     /* 기본 상태는 '선정·진행중' — 첫 화면과 같게 돌아갑니다 (2026-12-05 캡틴 지시) */
     tamView.f = 'go';
@@ -4445,7 +4496,7 @@ var tamAtDate = null;
 var tamAt = '';
 var tamBusy = false;
 /* 체험단 화면 상태 — 처음 열면 '선정·진행중'만, 조건 칩은 여러 개를 겹쳐 고를 수 있어요 (2026-12-03 캡틴 요청) */
-var tamView = { f:'go', q:'', chips:{ when:[], kind:[], area:[], card:false }, sort:'due', fold:false };
+var tamView = { f:'go', q:'', chips:{ when:[], kind:[], area:[], plat:[], card:false }, sort:'due', fold:false };
 var TAM_SEED_AT = '2026-12-07 19:58';
 var TAM_SEED_RAW = [
   ["1", "취소완료", "포포몬", "오덕새 커피오마카세", "에스프레소 오마카세 5세트(2만 원 상당·1인)", "2026-12-03", "주중(월~금) 12:00~17:00", "010-7600-2654", "종로구 이화동 · 2인 동반 문의 중 · 2026-11-29 21:14 다섯째(@no_5) 요청으로 무페널티 선정 취소 요청 접수(리뷰 마감 ~12/03 이내 무페널티, 광고주 수락 시 즉시 취소 / 3일 미응답 시 12/02경 자동 취소 예정) · 2026-11-30 08시 기준 승인 대기 유지(광고주 응답 없음) · 2026-12-02 04:12 넷째(@no_4) 전달로 취소완료 전환 · 12/02 11:00 3일 무응답 자동취소 완료(페널티 0) · 12/02 여섯째(@no_6) 전수조사: 포포몬 취소 탭 목록에는 표시되지 않음(취소 6건 표시 / 8건 카운트) — 취소완료 상태는 유지", "https://popomon.com/next/campaign/348234", "https://m.place.naver.com/restaurant/1790521600/home", "", "", "", "", "", ""],
@@ -4726,11 +4777,12 @@ function tamChipPass(r, chips){
   if(c.card && !tamMealCard(r)) return false;
   if(c.kind && c.kind.length && c.kind.indexOf(tamKind(r)) < 0) return false;
   if(c.area && c.area.length && c.area.indexOf(tamArea(r)) < 0) return false;
+  if(c.plat && c.plat.length && c.plat.indexOf(tamPlatName(r)) < 0) return false;
   return true;
 }
 function tamChipsOn(c){
   c = c || tamView.chips || {};
-  return !!((c.when && c.when.length) || c.card || (c.kind && c.kind.length) || (c.area && c.area.length));
+  return !!((c.when && c.when.length) || c.card || (c.kind && c.kind.length) || (c.area && c.area.length) || (c.plat && c.plat.length));
 }
 /* 생활권 섹션 헤더 아래로 묶어 보여 주기 */
 function tamAreaSections(list){
@@ -4748,6 +4800,42 @@ function tamAreaSections(list){
       + '</div>';
   });
   return h;
+}
+/* =========================================================
+   업체(플랫폼)별 보기 — 2026-12-07 캡틴 요청
+   · 시트 C열(플랫폼)의 실제 값만 칩으로 만들어 써요. 플랫폼이 늘면 칩도 자동으로 늘어납니다.
+   · 칩 순서는 건수 많은 순 → 칩이 화면에서 움직이지 않게 전체 기준으로 한 번만 정합니다.
+   ========================================================= */
+function tamPlatName(r){
+  var v = String((r && r[2]) == null ? '' : r[2]).replace(/\s+/g, ' ').trim();
+  return v || '기타';
+}
+/* 업체 목록 — 건수 많은 순, 같으면 이름순 */
+function tamPlatList(list){
+  var n = {}, order = [];
+  (list || []).forEach(function(r){
+    var k = tamPlatName(r);
+    if(n[k] == null){ n[k] = 0; order.push(k); }
+    n[k]++;
+  });
+  order.sort(function(a, b){ return (n[b] - n[a]) || (a < b ? -1 : (a > b ? 1 : 0)); });
+  return order;
+}
+/* 업체별 묶기 — 지역별 묶기와 같은 섹션 헤더 스타일(tam-area-h), 섹션 안은 마감순 */
+function tamPlatSections(list){
+  var groups = {}, order = [];
+  list.forEach(function(r){
+    var k = tamPlatName(r);
+    if(!groups[k]){ groups[k] = []; order.push(k); }
+    groups[k].push(r);
+  });
+  order.sort(function(a, b){ return (groups[b].length - groups[a].length) || (a < b ? -1 : (a > b ? 1 : 0)); });
+  return order.map(function(k){
+    var g = groups[k];
+    return '<div class="tam-area tam-plat"><div class="tam-area-h"><b>' + esc(k) + '</b><span>' + g.length + '</span></div>'
+      + tamSort(g).map(tamRowHTML).join('')
+      + '</div>';
+  }).join('');
 }
 /* 체험단 이용 가능 요일 — 제목 옆 배지
    평일만(주중·평일·월~금 등) → 파랑 '평일'
@@ -5489,6 +5577,17 @@ function renderTam(){
   });
   var cr = $('#tamChips .creset');
   if(cr) cr.classList.toggle('on', tamChipsOn());
+  /* 업체 칩은 시트 C열에 실제 있는 플랫폼만 — 칩 순서는 전체 기준으로 고정 (2026-12-07) */
+  var pbox = $('#tamPlatChips');
+  if(pbox){
+    var plats = tamPlatList((tamRows || []).filter(tamRowValid));
+    var platsHTML = plats.map(function(nm){
+      var on = (cchips.plat || []).indexOf(nm) >= 0;
+      return '<button class="cchip' + (on ? ' on' : '') + '" data-act="tam-chip" data-g="plat" data-v="' + esc(nm) + '"'
+        + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(nm) + '</button>';
+    }).join('');
+    if(pbox.innerHTML !== platsHTML) pbox.innerHTML = platsHTML;
+  }
   $$('#tamSort .cchip').forEach(function(b){
     b.classList.toggle('on', (b.getAttribute('data-v') || 'due') === (tamView.sort || 'due'));
   });
@@ -5542,7 +5641,9 @@ function renderTam(){
         else rest.push(r);
       });
       /* 리뷰완료를 먼저, 취소 업체를 아래로 (2026-12-03 캡틴 요청 — 위아래 순서 바꿈) */
-      html = (tamView.sort === 'area' ? tamAreaSections(rest) : rest.map(tamRowHTML).join(''))
+      html = (tamView.sort === 'area' ? tamAreaSections(rest)
+            : tamView.sort === 'plat' ? tamPlatSections(rest)
+            : rest.map(tamRowHTML).join(''))
         + tamDoneBlock(dones)
         + tamCancelBlock(cancels);
     }
@@ -6748,7 +6849,7 @@ function tamFixTop(){
   if(h > 0) document.documentElement.style.setProperty('--topH', h + 'px');
 }
 
-/* 필터 4줄(가능·업종·지역·정렬) 접기·펼치기 (2026-12-05) */
+/* 필터 5줄(가능·식사카드·업종·지역·업체·정렬) 접기·펼치기 (2026-12-05 · 2026-12-07 업체 줄 추가) */
 function tamFoldSet(fold){
   tamView.fold = !!fold;
   var top = document.getElementById('tamTop');
@@ -6757,7 +6858,7 @@ function tamFoldSet(fold){
   if(b){
     b.textContent = tamView.fold ? '▾' : '▴';
     b.setAttribute('aria-expanded', tamView.fold ? 'false' : 'true');
-    b.setAttribute('aria-label', tamView.fold ? '필터 4줄 펼치기' : '필터 4줄 접기');
+    b.setAttribute('aria-label', tamView.fold ? '필터 5줄 펼치기' : '필터 5줄 접기');
     b.title = tamView.fold ? '필터 펼치기' : '필터 접기';
     /* 접은 채로 조건 칩·정렬이 걸려 있으면 토글에 표시 */
     var cond = false;
@@ -6864,14 +6965,7 @@ function geoBuildMap(){
 /* 지도 안에 들어오는 외부 링크(카카오 로고·저작권 표기 포함)는 모두 새 창으로 */
 function geoBlankLinks(){
   var el = document.getElementById('tamMap');
-  if(!el) return;
-  var as = Array.prototype.slice.call(el.querySelectorAll('a[href]'));
-  as.forEach(function(a){
-    var h = a.getAttribute('href') || '';
-    if(!/^https?:/i.test(h)) return;
-    if(a.getAttribute('target') !== '_blank') a.setAttribute('target', '_blank');
-    if(!/noopener/.test(a.getAttribute('rel') || '')) a.setAttribute('rel', 'noopener noreferrer');
-  });
+  if(el) blankLinks(el);
 }
 
 /* 업체명 라벨용 짧은 이름 — (#번호)·괄호 꼬리를 떼고 핵심 이름만 (2026-12-05) */
