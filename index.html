@@ -904,15 +904,17 @@ main{flex:1;padding:2px 16px 30px}
 .tm .tphone:active{transform:scale(.96)}
 .tm .tphone.copied{background:#eaf6ef;border-color:#bfe3d0;color:#2f7a58}
 /* 번호 옆에 붙는 바로 전화(tel:)·바로 문자(sms:) — 한 줄 고정, 넘치지 않게 컴팩트 알약 (2026-12-05) */
-/* 번호 알약은 절대 줄어들지 않게 하고, 자리가 모자라면 다음 줄로 넘깁니다 —
-   기기 글자 크기가 커도 번호가 '…'로 잘려 ☎만 보이는 일이 없게 (2026-12-09) */
-.tm .tph{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;margin-top:1px;min-width:0}
-.tm .tph .tphone{flex:0 0 auto;min-width:0;font-size:10.5px;padding:4px 8px}
+/* 2026-12-09 캡틴 지시 — 번호·전화·문자·문구·지도·맵 여섯 알약을 390px 카드에서
+   두 줄로 꺾이지 않고 한 줄(일렬)로. 번호 알약은 절대 줄어들지 않게(flex:0 0 auto) 두고
+   여백·간격만 줄여 328px 카드(알약 줄 298px) 안에 다 들어가게 맞췄습니다.
+   (아주 좁은 폰 ≤364px 에서만 아래 미디어쿼리에서 두 줄로 넘깁니다) */
+.tm .tph{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;width:100%;margin-top:1px;min-width:0}
+.tm .tph .tphone{flex:0 0 auto;min-width:0;font-size:10px;padding:3px 5px;gap:2px;letter-spacing:-.3px}
 .tm .tph .tphone .tpnum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tm .tcall,.tm .tsms{
-  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;
-  height:25px;padding:0 8px;border-radius:999px;border:1px solid #e8d9c2;background:#fffdf9;
-  color:#5b4634;font-size:10px;font-weight:800;letter-spacing:-.3px;line-height:1;
+  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:1px;
+  height:25px;padding:0 4px;border-radius:999px;border:1px solid #e8d9c2;background:#fffdf9;
+  color:#5b4634;font-size:10px;font-weight:800;letter-spacing:-.4px;line-height:1;
   text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;
   transition:transform .12s,background .15s;
 }
@@ -921,33 +923,37 @@ main{flex:1;padding:2px 16px 30px}
 .tm .tcall:active,.tm .tsms:active{transform:scale(.96)}
 /* 예약 문자 문구 복사 알약 (2026-12-05 캡틴 확정) */
 .tm .tmsg{
-  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;
-  height:25px;padding:0 8px;border-radius:999px;border:1px solid #ecd9bd;background:#fdf3e3;
-  color:#8a5a1e;font-size:10px;font-weight:800;letter-spacing:-.3px;line-height:1;font-family:inherit;
+  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:1px;
+  height:25px;padding:0 4px;border-radius:999px;border:1px solid #ecd9bd;background:#fdf3e3;
+  color:#8a5a1e;font-size:10px;font-weight:800;letter-spacing:-.4px;line-height:1;font-family:inherit;
   white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:transform .12s,background .15s,border-color .15s,color .15s;
 }
 .tm .tmsg:active{transform:scale(.96)}
 .tm .tmsg.copied{background:#eaf6ef;border-color:#bfe3d0;color:#2f7a58}
 /* 카드 액션 줄의 지도 바로가기 두 알약 (2026-12-09 캡틴 지시)
-   · 📍 네이버 지도 — 휴대폰에서는 네이버 지도 앱 '길찾기'가 바로 열립니다 (초록 계열)
-   · 🗺️ 캡틴 맵 — 캡틴 오피스 지도 탭의 그 매장 핀·상세 카드로 (남보라 계열)
-   기존 전화·문자·문구 알약과 같은 높이(25px)·글자 크기(10px)·둥근 모서리로 맞췄어요. */
+   · [네이버 지도 핀 아이콘] 지도 — 휴대폰에서는 네이버 지도 앱 '길찾기'가 바로 열립니다 (초록 계열)
+   · 🗺️ 맵 — 캡틴 오피스 지도 탭의 그 매장 핀·상세 카드로 (남보라 계열)
+   기존 전화·문자·문구 알약과 같은 높이·글자 크기·둥근 모서리로 맞췄어요. */
 .tm .tnav,.tm .tcap{
-  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;
-  height:25px;padding:0 8px;border-radius:999px;border:1px solid #b6e2c6;background:#e8f8ef;
-  color:#0d7a3f;font-size:10px;font-weight:800;letter-spacing:-.3px;line-height:1;font-family:inherit;
+  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:1px;
+  height:25px;padding:0 4px;border-radius:999px;border:1px solid #b6e2c6;background:#e8f8ef;
+  color:#0d7a3f;font-size:10px;font-weight:800;letter-spacing:-.4px;line-height:1;font-family:inherit;
   text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:transform .12s,background .15s;
 }
 .tm .tcap{background:#eeecfb;border-color:#cec8f0;color:#4b3ea8}
-.tm .tmap{display:inline-flex;align-items:center;gap:4px;flex:none}
+.tm .tmap{display:inline-flex;align-items:center;gap:2px;flex:none}
 .tm .tnav:active,.tm .tcap:active{transform:scale(.96)}
+/* 네이버 지도 핀 아이콘 — 파랑→초록 그라데이션 핀 안에 흰 N (인라인 SVG, 캡틴 보낸 앱 아이콘 기준) */
+.nmdefs{position:absolute;width:0;height:0;overflow:hidden}
+.tm .nmico{width:13px;height:13px;flex:none;display:block}
+/* 아주 좁은 폰(≤364px)에서는 알약이 좁아져 한 줄이 넘칠 수 있으니 그때만 두 줄로 넘깁니다 */
 @media (max-width:364px){
-  .tm .tph{gap:3px}
-  .tm .tph .tphone{font-size:10px;padding:4px 6px}
-  .tm .tcall,.tm .tsms,.tm .tmsg{padding:0 6px;font-size:9.5px;letter-spacing:-.4px}
-  .tm .tnav,.tm .tcap{padding:0 6px;font-size:9.5px;letter-spacing:-.4px}
+  .tm .tph{flex-wrap:wrap;gap:3px}
+  .tm .tph .tphone{font-size:9.5px;padding:3px 4px}
+  .tm .tcall,.tm .tsms,.tm .tmsg{padding:0 3px;font-size:9.5px;letter-spacing:-.4px}
+  .tm .tnav,.tm .tcap{padding:0 3px;font-size:9.5px;letter-spacing:-.4px}
 }
 .rf .rfc{margin-left:4px;font-size:9.5px;font-weight:800;opacity:.72;letter-spacing:0}
 .rf.on .rfc{opacity:.95}
@@ -1674,6 +1680,8 @@ body.tamscrolled .top{background:#fcf8f2}
 </style>
 </head>
 <body>
+<!-- 네이버 지도 핀 아이콘 그라데이션(파랑→초록) — 문서에 한 번만 정의하고 카드마다 이 id를 씁니다 -->
+<svg class="nmdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="tamNmapGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b7cff"/><stop offset=".42" stop-color="#0a9bff"/><stop offset="1" stop-color="#03c75a"/></linearGradient></defs></svg>
 <div class="app">
   <header class="top">
     <div class="updline">
@@ -5461,6 +5469,11 @@ function tamNmapIntent(path, web){
     + 'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
 }
 /* 네이버 지도 버튼 하나 — 웹 주소를 href 로 두고(PC·앱 없을 때), 누르면 기기에 맞게 앱을 엽니다 */
+/* 버튼 앞에 붙는 네이버 지도 앱 핀 아이콘 — 파랑→초록 그라데이션 핀 + 흰 N (인라인 SVG) */
+var TAM_NMAP_ICON = '<svg class="nmico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">'
+  + '<path d="M8 1.05c-2.95 0-5.25 2.3-5.25 5.25 0 3.95 4.65 8.3 5.02 8.62a.36.36 0 0 0 .46 0c.37-.32 5.02-4.67 5.02-8.62 0-2.95-2.3-5.25-5.25-5.25z" fill="url(#tamNmapGrad)"/>'
+  + '<path d="M5.85 4.65h1.62l1.9 2.95V4.65h1.43v5.25H9.18L7.28 6.95v2.95H5.85z" fill="#fff"/>'
+  + '</svg>';
 function tamNaverBtnHTML(nm, placeUrl, lat, lng, cls, label){
   var web = tamNaverHref(placeUrl, nm, '');
   if(!web) return '';
@@ -5475,12 +5488,13 @@ function tamMapBtns(r, onMap){
   var nm = tamFixName(r[3]);
   var g = tamGeoOf(r);
   var h = '';
-  if(g || tamUrl(r[10]) || tamIsVisit(r))
-    h += tamNaverBtnHTML(nm, r[10], g ? g[3] : '', g ? g[4] : '', 'tnav', '📍 네이버 지도');
-  /* 지도 상세 카드(forceOpen)는 이미 지도를 보고 있으니 '캡틴 맵'은 빼고 네이버 지도만 (2026-12-09 캡틴 지시) */
+  /* 2026-12-09 캡틴 지시 — ☎ 번호·📞 전화·💬 문자·📋 문구 뒤에 🗺️ 맵 → [핀] 지도 순서 */
   if(g && !onMap) h += '<button type="button" class="tcap" data-act="tam-cap-map"'
-    + ' data-no="' + esc(String(g[0])) + '" aria-label="' + esc(nm) + ' 캡틴 맵에서 보기">🗺️ 캡틴 맵</button>';
-  /* 두 지도 버튼은 한 묶음으로 — 전화·문자·문구 뒤에 자리가 없으면 둘이 나란히 다음 줄로 내려갑니다 */
+    + ' data-no="' + esc(String(g[0])) + '" aria-label="' + esc(nm) + ' 캡틴 오피스 맵에서 보기">🗺️ 맵</button>';
+  /* 지도 상세 카드(forceOpen)는 이미 지도를 보고 있으니 '맵'은 빼고 [핀] 지도만 (2026-12-09 캡틴 지시) */
+  if(g || tamUrl(r[10]) || tamIsVisit(r))
+    h += tamNaverBtnHTML(nm, r[10], g ? g[3] : '', g ? g[4] : '', 'tnav', TAM_NMAP_ICON + '지도');
+  /* 두 지도 버튼은 한 묶음(.tmap)으로 — 지금은 전화·문자·문구와 같은 한 줄에 나란히 들어갑니다 (2026-12-09) */
   return h ? '<span class="tmap">' + h + '</span>' : '';
 }
 function tamPlatLine(r, camp, due, withDday, phone, mapBtns){
