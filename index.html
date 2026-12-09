@@ -871,6 +871,12 @@ main{flex:1;padding:2px 16px 30px}
 .tam-search input::-webkit-search-cancel-button{display:none}
 .tam-search input:focus{outline:none;border-color:#d9b98a;box-shadow:0 0 0 3px rgba(217,185,138,.18)}
 .tam-search input::placeholder{color:#b8a692;font-weight:700}
+/* 지도 검색창은 평소 readonly 로 잠가 두고 직접 눌렀을 때만 키보드가 올라옵니다 (2026-12-09 캡틴 요청)
+   잠긴 채로도 일반 입력창과 똑같이 보이도록 배경·글자색·커서를 그대로 유지 */
+.tam-search input[readonly]{
+  cursor:text;opacity:1;background:#fffdf9;color:var(--ink);
+  -webkit-user-select:text;user-select:text;pointer-events:auto;
+}
 .tam-search .tsico{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:11px;opacity:.55;pointer-events:none}
 .tam-search .tsx{
   position:absolute;right:4px;top:50%;transform:translateY(-50%);width:24px;height:24px;
@@ -1957,7 +1963,7 @@ body.tamscrolled .top{background:#fcf8f2}
         <div class="tam-search mapsearch" id="mapSearchWrap">
           <div class="tsbox">
             <span class="tsico" aria-hidden="true">🔍</span>
-            <input type="search" id="mapSearch" placeholder="업체명·제공 내역 검색" autocomplete="off" enterkeyhint="search" aria-label="지도 업체 검색">
+            <input type="search" id="mapSearch" placeholder="업체명·제공 내역 검색" autocomplete="off" enterkeyhint="search" aria-label="지도 업체 검색" readonly>
             <button class="tsx" type="button" data-act="map-search-clear" aria-label="검색어 지우기">✕</button>
           </div>
           <span class="tscount" id="mapSearchCount"></span>
@@ -3697,7 +3703,8 @@ document.addEventListener('click', function(ev){
   if(act === 'map-search-clear'){
     MAPF.q = '';
     var mclr = document.getElementById('mapSearch');
-    if(mclr){ mclr.value = ''; try{ mclr.focus(); }catch(e){} }
+    /* ✕ 로 지울 때는 키보드를 올리지 않고 다시 잠급니다 (2026-12-09 캡틴 요청) */
+    if(mclr){ mclr.value = ''; mapSearchLock(); }
     var mclrw = document.getElementById('mapSearchWrap');
     if(mclrw) mclrw.classList.remove('hasq');
     tamMapClose();
@@ -6887,6 +6894,11 @@ function tamSegGo(seg){
   if(vs) vs.setAttribute('data-seg', seg);
   if(seg !== 'map') tamMapClose();
   if(seg === 'map'){
+    /* 지도 탭에 들어올 때는 목록 검색창·지도 검색창에 포커스가 남지 않게 하고
+       지도 검색창을 다시 잠급니다 — 보기만 할 때 키보드가 올라오지 않도록 (2026-12-09 캡틴 요청) */
+    var tsi = document.getElementById('tamSearch');
+    if(tsi){ try{ tsi.blur(); }catch(e){} }
+    mapSearchLock();
     /* 지도 검색어는 탭을 오가도 유지 — 입력칸에 다시 채워 둡니다 (2026-12-05) */
     var mi = document.getElementById('mapSearch');
     if(mi && mi.value !== (MAPF.q || '')) mi.value = MAPF.q || '';
@@ -7275,6 +7287,58 @@ document.addEventListener('pointerdown', function(ev){
   var plat = a.getAttribute('data-plat'), nm = a.getAttribute('data-nm');
   if(plat == null && nm == null) return;
   copyText(tamResvMsg(plat, nm), '문자 문구도 복사했어요');
+}, true);
+
+/* ── 지도 검색창 키보드 잠금 (2026-12-09 캡틴: "지도를 볼 땐 지도만 보고 싶은데 자꾸 키보드가 올라와") ──
+   · 평소에는 readonly 로 잠가 두어 지도를 넘기거나 핀·필터 칩을 눌러도 키보드가 뜨지 않습니다.
+   · 검색창 자체를 직접 눌렀을 때만 잠금을 풀고 포커스를 줍니다.
+   · 검색어 지우기(✕)·지도·필터 칩·카드·다른 탭·Enter·포커스가 빠질 때는 곧바로 다시 잠급니다. */
+var mapSearchTapAt = 0;
+function mapSearchLock(){
+  var mi = document.getElementById('mapSearch');
+  if(!mi) return;
+  try{ if(document.activeElement === mi) mi.blur(); }catch(e){}
+  if(!mi.hasAttribute('readonly')) mi.setAttribute('readonly', 'readonly');
+}
+function mapSearchUnlock(){
+  var mi = document.getElementById('mapSearch');
+  if(!mi) return;
+  mapSearchTapAt = Date.now();
+  if(mi.hasAttribute('readonly')) mi.removeAttribute('readonly');
+  try{ mi.focus(); }catch(e){}
+}
+/* 검색창 자체를 직접 눌렀을 때만 풀기 — ✕ 버튼과 주변 여백은 잠금 유지 */
+document.addEventListener('pointerdown', function(ev){
+  var mi = document.getElementById('mapSearch');
+  if(!mi) return;
+  var t = ev.target;
+  if(t === mi){ mapSearchUnlock(); return; }
+  if(t && t.closest && t.closest('#mapSearchWrap')){ mapSearchLock(); return; }
+  /* 그 밖의 모든 곳(지도·칩·카드·탭·헤더)을 누르면 키보드를 내리고 다시 잠금 */
+  if(!mi.hasAttribute('readonly') || document.activeElement === mi) mapSearchLock();
+}, true);
+/* pointer 이벤트가 없는 옛 브라우저용 보탬 — 검색창을 클릭했으면 역시 풀어 줍니다 */
+document.addEventListener('click', function(ev){
+  var mi = document.getElementById('mapSearch');
+  if(mi && ev.target === mi) mapSearchUnlock();
+}, true);
+/* 다른 곳을 눌러 포커스가 빠질 때 */
+document.addEventListener('focusout', function(ev){
+  if(ev.target && ev.target.id === 'mapSearch' && !ev.target.hasAttribute('readonly')){
+    ev.target.setAttribute('readonly', 'readonly');
+  }
+}, true);
+/* 누르지 않았는데 포커스만 얻는 경우(자동 포커스·브라우저 제안 등)도 잠가 키보드가 올라오지 않게 */
+document.addEventListener('focus', function(ev){
+  if(ev.target && ev.target.id === 'mapSearch' && Date.now() - mapSearchTapAt > 900){
+    mapSearchLock();
+  }
+}, true);
+/* 검색 키(Enter)를 누르면 키보드를 내리고 잠금 */
+document.addEventListener('keydown', function(ev){
+  var t = ev.target;
+  if(!t || t.id !== 'mapSearch') return;
+  if(ev.key === 'Enter' || ev.key === 'Go' || ev.keyCode === 13) mapSearchLock();
 }, true);
 
 /* ---- 지도·페널티 초기화 ---- */
