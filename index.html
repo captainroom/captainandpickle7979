@@ -1381,8 +1381,29 @@ a.tdp{text-decoration:none}
 #tamMap .mlab.off{display:none}
 #tamMap .mpin.sel .mdot{transform:scale(1.32);box-shadow:0 0 0 3px rgba(255,255,255,.92),0 3px 9px rgba(70,46,20,.5)}
 #tamMap .mlab.sel{background:#fff;border-color:#9d6731;color:#7a4d10;box-shadow:0 2px 7px rgba(122,77,16,.28)}
+/* 지도 검색 일치 강조 — 검색한 업체만 진한 빨강·크게, 나머지는 톤을 낮춤 (2026-12-09 캡틴 요청)
+   마감 D-3 핀(#d9605a)과 헷갈리지 않게 더 선명한 #e11d48 + 흰 테두리 + 빨간 링으로 구분합니다 */
+#tamMap .mpin.dim .mdot{opacity:.78}
+#tamMap .mpin.mq .mdot{
+  width:21px;height:21px;left:-3.5px;top:-3.5px;
+  background:#e11d48 !important;border:2.5px solid #fff;
+  box-shadow:0 0 0 3.5px rgba(225,29,72,.22),0 3px 9px rgba(122,11,44,.42);
+}
+#tamMap .mpin.mq.sel .mdot{
+  transform:scale(1.14);
+  box-shadow:0 0 0 4px rgba(225,29,72,.26),0 0 0 6.5px rgba(255,255,255,.65),0 4px 11px rgba(122,11,44,.46);
+}
+#tamMap .mlab.dim{opacity:.82;background:rgba(255,254,251,.86);border-color:rgba(150,120,86,.24);color:#6d5f50}
+#tamMap .mlab.mq{
+  top:13px;padding:1.5px 5px 2px;border-radius:6px;
+  background:#e11d48;border:1.5px solid #fff;color:#fff;
+  font-size:10px;font-weight:900;
+  box-shadow:0 2px 6px rgba(122,11,44,.38);
+}
+#tamMap .mlab.mq.sel{background:#be123c;border-color:#fff;color:#fff;box-shadow:0 3px 8px rgba(122,11,44,.5)}
 .maplegend{display:flex;flex-wrap:wrap;gap:5px 11px;padding:9px 3px 0;font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px}
 .maplegend b{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--ink2)}
+.maplegend b[hidden]{display:none}
 .maplegend s{width:8px;height:8px;border-radius:50%;display:inline-block;text-decoration:none;flex:none}
 .mapnote{
   margin-top:9px;padding:8px 11px;border-radius:12px;
@@ -1985,6 +2006,7 @@ body.tamscrolled .top{background:#fcf8f2}
           <b><s style="background:#4f9f73"></s>예약 확정</b>
           <b><s style="background:#4a86c8"></s>일반 진행중</b>
           <b><s style="background:#b4a595"></s>리뷰완료</b>
+          <b id="mapLegendHit" hidden><s style="background:#e11d48"></s>검색한 업체</b>
         </div>
         <div class="mapnote">📍 비대면·배송형 <b>3건</b>(다이얼유 화상영어 · 밸류브릿지 · 하카코리아)은 지도에서 제외했어요 · 위치는 <b id="mapNoteAt">현황 저장본</b> 기준이에요</div>
       </div><!-- /pane-map -->
@@ -7083,54 +7105,82 @@ function geoRender(){
   map.relayout();
   (MAPF.ovs || []).forEach(function(o){ try{ o.setMap(null); }catch(e){} });
   MAPF.ovs = []; MAPF.ovm = {}; MAPF.pins = [];
-  var pts = [], list = geoList().filter(geoPass).filter(geoQueryPass);
-  /* 검색어 표시 · 건수 · 결과 없음 안내 (2026-12-05) */
+  var pts = [], list = geoList().filter(geoPass);
+  /* 검색어 표시 · 건수 · 결과 없음 안내 (2026-12-05)
+     2026-12-09 캡틴 요청: 검색어가 있어도 지도 필터에 해당하는 핀은 모두 남기고,
+     검색에 맞는 업체만 진한 빨강으로 강조(나머지는 톤을 낮춤)합니다. */
   var mq = String(MAPF.q || '').trim();
+  var hits = mq ? list.filter(geoQueryPass) : [];
+  var hitId = {};
+  hits.forEach(function(g){ hitId[g.id] = 1; });
+  var dimOn = !!(mq && hits.length);
   var mw = document.getElementById('mapSearchWrap');
   if(mw) mw.classList.toggle('hasq', !!mq);
   var mi = document.getElementById('mapSearch');
   if(mi && mi.value !== (MAPF.q || '')) mi.value = MAPF.q || '';
   var mc = document.getElementById('mapSearchCount');
-  if(mc) mc.textContent = mq ? (list.length + '곳') : '';
+  if(mc) mc.textContent = mq ? (hits.length + '곳') : '';
+  var lh = document.getElementById('mapLegendHit');
+  if(lh) lh.hidden = !(mq && hits.length);
   var emp = document.getElementById('mapEmpty');
-  if(emp) emp.hidden = !(mq && !list.length);
+  if(emp){
+    emp.hidden = !(mq && !hits.length);
+    if(!emp.hidden) emp.textContent = '🔍 ‘' + (mq.length > 12 ? mq.slice(0, 12) + '…' : mq) + '’와 일치하는 곳이 없어요';
+  }
   /* 1) 색 동그라미 핀 */
   list.forEach(function(g){
     var s = geoState(g);
+    var isq = !!hitId[g.id];
+    var dim = dimOn && !isq;
     var pos = new kakao.maps.LatLng(g.lat, g.lng);
     var ov = new kakao.maps.CustomOverlay({
       position: pos,
-      content: '<div class="mpin' + (s === 'done' ? ' done' : '') + (MAPF.sel === g.id ? ' sel' : '') + '"'
+      content: '<div class="mpin' + (s === 'done' ? ' done' : '') + (MAPF.sel === g.id ? ' sel' : '')
+             + (isq ? ' mq' : '') + (dim ? ' dim' : '') + '"'
              + ' data-mpin="' + esc(g.id) + '" title="' + esc(g.nm) + '">'
-             + '<span class="mdot" style="background:' + geoColor(s) + '"></span></div>',
+             + '<span class="mdot" style="background:' + (isq ? '#e11d48' : geoColor(s)) + '"></span></div>',
       xAnchor: 0.5,
       yAnchor: 0.5,
-      zIndex: (MAPF.sel === g.id ? 40 : 10),
+      zIndex: (MAPF.sel === g.id ? 40 : (isq ? 30 : (dim ? 5 : 10))),
       clickable: true
     });
     ov.setMap(map);
     MAPF.ovs.push(ov);
-    MAPF.ovm[g.id] = { dot: ov, lab: null };
+    MAPF.ovm[g.id] = { dot: ov, lab: null, mq: isq, dim: dim };
     MAPF.pins.push(g);
     pts.push(pos);
   });
   /* 2) 업체명 라벨 — 핀보다 위 층에 그려 핀이 라벨 글자를 덮지 않게 */
   list.forEach(function(g){
+    var isq = !!hitId[g.id];
+    var dim = dimOn && !isq;
     var pos = new kakao.maps.LatLng(g.lat, g.lng);
     var ov = new kakao.maps.CustomOverlay({
       position: pos,
       content: '<div class="mlabox" data-mpin="' + esc(g.id) + '">'
-             + '<span class="mlab' + (MAPF.sel === g.id ? ' sel' : '') + '">' + esc(geoLabel(g.nm)) + '</span></div>',
+             + '<span class="mlab' + (MAPF.sel === g.id ? ' sel' : '') + (isq ? ' mq' : '') + (dim ? ' dim' : '') + '">' + esc(geoLabel(g.nm)) + '</span></div>',
       xAnchor: 0.5,
       yAnchor: 0,
-      zIndex: (MAPF.sel === g.id ? 45 : 20),
+      zIndex: (MAPF.sel === g.id ? 45 : (isq ? 35 : (dim ? 6 : 20))),
       clickable: true
     });
     ov.setMap(map);
     MAPF.ovs.push(ov);
     if(MAPF.ovm[g.id]) MAPF.ovm[g.id].lab = ov;
   });
-  if(pts.length === 1){
+  /* 지도 중심·줌 — 검색어가 있고 일치하는 곳이 있으면 그곳을 중심으로, 주변 매장도 함께 보이게 */
+  if(mq && hits.length){
+    var hp = hits.map(function(g){ return new kakao.maps.LatLng(g.lat, g.lng); });
+    if(hp.length === 1){
+      map.setCenter(hp[0]); map.setLevel(7);
+    } else {
+      var hb = new kakao.maps.LatLngBounds();
+      hp.forEach(function(p){ hb.extend(p); });
+      map.setBounds(hb, 80, 70, 80, 70);
+      /* 여러 곳이 아주 가까이 모여 있어도 주변 매장이 보이게 최소 줌을 둔다 */
+      if(map.getLevel() < 7) map.setLevel(7);
+    }
+  } else if(pts.length === 1){
     map.setCenter(pts[0]); map.setLevel(4);
   } else if(pts.length){
     var b = new kakao.maps.LatLngBounds();
@@ -7161,6 +7211,9 @@ function geoFitLabels(){
   var idOf = function(l){ var w = l.parentElement; return w ? w.getAttribute('data-mpin') : ''; };
   var rank = { red:0, green:1, blue:2, done:3 };
   labs.sort(function(a, b){
+    /* 검색 일치 라벨이 무조건 먼저 자리를 잡아, 겹칠 때도 살아남게 (2026-12-09) */
+    var qa = a.classList.contains('mq') ? 0 : 1, qb = b.classList.contains('mq') ? 0 : 1;
+    if(qa !== qb) return qa - qb;
     var ga = byId[idOf(a)], gb = byId[idOf(b)];
     var ra = ga ? rank[geoState(ga)] : 9, rb = gb ? rank[geoState(gb)] : 9;
     if(ra !== rb) return ra - rb;
@@ -7202,8 +7255,8 @@ function tamMapPick(id){
   MAPF.sel = id;
   Object.keys(MAPF.ovm || {}).forEach(function(k){
     var o = MAPF.ovm[k] || {};
-    try{ if(o.dot) o.dot.setZIndex(k === id ? 40 : 10); }catch(e){}
-    try{ if(o.lab) o.lab.setZIndex(k === id ? 45 : 20); }catch(e){}
+    try{ if(o.dot) o.dot.setZIndex(k === id ? 40 : (o.mq ? 30 : (o.dim ? 5 : 10))); }catch(e){}
+    try{ if(o.lab) o.lab.setZIndex(k === id ? 45 : (o.mq ? 35 : (o.dim ? 6 : 20))); }catch(e){}
   });
   $$('#tamMap .mpin').forEach(function(p){
     p.classList.toggle('sel', p.getAttribute('data-mpin') === id);
@@ -7257,8 +7310,8 @@ function tamMapClose(){
   $$('#tamMap .mlab').forEach(function(l){ l.classList.remove('sel'); });
   Object.keys(MAPF.ovm || {}).forEach(function(k){
     var o = MAPF.ovm[k] || {};
-    try{ if(o.dot) o.dot.setZIndex(10); }catch(e){}
-    try{ if(o.lab) o.lab.setZIndex(20); }catch(e){}
+    try{ if(o.dot) o.dot.setZIndex(o.mq ? 30 : (o.dim ? 5 : 10)); }catch(e){}
+    try{ if(o.lab) o.lab.setZIndex(o.mq ? 35 : (o.dim ? 6 : 20)); }catch(e){}
   });
   geoFitLabels();
 }
