@@ -885,6 +885,14 @@ main{flex:1;padding:2px 16px 30px}
 }
 .tam-search.hasq .tsx{display:block}
 .tam-search .tscount{flex:none;font-size:10px;font-weight:800;color:#8a6a3f;letter-spacing:-.2px;white-space:nowrap}
+/* 검색창 오른쪽 '검색' 버튼 — 누르면 바로 걸러 보여 주고 키보드를 내립니다 (2026-12-09 캡틴 지시) */
+.tam-search .tsearch{
+  flex:none;height:33px;padding:0 12px;border-radius:11px;border:1px solid #8a6a3f;
+  background:#8a6a3f;color:#fffdf9;font-size:11.5px;font-weight:800;letter-spacing:-.3px;
+  font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 2px 6px rgba(122,88,54,.18);transition:transform .12s,background .15s;
+}
+.tam-search .tsearch:active{transform:scale(.96);background:#7a5a36}
 .tam-search.hasq .tscount{color:#a2691f}
 .tm .tphone{
   color:#5b4634;font-weight:800;letter-spacing:0;font-family:inherit;cursor:pointer;
@@ -921,10 +929,25 @@ main{flex:1;padding:2px 16px 30px}
 }
 .tm .tmsg:active{transform:scale(.96)}
 .tm .tmsg.copied{background:#eaf6ef;border-color:#bfe3d0;color:#2f7a58}
+/* 카드 액션 줄의 지도 바로가기 두 알약 (2026-12-09 캡틴 지시)
+   · 📍 네이버 지도 — 휴대폰에서는 네이버 지도 앱 '길찾기'가 바로 열립니다 (초록 계열)
+   · 🗺️ 캡틴 맵 — 캡틴 오피스 지도 탭의 그 매장 핀·상세 카드로 (남보라 계열)
+   기존 전화·문자·문구 알약과 같은 높이(25px)·글자 크기(10px)·둥근 모서리로 맞췄어요. */
+.tm .tnav,.tm .tcap{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;
+  height:25px;padding:0 8px;border-radius:999px;border:1px solid #b6e2c6;background:#e8f8ef;
+  color:#0d7a3f;font-size:10px;font-weight:800;letter-spacing:-.3px;line-height:1;font-family:inherit;
+  text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s,background .15s;
+}
+.tm .tcap{background:#eeecfb;border-color:#cec8f0;color:#4b3ea8}
+.tm .tmap{display:inline-flex;align-items:center;gap:4px;flex:none}
+.tm .tnav:active,.tm .tcap:active{transform:scale(.96)}
 @media (max-width:364px){
   .tm .tph{gap:3px}
   .tm .tph .tphone{font-size:10px;padding:4px 6px}
   .tm .tcall,.tm .tsms,.tm .tmsg{padding:0 6px;font-size:9.5px;letter-spacing:-.4px}
+  .tm .tnav,.tm .tcap{padding:0 6px;font-size:9.5px;letter-spacing:-.4px}
 }
 .rf .rfc{margin-left:4px;font-size:9.5px;font-weight:800;opacity:.72;letter-spacing:0}
 .rf.on .rfc{opacity:.95}
@@ -1930,6 +1953,7 @@ body.tamscrolled .top{background:#fcf8f2}
             <input type="search" id="tamSearch" placeholder="업체명·제공 내역 검색" autocomplete="off" enterkeyhint="search" aria-label="체험단 업체 검색">
             <button class="tsx" type="button" data-act="tam-search-clear" aria-label="검색어 지우기">✕</button>
           </div>
+          <button class="tsearch" type="button" data-act="tam-search-go" aria-label="입력한 검색어로 찾기">검색</button>
           <span class="tscount" id="tamSearchCount"></span>
         </div>
         <div class="tamfilter-row">
@@ -3675,6 +3699,9 @@ document.addEventListener('click', function(ev){
   if(ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
   var a = (ev.target && ev.target.closest) ? ev.target.closest('a[href]') : null;
   if(!a) return;
+  /* 지도 앱 길찾기 버튼(tam-naver-map)은 여기서 가로채지 않습니다 — 기기에 맞춰 앱/웹을 고르는
+     data-act 처리부가 맡습니다. 여기서 새 창을 먼저 열면 앱이 뜨지 않고 웹만 열립니다. (2026-12-09) */
+  if(a.getAttribute('data-act') === 'tam-naver-map') return;
   var h = tamExtHref(a);
   if(!h) return;
   blankLink(a);
@@ -4009,6 +4036,14 @@ document.addEventListener('click', function(ev){
     renderTam();
     return;
   }
+  /* '검색' 버튼 — 입력한 검색어로 목록을 바로 그리고, 모바일 키보드는 내립니다 (2026-12-09 캡틴 지시) */
+  if(act === 'tam-search-go'){
+    var sgo = $('#tamSearch');
+    tamView.q = sgo ? sgo.value : tamView.q;
+    renderTam();
+    if(sgo){ try{ sgo.blur(); }catch(e){} }
+    return;
+  }
   if(act === 'tam-sort'){
     tamView.sort = el.getAttribute('data-v') || 'due';
     renderTam();
@@ -4044,6 +4079,38 @@ document.addEventListener('click', function(ev){
         el.classList.remove('copied');
       }, 1300);
     }
+    return;
+  }
+  /* 📍 네이버 지도 — 휴대폰에서는 네이버 지도 앱 '길찾기'로 바로, PC 는 웹 지도로 (2026-12-09 캡틴 지시) */
+  if(act === 'tam-naver-map'){
+    var nvm = el.getAttribute('data-nm') || '';
+    var nvlat = el.getAttribute('data-lat'), nvlng = el.getAttribute('data-lng');
+    var nvweb = el.getAttribute('data-web') || el.getAttribute('href') || '';
+    var nvua = navigator.userAgent || '';
+    var nvAndroid = /Android/i.test(nvua);
+    var nviOS = /iPhone|iPad|iPod/i.test(nvua);
+    if(!(nvAndroid || nviOS) || !nvweb) return;   /* PC·데스크톱은 평소처럼 웹 지도(href)로 새 창에 */
+    ev.preventDefault();
+    var nvpath = tamNmapPath(nvm, nvlat, nvlng);
+    if(nvAndroid){
+      /* 앱이 깔려 있으면 네이버 지도 앱이 열리고, 없으면 S.browser_fallback_url 로 웹 지도가 열립니다 */
+      try{ window.location.href = tamNmapIntent(nvpath, nvweb); }catch(e){ window.location.href = nvweb; }
+      return;
+    }
+    /* 아이폰 — nmap:// 를 먼저 시도하고, 1.2초 동안 화면이 그대로면 웹 지도로 (앱 미설치 대비) */
+    var nvLeft = false;
+    try{
+      document.addEventListener('visibilitychange', function(){
+        if(document.hidden) nvLeft = true;
+      }, { once:true });
+    }catch(e){}
+    try{ window.location.href = 'nmap://' + nvpath; }catch(e){}
+    setTimeout(function(){ if(!nvLeft){ try{ window.location.href = nvweb; }catch(e){} } }, 1200);
+    return;
+  }
+  /* 🗺️ 캡틴 맵 — 목록 카드에서 오피스 지도 탭의 그 매장 핀·상세 카드로 (2026-12-09 캡틴 지시) */
+  if(act === 'tam-cap-map'){
+    tamCapMapGo(el.getAttribute('data-no'));
     return;
   }
   if(act === 'tam-done-toggle'){
@@ -4211,6 +4278,16 @@ document.addEventListener('input', function(ev){
     MAPF.qt = setTimeout(function(){ if(MAPF.on) geoDraw(); }, 160);
   }
 });
+/* 목록 검색 — 키보드의 검색(Enter) 키로도 바로 걸러 보고 키보드를 내립니다 (2026-12-09 캡틴 지시) */
+document.addEventListener('keydown', function(ev){
+  var t = ev.target;
+  if(!t || t.id !== 'tamSearch') return;
+  if(ev.key === 'Enter' || ev.key === 'Go' || ev.keyCode === 13){
+    tamView.q = t.value || '';
+    renderTam();
+    try{ t.blur(); }catch(e){}
+  }
+}, true);
 
 /* Enter 없이 저장 — 입력칸에서 포커스가 빠질 때도 할 일을 추가합니다.
    (Enter·버튼과 겹쳐 두 번 들어가지 않도록 값이 비면 즉시 빠져나갑니다) */
@@ -5326,7 +5403,87 @@ function tamDriveOf(id){
   var n = TAM_DRIVE_MIN[String(id == null ? '' : id).trim()];
   return (typeof n === 'number') ? n : null;
 }
-function tamPlatLine(r, camp, due, withDday, phone){
+/* ── 카드의 지도 버튼 두 개 (2026-12-09 캡틴 지시) ─────────────────────────────
+   · 📍 네이버 지도 : 캡틴 휴대폰(Android)에서 누르면 웹 페이지가 아니라 네이버 지도 앱의
+     '길찾기'가 바로 열립니다 (목적지 = 이 매장 · 출발지 = 지금 있는 곳 · 앱에서 대중교통/자동차 전환 가능).
+     · 좌표가 있으면 route/car?dlat&dlng&dname, 좌표가 없으면 업체명 검색(search)으로 엽니다.
+     · 앱이 없으면 intent 의 S.browser_fallback_url 로 웹 네이버 지도(플레이스 → 없으면 검색)가 열립니다.
+     · 아이폰은 nmap:// 로 먼저 시도하고, 1.2초 뒤에도 앱이 안 뜨면 웹 지도로 넘어갑니다.
+     · PC 에서는 그냥 웹 네이버 지도로 새 창에 열립니다.
+   · 🗺️ 캡틴 맵 : 오피스 🗺️ 지도 탭으로 넘어가 그 매장 핀을 골라 상세 카드까지 엽니다.
+     (좌표가 TAM_GEO_RAW 에 있는 매장만 · 지도 상세 카드에서는 이미 지도를 보고 있으니 생략)
+   · 배송형·비대면처럼 매장 자리가 없는 건에는 지도 버튼을 띄우지 않습니다. */
+function tamGeoOf(r){
+  var no = String(r && r[0] != null ? r[0] : '').trim();
+  if(!no) return null;
+  var out = null;
+  for(var i = 0; i < TAM_GEO_RAW.length; i++){
+    if(String(TAM_GEO_RAW[i][0]).trim() === no) out = TAM_GEO_RAW[i];   /* 여러 번 있으면 마지막 = 지도 핀과 같은 기준 */
+  }
+  return out;
+}
+/* 매장 자리가 있는 방문형인지 — TAM_PLACE_META 의 구·동/시간 문구로 판단합니다.
+   · 온라인·화상·수업·배송·방문상담 → 매장 자리가 없으니 지도 버튼 없음
+   · 메타가 아예 없는 새 행(예: 배송 상품) → 확인되지 않았으니 지도 검색 버튼도 띄우지 않음
+     (플레이스 링크가 있으면 그 링크로 열기 때문에 여기서 걸러도 버튼은 남습니다) */
+var TAM_NO_STORE = /온라인|화상|수업|수강|배송|택배|비대면|방문상담/;
+var TAM_ADDR_HINT = /(구|동|가|로|길|읍|면)\s|\d{2,}|(구|동|가)$/;
+function tamIsVisit(r){
+  if(tamGeoOf(r)) return true;
+  var m = tamPlaceMeta(r);
+  if(!m) return false;
+  var d = String(m.d || ''), t = String(m.t || '');
+  if(TAM_NO_STORE.test(d + ' ' + t)) return false;
+  return TAM_ADDR_HINT.test(d);
+}
+/* 웹 네이버 지도 주소(앱이 없을 때의 폴백·PC용) — 플레이스 번호 → 플레이스 링크 → 업체명 검색 순.
+   /place/{번호} 뿐 아니라 m.place 의 /restaurant/·/hairshop/ 같은 업종 경로 뒤 번호도 같은
+   플레이스 번호입니다 (2026-12-09 확인: /restaurant/1825628158 → '고메즈 번동점',
+   /hairshop/2028869729 → '모크라테스'). */
+function tamNaverHref(placeUrl, nm, area){
+  var p = tamUrl(placeUrl);
+  var m = /\/place\/(\d+)/.exec(p) || /\/\/[^\/]*place\.naver\.com\/[a-z]+\/(\d+)/.exec(p);
+  if(m) return 'https://map.naver.com/p/entry/place/' + m[1];
+  if(p) return p;
+  var q = String(tamFixName(nm) + (area ? ' ' + area : '')).replace(/\s+/g, ' ').trim();
+  return q ? 'https://map.naver.com/p/search/' + encodeURIComponent(q) : '';
+}
+/* 네이버 지도 앱 딥링크 경로 — 좌표가 있으면 그 매장까지 '길찾기', 없으면 업체명 검색 */
+function tamNmapPath(nm, lat, lng){
+  var name = encodeURIComponent(tamFixName(nm));
+  var hasLL = (lat != null && lng != null && String(lat) !== '' && String(lng) !== '');
+  if(hasLL) return 'route/car?dlat=' + encodeURIComponent(String(lat)) + '&dlng=' + encodeURIComponent(String(lng))
+    + '&dname=' + name + '&appname=captainandpickle';
+  return 'search?query=' + name + '&appname=captainandpickle';
+}
+function tamNmapIntent(path, web){
+  return 'intent://' + path + '#Intent;scheme=nmap;package=com.nhn.android.nmap;'
+    + 'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+}
+/* 네이버 지도 버튼 하나 — 웹 주소를 href 로 두고(PC·앱 없을 때), 누르면 기기에 맞게 앱을 엽니다 */
+function tamNaverBtnHTML(nm, placeUrl, lat, lng, cls, label){
+  var web = tamNaverHref(placeUrl, nm, '');
+  if(!web) return '';
+  var hasLL = (lat != null && lng != null && String(lat) !== '' && String(lng) !== '');
+  return '<a class="' + cls + '" href="' + esc(web) + '" data-act="tam-naver-map"'
+    + ' data-nm="' + esc(tamFixName(nm)) + '" data-web="' + esc(web) + '"'
+    + (hasLL ? ' data-lat="' + esc(String(lat)) + '" data-lng="' + esc(String(lng)) + '"' : '')
+    + ' target="_blank" rel="noopener noreferrer"'
+    + ' aria-label="' + esc(tamFixName(nm)) + ' 네이버 지도로 길찾기">' + label + '</a>';
+}
+function tamMapBtns(r, onMap){
+  var nm = tamFixName(r[3]);
+  var g = tamGeoOf(r);
+  var h = '';
+  if(g || tamUrl(r[10]) || tamIsVisit(r))
+    h += tamNaverBtnHTML(nm, r[10], g ? g[3] : '', g ? g[4] : '', 'tnav', '📍 네이버 지도');
+  /* 지도 상세 카드(forceOpen)는 이미 지도를 보고 있으니 '캡틴 맵'은 빼고 네이버 지도만 (2026-12-09 캡틴 지시) */
+  if(g && !onMap) h += '<button type="button" class="tcap" data-act="tam-cap-map"'
+    + ' data-no="' + esc(String(g[0])) + '" aria-label="' + esc(nm) + ' 캡틴 맵에서 보기">🗺️ 캡틴 맵</button>';
+  /* 두 지도 버튼은 한 묶음으로 — 전화·문자·문구 뒤에 자리가 없으면 둘이 나란히 다음 줄로 내려갑니다 */
+  return h ? '<span class="tmap">' + h + '</span>' : '';
+}
+function tamPlatLine(r, camp, due, withDday, phone, mapBtns){
   var h = '';
   if(r[2]) h += (camp
     ? '<span><a class="tplat" href="' + esc(camp) + '" target="_blank" rel="noopener noreferrer">' + esc(r[2]) + '</a></span>'
@@ -5354,11 +5511,16 @@ function tamPlatLine(r, camp, due, withDday, phone){
         : '')
     + '<button type="button" class="tmsg" data-act="tam-msg-copy" data-plat="' + esc(r[2]) + '" data-nm="' + esc(tamFixName(r[3])) + '"'
     + ' aria-label="예약 문구 복사" title="예약 문구 복사">📋 문구</button>'
+    + (mapBtns || '')
     + '</div>';
-  /* 번호가 없는 카드도 업체·플랫폼만으로 예약 문구는 복사할 수 있게 (2026-12-05) */
-  else if(tamFixName(r[3])) h += '<div class="tph">'
-    + '<button type="button" class="tmsg" data-act="tam-msg-copy" data-plat="' + esc(r[2]) + '" data-nm="' + esc(tamFixName(r[3])) + '"'
-    + ' aria-label="예약 문구 복사" title="예약 문구 복사">📋 문구</button>'
+  /* 번호가 없는 카드도 업체·플랫폼만으로 예약 문구는 복사할 수 있게 (2026-12-05)
+     + 지도 버튼만 있는 카드도 같은 줄(.tph)에 나란히 (2026-12-09) */
+  else if(tamFixName(r[3]) || mapBtns) h += '<div class="tph">'
+    + (tamFixName(r[3])
+        ? '<button type="button" class="tmsg" data-act="tam-msg-copy" data-plat="' + esc(r[2]) + '" data-nm="' + esc(tamFixName(r[3])) + '"'
+          + ' aria-label="예약 문구 복사" title="예약 문구 복사">📋 문구</button>'
+        : '')
+    + (mapBtns || '')
     + '</div>';
   return h ? '<div class="tm">' + h + '</div>' : '';
 }
@@ -5479,6 +5641,9 @@ function tamPlaceLine(r){
     + '</div>';
 }
 function tamRowHTML(r, i, forceOpen){
+  /* 목록 렌더는 Array.map 으로 (행, 인덱스, 배열)을 넘기므로 세 번째 인자가 늘 참이 됩니다.
+     'forceOpen' 은 지도 상세 카드에서만 true 로 쓰도록 참/거짓을 확실히 맞춥니다 (2026-12-09). */
+  forceOpen = (forceOpen === true);
   var cat = tamCat(r[1]);
   var cls = 'c-' + cat;
   var due = tamDate(r[5]);
@@ -5498,6 +5663,8 @@ function tamRowHTML(r, i, forceOpen){
     +   '</div>';
   var chb = tamChbAny(r) ? tamChbHTML(r, true) : '';   /* 채널 체크는 표시된 채널만 (2026-12-03 캡틴 요청 — 빈 ○ 줄 없애기) */
   var phone = tamPhone(r);
+  /* 📍 네이버 지도 · 🗺️ 캡틴 맵 — 전화·문자·문구와 같은 액션 줄에 (2026-12-09 캡틴 지시) */
+  var mapBtns = tamMapBtns(r, !!forceOpen);
 
   /* 리뷰완료 카드는 취소 업체처럼 업체명·플랫폼·완료 배지 한 줄만 두고, 누르면 상세가 펼쳐져요
      (캡틴 지시 2026-12-03 — 이전의 '상세 보기' 버튼 카드에서 한 줄 접기로 변경) */
@@ -5533,7 +5700,7 @@ function tamRowHTML(r, i, forceOpen){
     +   tamPlaceLine(r)
     +   tamBookLine(r)
     +   (r[4] ? '<div class="td">' + esc(r[4]) + '</div>' : '')
-    +   tamPlatLine(r, camp, due, dd, phone)
+    +   tamPlatLine(r, camp, due, dd, phone, mapBtns)
     +   chb
     + '</div>'
     + '</div>';
@@ -6920,8 +7087,8 @@ function geoDueText(g){
   return '리뷰 마감 ' + geoMMDD(g.due) + dd;
 }
 function geoMapHref(g){
-  if(g.place) return g.place;
-  return 'https://map.naver.com/p/search/' + encodeURIComponent(g.nm + ' ' + (g.area || ''));
+  /* 지도 카드의 네이버 길찾기도 목록 카드와 같은 규칙 (앱이 없거나 PC 일 때의 웹 주소) — 2026-12-09 */
+  return tamNaverHref(g.place, g.nm, g.area);
 }
 
 /* 목록/지도/페널티 전환 */
@@ -7297,9 +7464,9 @@ function tamMapPick(id){
   var hit = tamGeoRow(g);
   card.innerHTML =
       '<button class="mc-x" type="button" data-act="map-close" aria-label="정보 닫기">✕</button>'
-    + '<div class="mcard-body">' + tamRowHTML(hit.r, hit.i, true) + '</div>'
-    /* 지도에서만 쓰는 네이버 지도 바로가기 */
-    + '<div class="mc-acts"><a class="map" href="' + esc(geoMapHref(g)) + '" target="_blank" rel="noopener noreferrer">📍 네이버 지도</a></div>';
+    + '<div class="mcard-body">' + tamRowHTML(hit.r, hit.i, true) + '</div>';
+    /* 지도 상세 카드 아래 큰 초록 버튼은 없앴습니다 — 카드 안 .tph 의 📍 네이버 지도 알약 하나로 통일
+       (지도 화면이 그만큼 넓어집니다 · 2026-12-09 캡틴 지시) */
   card.classList.add('on');
   /* 카드에 가리지 않게 — 핀이 보이는 위쪽 영역(카드 위) 가운데로 이동 (2026-12-05) */
   tamMapPanPin(g);
@@ -7324,6 +7491,74 @@ function tamMapPanPin(g){
   }catch(e){
     try{ MAPF.map.panTo(pos); }catch(e2){}
   }
+}
+
+/* 🗺️ 캡틴 맵 — 목록 카드에서 눌렀을 때 (2026-12-09 캡틴 지시)
+   지도 탭으로 넘어가 → 그 매장 핀을 고르고 → 상세 카드까지 열고 → 좌표 중심 level 5 로 맞춥니다.
+   지도 필터·검색어 때문에 핀이 가려지거나 흐려질 수 있으면 먼저 조건을 풀어 줍니다. */
+var tamCapJumpT = 0;
+function tamCapMapGo(no){
+  var id = String(no == null ? '' : no).trim();
+  var g = null;
+  geoList().forEach(function(x){ if(String(x.id).trim() === id) g = x; });
+  if(!g) return false;
+  /* 1) 필터 — 이 매장이 지금 조건에서 빠지면 '리뷰완료 포함' 전체로 */
+  if(!geoPass(g)){ MAPF.f = 'done'; }
+  /* 2) 지도 검색어 — 넘어온 매장이 빨간 '검색한 업체'로 보이거나 흐려지지 않게 비웁니다 */
+  if(MAPF.q){
+    MAPF.q = '';
+    var mi = document.getElementById('mapSearch');
+    if(mi) mi.value = '';
+    var mw = document.getElementById('mapSearchWrap');
+    if(mw) mw.classList.remove('hasq');
+    var mc = document.getElementById('mapSearchCount');
+    if(mc) mc.textContent = '';
+  }
+  /* 3) 지도 탭으로 전환 (카카오맵이 처음이면 SDK 로딩까지 기다립니다) */
+  tamSegGo('map');
+  clearInterval(tamCapJumpT);
+  var tries = 0;
+  tamCapJumpT = setInterval(function(){
+    tries++;
+    /* 다른 화면으로 가버렸으면 그만 */
+    if(!MAPF.on){ clearInterval(tamCapJumpT); tamCapJumpT = 0; return; }
+    if(MAPF.ready && MAPF.ovm && MAPF.ovm[id]){
+      clearInterval(tamCapJumpT); tamCapJumpT = 0;
+      tamMapPick(id);
+      tamCapMapZoom(g);
+      return;
+    }
+    if(tries > 40){   /* 약 6초 — 지도가 뜨지 못하면 알려 줍니다 */
+      clearInterval(tamCapJumpT); tamCapJumpT = 0;
+      toast('지도를 불러오지 못했어요');
+    }
+  }, 150);
+  return true;
+}
+/* 고른 매장이 카드에 가리지 않게 — 좌표를 level 5 로 당긴 뒤, 하단 카드 위 보이는 영역의 가운데에
+   핀이 오도록 지도 중심을 바로 옮깁니다. (panTo 애니메이션은 카드 높이가 바뀌는 순간과 겹쳐
+   핀이 카드 뒤로 숨는 일이 있어 setCenter 로 확실히 둡니다) */
+function tamCapMapZoom(g){
+  var map = MAPF.map;
+  if(!map || !(window.kakao && kakao.maps)) return;
+  var pos = new kakao.maps.LatLng(g.lat, g.lng);
+  var aim = function(){
+    var el = document.getElementById('tamMap');
+    var H = (el && el.clientHeight) || 432, W = (el && el.clientWidth) || 390;
+    var card = document.getElementById('mapCard');
+    var ch = (card && card.classList.contains('on')) ? card.getBoundingClientRect().height : 0;
+    var targetY = Math.max(56, Math.round((H - ch - 12) / 2) + 2);
+    try{ map.setCenter(pos); }catch(e){ return; }          /* 먼저 핀을 한가운데로 */
+    try{
+      var proj = map.getProjection();
+      var cp = proj.containerPointFromCoords(pos);
+      var nc = proj.coordsFromContainerPoint(new kakao.maps.Point(W / 2, (cp ? cp.y : H / 2) + (H / 2 - targetY)));
+      map.setCenter(nc);                                    /* 카드에 가리지 않는 높이로 */
+    }catch(e){}
+  };
+  try{ map.setLevel(5); }catch(e){}
+  aim();
+  setTimeout(aim, 260);   /* 카드 높이가 늦게 잡히는 경우 한 번 더 (핀 위치는 그대로) */
 }
 
 function tamMapClose(){
