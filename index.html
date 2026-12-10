@@ -730,6 +730,9 @@ main{flex:1;padding:2px 16px 30px}
 }
 .rep .rb{flex:1;min-width:0}
 .rep .rb b{display:block;font-size:12.5px;font-weight:800;line-height:1.5;letter-spacing:-.3px;word-break:break-word}
+/* 시트에서 온 보고 — 긴 제목은 줄바꿈해서 보여 주고, 펼치면 전체 제목과 내용이 보입니다 (2026-12-11 시안) */
+.rep.rpsheet .rb b{white-space:normal}
+.rep .rsrc{font-size:9px;font-weight:800;color:#7a6a54;background:#f4ecdf;border:1px solid #ecdfc9;border-radius:999px;padding:1px 5px;letter-spacing:-.2px}
 .rep .rm{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:3px}
 .rep .rm span{font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px}
 .rep .rm a{font-size:9.5px;font-weight:800;color:#8a6a3f;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
@@ -1014,6 +1017,10 @@ a.tdp{text-decoration:none}
 .tchip.c-cancel{background:#f3ded9;color:#8a4a3a}
 .tchip.c-done{background:#dcf2e6;color:#3f7a5c}
 .tchip.c-wait{background:#efe7db;color:#6f5c47}
+/* 마감 임박(D-3 이내·연체) — 자극적인 빨강 대신 은은한 앰버 포인트 바 + D-day 배지 (2026-12-11 시안) */
+.trow.turg{position:relative;padding-left:11px;background:linear-gradient(90deg,#fdf6ec 0%,rgba(253,246,236,0) 58%)}
+.trow.turg::before{content:'';position:absolute;left:2px;top:13px;bottom:13px;width:3px;border-radius:999px;background:#f0c78c}
+.trow.turg .tdue b{color:#a8690f;background:#fdeed7;border-radius:5px;padding:0 4px}
 .tm{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px}
 .tm span{font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px;word-break:break-word}
 .tm .tdue{color:#8a6a3f}
@@ -1645,6 +1652,10 @@ body.tamscrolled .top{background:#fcf8f2}
 }
 .tamfix .tamseg{margin:0 0 8px}
 .tamfix .tam-top{gap:7px}
+/* 스크롤이 시작되면 상단 고정 영역의 여백을 살짝 줄여 카드 보이는 자리를 넓힘 (2026-12-11 시안 · 약 6px) */
+body.tamscrolled .tamfix{padding-bottom:3px}
+body.tamscrolled .tamfix .tamseg{margin:0 0 5px}
+body.tamscrolled .tamfix .tam-top{gap:5px}
 /* 지도·페널티·내 채널 화면에서는 검색·필터 줄을 감춤 (목록 전용) */
 #view-tam[data-seg="map"] .tam-top,
 #view-tam[data-seg="pen"] .tam-top,
@@ -1916,6 +1927,7 @@ body.tamscrolled .top{background:#fcf8f2}
         <button class="rf unread sep" data-act="rep-unread" id="repUnreadBtn">안 읽음만</button>
       </div>
       <div class="card repcard" id="repList"></div>
+      <div class="bsmeta" id="repSheetMeta"></div>
       <div class="repform">
         <div class="rrow">
           <select id="repWho" aria-label="담당 피클">
@@ -2286,6 +2298,121 @@ function seedReports(){
     { id:'rp4', pid:'2', text:'대장에게 연극 3건 취소 요청 전달 완료', at:'2026-11-28', link:'', read:false, readAt:'' },
     { id:'rp5', pid:'4', text:'체험단 현황 목록 대장에게 전달 완료', at:'2026-11-28', link:'', read:false, readAt:'' }
   ];
+}
+
+/* 보고 탭 — 공용 시트 '보고' 탭 최신 내역 사본 (2026-12-11 시안 · live fetch 실패 시 대체) */
+var REPORT_SHEET_SEED = [
+  ["2026-12-10 17:22", "셋째", "몸애존짬뽕 석관본점(#1676708·번호 99) @jinsim.swan 인스타 릴스 중간 반영 — 선정·진행중 54 유지 · P100 릴스 URL·채널 탭 135행 반영 (오피스 배포 b124d90)", "첫째(@no_1) 비서 요청으로 디너의여왕 [서울 성북][릴스] 몸애존짬뽕 석관본점 2차(#1676708 · 시트 번호 99 · 100행)의 @jinsim.swan 인스타 릴스 중간 반영을 공용 시트와 캡틴 오피스에 반영했습니다. ① 사전 확인 — 체험단 현황 100행(A100 '99' · D100 '몸애존짬뽕 석관본점' · C100 '디너의여왕' · B100 '선정·진행중' · F100 마감 2026-12-23 · P100 빈칸 · I100 367자 · M100 블로그 14:58분 기입분) 확인. ② 시트 반영 — P100(릴스)에 https://www.instagram.com/jinsim.swan/reel/Dgws3MkS51X/ 기입 · I100 비고 끝에 '2026-12-10 17:15 @jinsim.swan 인스타 릴스 중간 반영(@j …", "https://captainroom.github.io/captainandpickle7979/"],
+  ["2026-12-10 17:53", "셋째", "궁서채 헤어 창동역점(#1558399·번호 112) 신규 선정 + 비춤안경·블링스왁싱 등 7곳 예약번호·초대권 보완 반영 — 선정·진행중 54→55 · 지도 52→53", "여섯째(@no_6) 비서가 2026-12-10 17:50 실시간 확인한 리뷰노트 신규 선정 궁서채 헤어 창동역점(#1558399 · 여성 펌 1회 택1 · 화요일만 11:00~17:00 · 리뷰 마감 2027-01-01)을 공용 시트 체험단 현황 113행(번호 112)에 추가했습니다. 다섯째(@no_5) 비서가 17:48 강남맛집 가이드에서 확인한 비춤안경 길음역점(#2366975) 예약번호 010-9981-2752·블링스왁싱 노원점(#2365606) 예약 조건(별도 010 없음·평일 12~18시·2~3일 전 예약)과, 넷째(@no_4) 비서가 17:51 확인한 스튜디오 afterGlow(#354323 · 010-2191-4119) · 도봉산면옥(#1662313 · 010-7321-7382) · 커피는 기억의 끌림(#1664753 · 문자 전 …", "https://captainroom.github.io/captainandpickle7979/"],
+  ["2026-12-10 18:08", "셋째", "넷째(@no_4) 미스터포토수유점(#1573718·발표 12/13) 무페널티 신청 취소 반영 — 리뷰노트 발표대기 167→166건(9개 플랫폼 합계 475→474) · 선정·진행중 55·취소 21·리뷰완료 26·지도 53 유지 (오피스 배포 8fac577)", "넷째(@no_4) 비서가 2026-12-10 18:03 전달한 리뷰노트 [서울/강북구] 미스터포토수유점(#1573718 · 발표 예정일 12/13) 신청중 건의 무페널티 신청 취소 완료를 공용 시트와 캡틴 오피스에 반영했습니다. ① 체험단 현황(D34·I34) — 리뷰노트 발표대기 167→166건(사이트 신청 탭 21→20건 · 페널티 0건 유지 · 시트 누계 167→166) · 9개 플랫폼 합계 475→474건(디너·택배 15 · 강남맛집 36 · 리뷰노트 166 · 포포몬 73 · 레뷰 48 · 미블 14 · 서울오빠 61 · 링블 40 · 리뷰플레이스 21). D34만 고치고 다른 행·F열 마감일·체크박스는 건드리지 않았고, I34 비고 끝에 18:03 내역을 덧붙여 기존 이력은 그대로 뒀습니다. ② 캡틴 오피스 — sync_sheet. …", "https://captainroom.github.io/captainandpickle7979/"],
+  ["2026-12-10 18:35", "셋째", "넷째(@no_4) 유아르헤어(#1567887·발표 12/11) 무페널티 신청 취소 반영 — 리뷰노트 발표대기 166→165건(9개 플랫폼 합계 474→473) · 선정·진행중 55·취소 21·리뷰완료 26·지도 53 유지 (오피스 배포 b403837)", "넷째(@no_4) 비서가 2026-12-10 18:28 전달한 리뷰노트 [서울/동대문구] 유아르헤어(#1567887 · 발표 예정일 12/11) 신청중 건의 무페널티 신청 취소 완료(캡틴 직접 취소 · 페널티 0 유지)를 공용 시트와 캡틴 오피스에 반영했습니다. ① 체험단 현황(D34·I34) — 리뷰노트 발표대기 166→165건(시트 누계 166→165 · 페널티 0건 유지) · 9개 플랫폼 합계 474→473건(디너·택배 15 · 강남맛집 36 · 리뷰노트 165 · 포포몬 73 · 레뷰 48 · 미블 14 · 서울오빠 61 · 링블 40 · 리뷰플레이스 21). D34 글자만 고치고 다른 행·F열 마감일·체크박스는 건드리지 않았고, I34 비고 끝에 18:28 내역을 덧붙여 기존 이력은 그대로 뒀습니다. ② 캡틴 오피스 — sync_sh …", "https://captainroom.github.io/captainandpickle7979/"],
+  ["2026-12-10 22:13", "셋째", "여섯째(@no_6) 22시 정기 정리 반영 — 디너·택배 발표대기 15→13건(9개 플랫폼 합계 473→471건) · 커피는 기억의 끌림 체험 필요→리뷰 필요 · 전체 102·선정·진행중 55·취소 21·리뷰완료 26 유지", "여섯째(@no_6) 비서가 2026-12-10 22:00 9개 플랫폼(네이버 브랜드커넥트 미확인)을 전수 실측해 보내온 정리본을 공용 시트와 캡틴 오피스에 반영했습니다. ① 12/10 발표 2건(육연식당 묵동본점·닥터M 미네랄워터)이 '발표중'에서 '미선정'으로 확정돼 디너·택배 발표대기 15→13건, 9개 플랫폼 합계 473→471건이 됐습니다(체험단 현황 32행 D·I). ② 강남맛집 발표 대기 2건(꽃중년푸줏간 #2378205·장석골 한우곱창 #2378095)은 22시에도 원문이 '선정중인 캠페인 입니다'·'리뷰어 발표 12.10' 그대로여서 미발표 — 36건을 유지하고 12/11 04시 회차 재확인을 비고에 남겼습니다(33행 I). ③ 디너 [클립] 커피는 기억의 끌림(#1664753 · ~12/16)이 19시 '체험 필요'에서 22시 …", "https://captainroom.github.io/captainandpickle7979/"],
+  ["2026-12-10 23:42", "셋째", "몸애존짬뽕 석관본점 2차(#1676708·번호 99) 최종 리뷰 완료 반영 — 선정·진행중 55→54 · 리뷰완료 26→27 · 지도 53→52", "첫째(@no_1) 비서가 전달한 디너의여왕 [서울 성북][릴스] 몸애존짬뽕 석관본점 2차(#1676708 · 시트 번호 99 · 100행 · 마감 2026-12-23)의 최종 리뷰 완료 내역을 공용 시트와 캡틴 오피스에 반영했습니다. ① 체험단 현황 B100 '선정·진행중' → '리뷰완료'. ② P100(릴스)에 디너 제출용 @joobly_kim 릴스 https://www.instagram.com/joobly_kim/reel/DgxXjrBsvgB/ 기록 — 17:15에 들어 있던 @jinsim.swan 릴스 https://www.instagram.com/jinsim.swan/reel/Dgws3MkS51X/ URL은 I100 비고에 보존. ③ M100 네이버 블로그 URL(https://blog.naver.com/mioswan_/22451121 …", "https://captainroom.github.io/captainandpickle7979/"]
+];
+
+/* ── 보고 탭 공용 시트 연동 (2026-12-11 시안) ─────────────────────────
+   · 공용 시트 '보고' 탭 열: A 보고시각 · B 피클 · C 제목 · D 내용 · E 링크 · F 캡틴확인
+   · 실시간(gviz)으로 읽어 목록에 합치고, 못 읽으면 앱에 저장한 최신 사본(REPORT_SHEET_SEED)을 씁니다.
+   · 시트에서 온 항목은 src:'sheet' 로 표시해 앱에서 직접 적은 보고와 구분합니다. */
+var REPORT_SHEET_LIMIT = 60;              /* 시트 사본은 최근 60건만 남깁니다 */
+var REPORT_SHEET = { load:'', at:'', busy:false, tried:0 };
+/* 시트 보고의 제목은 길어서 목록에서는 앞부분만 보이고, 펼치면 전체가 보입니다 (2026-12-11 시안) */
+function repSheetTitle(t){
+  var s = String(t == null ? '' : t).trim();
+  var cut = s.indexOf(' — ');
+  if(cut > 12) s = s.slice(0, cut);
+  if(s.length > 52) s = s.slice(0, 52).replace(/\s+\S*$/, '') + '…';
+  return s;
+}
+function reportHash(s){
+  var h = 0; s = String(s == null ? '' : s);
+  for(var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) | 0; }
+  return Math.abs(h).toString(36);
+}
+function reportFromSheet(rows){
+  var out = [];
+  (rows || []).forEach(function(r){
+    var at = String(r[0] || '').trim();
+    var who = String(r[1] || '').trim();
+    var title = String(r[2] || '').trim();
+    var body = String(r[3] || '').trim();
+    var link = String(r[4] || '').trim();
+    if(!title && !body) return;
+    var p = personOfSheet(who, at);
+    out.push({
+      id: 'rps-' + at.replace(/[^0-9]/g, '') + '-' + reportHash(title || body),
+      pid: p ? p.id : '0',
+      text: repSheetTitle(title || body),
+      full: title,
+      body: title ? body : '',
+      at: at,
+      link: link,
+      src: 'sheet',
+      read: false, readAt: ''
+    });
+  });
+  return out;
+}
+function reportTrimSheet(){
+  var local = [], sheet = [];
+  (state.reports || []).forEach(function(r){ (r.src === 'sheet' ? sheet : local).push(r); });
+  sheet.sort(function(a, b){
+    var A = String(a.at || ''), B = String(b.at || '');
+    return A === B ? 0 : (A < B ? 1 : -1);
+  });
+  state.reports = local.concat(sheet.slice(0, REPORT_SHEET_LIMIT));
+}
+function reportMerge(list){
+  if(!list || !list.length) return 0;
+  if(!state.reports) state.reports = [];
+  var have = {}, added = 0;
+  state.reports.forEach(function(r){ if(r && r.id) have[r.id] = 1; });
+  list.forEach(function(r){
+    if(have[r.id]) return;
+    have[r.id] = 1; state.reports.push(r); added++;
+  });
+  if(added){ reportTrimSheet(); save(); }
+  return added;
+}
+function reportSheetMeta(){
+  var el = document.getElementById('repSheetMeta');
+  if(!el) return;
+  var n = (state.reports || []).filter(function(r){ return r.src === 'sheet'; }).length;
+  if(REPORT_SHEET.load === 'ok'){
+    el.textContent = '공용 시트 보고 ' + n + '건 불러옴 · ' + (REPORT_SHEET.at || '') + ' · 시트가 원본이에요';
+    el.classList.remove('err');
+  } else if(REPORT_SHEET.load === 'err'){
+    el.textContent = '시트를 불러오지 못해 앱에 저장한 최신 보고 ' + n + '건을 보여 줘요';
+    el.classList.add('err');
+  } else {
+    el.textContent = n ? ('공용 시트 보고 ' + n + '건 표시 중 · 시트에서 확인하는 중…') : '공용 시트 보고를 읽는 중…';
+    el.classList.remove('err');
+  }
+}
+function reportSheetLoad(force){
+  if(REPORT_SHEET.busy) return;
+  var now = Date.now();
+  if(!force && REPORT_SHEET.tried && (now - REPORT_SHEET.tried) < 60000) return;
+  REPORT_SHEET.busy = true; REPORT_SHEET.tried = now; REPORT_SHEET.load = 'busy';
+  reportSheetMeta();
+  gvizLoad(SHEET.tabs.bogo.gid, SHEET.tabs.bogo.head, function(rows){
+    REPORT_SHEET.busy = false;
+    REPORT_SHEET.load = 'ok';
+    REPORT_SHEET.at = nowLabel();
+    /* 시트가 길어서(현재 170여 행) 최근 80행만 옮깁니다 — 목록에는 그중 최신 60건만 남아요 */
+    reportMerge(reportFromSheet(rows.slice(-80)));
+    renderReports();
+  }, function(){
+    REPORT_SHEET.busy = false;
+    REPORT_SHEET.load = 'err';
+    renderReports();
+  });
+}
+function reportSheetInit(){
+  /* 저장해 둔 최신 사본을 먼저 깔아 두고(시트가 느리거나 막혀도 목록이 비지 않게) 실시간으로 채웁니다 */
+  reportMerge(reportFromSheet(REPORT_SHEET_SEED));
+  renderReports();
+  reportSheetLoad(false);
 }
 
 function seed(){
@@ -2894,6 +3021,12 @@ function uploadCountOf(g){
   list.forEach(function(c){ if(uploadDone(uploadKey(g, c))) done++; });
   return { done:done, total:list.length };
 }
+/* '갱신시각'을 분 단위 숫자로 — 같은 날짜 행끼리 늦은 시각을 고를 때 씁니다 */
+function uploadAtMin(s){
+  var m = String(s == null ? '' : s).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if(!m) return -1;
+  return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0));
+}
 /* 시트 '갱신시각'을 HH:MM으로 — '2026-11-29 10:03:12' · 'Date(2026,10,29,10,3,12)' 둘 다 */
 function uploadTimeLabel(key){
   var r = UPLOAD.map[key];
@@ -2972,8 +3105,13 @@ function uploadRead(){
       var k = uploadNormKey(r[1]);
       var d = String(r[0] || '').slice(0, 10);
       if(!k) return;
-      if(!map[k] || d > map[k].date){
-        map[k] = { date:d, status:String(r[2] || ''), at:String(r[3] || ''), memo:String(r[4] || '') };
+      var at = String(r[3] || '').trim();
+      var cur = map[k];
+      /* 같은 날짜에 여러 번 올렸으면 '그날 마지막 업로드'를 남깁니다.
+         (예전에는 먼저 나온 행이 남아 그날 첫 업로드 시각이 보였습니다 — 2026-12-11 수정) */
+      if(!cur || d > cur.date
+         || (d === cur.date && uploadAtMin(at) >= uploadAtMin(cur.at))){
+        map[k] = { date:d, status:String(r[2] || ''), at:at, memo:String(r[4] || '') };
       }
     });
     UPLOAD.map = map;
@@ -3183,13 +3321,15 @@ function renderReports(){
         +   (r.read && r.readAt ? '<span class="rd">' + esc(repTime(r.readAt)) + ' 읽음</span>' : '<span>안 읽음</span>')
         + '</div>'
         + (r.link ? '<div class="dline">' + link + '</div>' : '')
-        + '<div class="dline"><span class="dtext">' + esc(r.text) + '</span></div>'
+        + (r.full && r.full !== r.text ? '<div class="dline"><span class="dtext">' + esc(r.full) + '</span></div>' : '')
+        + '<div class="dline"><span class="dtext">' + esc(r.body || r.text) + '</span></div>'
         + '</div>'
       : '';
-    return '<div class="rep' + (r.read ? ' read' : '') + (open ? ' open' : '') + '" data-act="rep-toggle" data-rep="' + r.id + '">'
+    return '<div class="rep' + (r.read ? ' read' : '') + (open ? ' open' : '') + (r.src === 'sheet' ? ' rpsheet' : '') + '" data-act="rep-toggle" data-rep="' + r.id + '">'
       + '<span class="rp" style="--c:' + p.c + '">' + p.id + '</span>'
       + '<div class="rb"><b>' + esc(r.text) + '</b>'
       +   '<div class="rm"><span>' + esc(repTime(r.at)) + '</span>'
+      +   (r.src === 'sheet' ? '<span class="rsrc">시트</span>' : '')
       +   (r.read && r.readAt ? '<span class="rd">' + esc(repTime(r.readAt)) + ' 읽음</span>' : '')
       +   link
       +   '<span class="chev">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span>'
@@ -3207,6 +3347,9 @@ function renderReports(){
       + (repView.more ? '접기' : '더 보기 (' + (all.length - REP_LIMIT) + '건)') + '</button>';
   }
   box.innerHTML = html;
+
+  /* 시트 보고 연동 상태 줄 — 목록 바로 아래 (2026-12-11 시안) */
+  reportSheetMeta();
 
   $$('#repFilters .rf[data-act="rep-filter"]').forEach(function(b){
     b.classList.toggle('on', b.getAttribute('data-p') === repView.p);
@@ -3674,7 +3817,7 @@ function switchTab(tab){
   $$('.view').forEach(function(v){ v.classList.remove('on'); });
   var v = document.getElementById('view-' + tab);
   if(v) v.classList.add('on');
-  if(tab === 'report'){ renderReports(); renderWeekly(); }
+  if(tab === 'report'){ renderReports(); renderWeekly(); reportSheetLoad(false); }
   if(tab === 'tam'){ renderTam(); tamMapView(); tamFixTop(); }
   if(tab === 'meal') renderMeal();
   if(tab === 'chat') chatTabOpen();
@@ -5677,9 +5820,18 @@ function tamRowHTML(r, i, forceOpen){
   var place = tamUrl(r[10]);
   var num = String(r[0] || '').trim() || String(i + 1);
   var title = esc(tamFixName(r[3] || ''));   /* 업체명 뒤 '(#번호)' 꼬리는 화면에서 뗌 (2026-12-03 캡틴 요청) */
+  /* 상태 필터가 '선정·진행중'이면 모든 카드가 같은 칩이라 제목 줄 칩을 빼 업체명·요일·💳 카드 배지가
+     한 줄에 여유 있게 들어가게 합니다. '전체'·'취소'·'리뷰완료' 보기에서는 그대로 둡니다 (2026-12-11 시안). */
+  var dupChip = (tamView.f === 'go' && cat === 'go');
+  /* 마감 임박(D-3 이내 · 연체 포함) — 은은한 앰버 포인트 (2026-12-11 시안) */
+  var urg = false;
+  if(due && (cat === 'go' || cat === 'wait')){
+    var dl = dayDiff(due);
+    urg = !isNaN(dl) && dl <= 3;
+  }
   var head = '<span class="tno ' + cls + '">' + esc(num) + '</span>'
     + '<div class="tb">'
-    +   '<div class="tt"><span class="tchip ' + cls + '">' + esc(r[1] || '선정·진행중') + '</span>'
+    +   '<div class="tt">' + (dupChip ? '' : '<span class="tchip ' + cls + '">' + esc(r[1] || '선정·진행중') + '</span>')
     +     (place
             ? '<a class="ttl" href="' + esc(place) + '" target="_blank" rel="noopener noreferrer">' + title + '<i>↗</i></a>'
             : title)
@@ -5721,7 +5873,7 @@ function tamRowHTML(r, i, forceOpen){
 
   /* 선정·진행중 카드는 꼭 필요한 네 줄만 — 제목·제공 내역·플랫폼/마감/전화·방문 예약
      (방문 조건·예약 문의·주소·비고·해시태그·캠페인 열기 링크는 빼고 플랫폼 배지가 캠페인으로 연결됩니다 · 2026-12-03 캡틴 요청) */
-  return '<div class="trow">' + head
+  return '<div class="trow' + (urg ? ' turg' : '') + '">' + head
     +   tamPlaceLine(r)
     +   tamBookLine(r)
     +   (r[4] ? '<div class="td">' + esc(r[4]) + '</div>' : '')
@@ -6747,6 +6899,7 @@ function boot(){
   renderMemos();
   renderReports();
   renderWeekly();
+  reportSheetInit();
   initBoard();
   initTam();
   initMeal();
