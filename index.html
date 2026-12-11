@@ -1931,12 +1931,12 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
       <div class="repform">
         <div class="rrow">
           <select id="repWho" aria-label="담당 피클">
-            <option value="0">0 대장 (체험단·설문 총괄)</option>
-            <option value="1">1 첫째 (블로그·인스타)</option>
+            <option value="0">0 대장 (체험단·설문 총괄·블로그 전담)</option>
+            <option value="1">1 첫째 (인스타·클립 제작)</option>
             <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·설문퀴즈)</option>
             <option value="3">3 셋째 (캡틴 오피스)</option>
             <option value="4">4 넷째 (체험단)</option>
-            <option value="5">5 다섯째 (진심스완·블로그)</option>
+            <option value="5">5 다섯째 (진심스완·인스타·클립)</option>
             <option value="6">6 여섯째 (합류 준비 중)</option>
           </select>
           <input type="text" id="repText" placeholder="끝난 결과만 한 줄로" maxlength="90">
@@ -2226,12 +2226,12 @@ var APP = {
 var PEOPLE = [
   { id:'0', name:'대장', real:'', handle:'@no_0',
     c:'#f4cd7c', cl:'#ffe9b8', cd:'#dcae57', rc:'#d9605a', rl:'#fceae8', shape:'blob',
-    role:'체험단·설문 총괄', dutyShort:'루틴·신청 기준 총괄, 결과 보고 취합',
-    duty:'매일 오전 8시에 새 체험단과 공공 설문·퀴즈를 찾아 신청하고, 신청 기준과 제외 기준을 관리해요. 캡틴의 결과 보고를 받아요.' },
+    role:'체험단·설문 총괄·블로그 전담', dutyShort:'루틴·신청 기준 총괄, 결과 보고 취합, 블로그 접속·작성·발행',
+    duty:'매일 오전 8시에 새 체험단과 공공 설문·퀴즈를 찾아 신청하고, 신청 기준과 제외 기준을 관리해요. 캡틴의 결과 보고를 받고, 진심스완 네이버 블로그(mioswan_) 접속·작성·발행을 전담해요.' },
   { id:'1', name:'첫째', real:'', handle:'@no_1',
     c:'#8ed4b8', cl:'#c6f0de', cd:'#63b795', rc:'#e8843c', rl:'#fdf0e2', shape:'blob',
-    role:'블로그·인스타', dutyShort:'블로그·인스타 원고·영상 제작과 검수',
-    duty:'네이버 블로그와 클립에 올릴 원고·사진·영상을 만들고, 발행 전 검수를 맡아요.' },
+    role:'인스타·클립 제작', dutyShort:'인스타·클립 원고·영상 제작과 검수',
+    duty:'인스타·클립에 올릴 원고·사진·영상을 만들고 검수해요. 네이버 블로그(진심스완) 접속·작성·발행은 대장(@no_0)이 전담해요. 블로그에는 접속하지 않아요.' },
   { id:'2', name:'둘째', real:'', handle:'@no_2',
     c:'#7cc9f0', cl:'#bde8fb', cd:'#54a9d6', rc:'#e6b43c', rl:'#fbf4dc', shape:'blob',
     role:'빵꿀잼·트렌드노트·설문퀴즈', dutyShort:'빵꿀잼·트렌드노트 업로드, 공공 설문·퀴즈 응모',
@@ -2246,8 +2246,8 @@ var PEOPLE = [
     duty:'받은 원고와 영상으로 체험단 리뷰 발행을 대행하고, 발행 링크를 회신해요.' },
   { id:'5', name:'다섯째', real:'', handle:'@no_5',
     c:'#d3c9ef', cl:'#eee8fb', cd:'#a999d6', rc:'#46508f', rl:'#e6e8f5', shape:'blob',
-    role:'진심스완·블로그', dutyShort:'진심스완 블로그·인스타·스레드 콘텐츠와 소통',
-    duty:'진심스완 블로그·인스타·클립·스레드(@jinsim_swan)의 글·영상 콘텐츠와 댓글 소통을 맡아요.' },
+    role:'진심스완·인스타·클립', dutyShort:'진심스완 인스타·클립·스레드 콘텐츠와 소통',
+    duty:'진심스완 인스타·클립·스레드(@jinsim_swan)의 글·영상 콘텐츠와 댓글 소통을 맡아요. 네이버 블로그 접속·작성·발행은 대장(@no_0) 전담이에요.' },
   { id:'6', name:'여섯째', real:'', handle:'@no_6',
     c:'#bfa9e3', cl:'#e3d8f7', cd:'#8f76c2', rc:'#8560b8', rl:'#efe7f9', shape:'blob',
     role:'합류 준비 중', dutyShort:'팀에 막 합류 — 맡을 일 정하는 중',
