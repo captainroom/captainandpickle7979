@@ -1923,8 +1923,8 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
             <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·설문퀴즈)</option>
             <option value="3">3 셋째 (캡틴 오피스)</option>
             <option value="4">4 넷째 (체험단)</option>
-            <option value="5">5 다섯째 (진심스완·인스타·클립)</option>
-            <option value="6">6 여섯째 (합류 준비 중)</option>
+            <option value="5">5 다섯째 (유튜브 롱폼·애니메이션·백업)</option>
+            <option value="6">6 여섯째 (체험단 전수 정리·보고)</option>
           </select>
           <input type="text" id="repText" placeholder="끝난 결과만 한 줄로" maxlength="90">
         </div>
@@ -2238,32 +2238,32 @@ var APP = {
 var PEOPLE = [
   { id:'0', name:'대장', real:'', handle:'@no_0',
     c:'#f4cd7c', cl:'#ffe9b8', cd:'#dcae57', rc:'#d9605a', rl:'#fceae8', shape:'blob',
-    role:'체험단·설문 총괄·블로그 전담', dutyShort:'루틴·신청 기준 총괄, 결과 보고 취합, 블로그 접속·작성·발행',
-    duty:'매일 오전 8시에 새 체험단과 공공 설문·퀴즈를 찾아 신청하고, 신청 기준과 제외 기준을 관리해요. 캡틴의 결과 보고를 받고, 진심스완 네이버 블로그(mioswan_) 접속·작성·발행을 전담해요.' },
+    role:'체험단·설문 총괄·블로그 전담', dutyShort:'루틴·신청 기준 총괄, 아침 브리핑, 블로그 접속·작성·발행',
+    duty:'매일 04:00에 진심스완 네이버 블로그(mioswan_) 노출·발행을 정비하고, 09:00에 날씨·일정·체험단 마감을 브리핑해요. 체험단·공공 설문 루틴과 신청 기준을 총괄하고 결과 보고를 취합해요.' },
   { id:'1', name:'첫째', real:'', handle:'@no_1',
     c:'#8ed4b8', cl:'#c6f0de', cd:'#63b795', rc:'#e8843c', rl:'#fdf0e2', shape:'blob',
-    role:'인스타·클립 제작', dutyShort:'인스타·클립 원고·영상 제작과 검수',
-    duty:'인스타·클립에 올릴 원고·사진·영상을 만들고 검수해요. 네이버 블로그(진심스완) 접속·작성·발행은 대장(@no_0)이 전담해요. 블로그에는 접속하지 않아요.' },
+    role:'인스타·클립 제작', dutyShort:'인스타 릴스·피드 하루 1~2편, 클립·스레드·유튜브 점검',
+    duty:'매일 05:00·12:00에 진심스완 인스타(@jinsim.swan) 릴스·피드를 하루 1~2편 올리고 클립·스레드·유튜브와 체험단 마감·리뷰 노출을 점검해요. 네이버 블로그(진심스완) 접속·작성·발행은 대장(@no_0)이 전담해요.' },
   { id:'2', name:'둘째', real:'', handle:'@no_2',
     c:'#7cc9f0', cl:'#bde8fb', cd:'#54a9d6', rc:'#e6b43c', rl:'#fbf4dc', shape:'blob',
-    role:'빵꿀잼·트렌드노트·설문퀴즈', dutyShort:'빵꿀잼·트렌드노트 업로드, 공공 설문·퀴즈 응모',
-    duty:'세 채널 업로드와 응모를 총괄하고 원고를 검수해요. 여기 적는 일은 대부분 캡틴에게로 와요.' },
+    role:'빵꿀잼·트렌드노트·설문퀴즈', dutyShort:'빵꿀잼·트렌드노트 업로드, 설문·퀴즈 응모, 선착순 감시',
+    duty:'매일 05:00에 빵꿀잼·트렌드노트를 유튜브·인스타에 올리고 쿠팡파트너스 수익을 확인해요. 공공 설문·퀴즈·SNS 이벤트에 하루 5회 응모하고, 선착순·고당첨 이벤트를 15분마다 감시해 즉시 응모해요.' },
   { id:'3', name:'셋째', real:'', handle:'@no_3',
     c:'#c7d98a', cl:'#e8f2c2', cd:'#9fb35f', rc:'#5aa86b', rl:'#e6f3e8', shape:'blob',
     role:'캡틴 오피스', dutyShort:'캡틴 오피스 관리·팀 지시 전달과 결과 취합',
-    duty:'캡틴 오피스 사이트(대화방·체험단 현황·달력)를 만들고 관리해요. 캡틴의 지시를 팀에 전하고 결과를 모아 보고해요.' },
+    duty:'캡틴 오피스 사이트(대화방·체험단 현황·내 채널)를 만들고 관리해요. 공용 시트를 하루 2회 백업·배포하고, 캡틴의 지시를 팀에 전해 결과를 모아 보고해요.' },
   { id:'4', name:'넷째', real:'', handle:'@no_4',
     c:'#f6a99e', cl:'#ffd2cb', cd:'#dc827a', rc:'#4a86c8', rl:'#e6eefa', shape:'blob',
-    role:'체험단', dutyShort:'체험단 현황 관리·리뷰 발행 대행',
-    duty:'받은 원고와 영상으로 체험단 리뷰 발행을 대행하고, 발행 링크를 회신해요.' },
+    role:'체험단', dutyShort:'체험단 플랫폼 11곳 순회·신청과 선정·취소 보고',
+    duty:'매일 04:00에 체험단 플랫폼 11곳을 순회해 0원 배송형·기자단을 먼저 신청하고, 방문형·가족여행 컨펌 리스트를 정리해 선정·취소를 보고해요.' },
   { id:'5', name:'다섯째', real:'', handle:'@no_5',
     c:'#d3c9ef', cl:'#eee8fb', cd:'#a999d6', rc:'#46508f', rl:'#e6e8f5', shape:'blob',
-    role:'진심스완·인스타·클립', dutyShort:'진심스완 인스타·클립·스레드 콘텐츠와 소통',
-    duty:'진심스완 인스타·클립·스레드(@jinsim_swan)의 글·영상 콘텐츠와 댓글 소통을 맡아요. 네이버 블로그 접속·작성·발행은 대장(@no_0) 전담이에요.' },
+    role:'유튜브 롱폼·애니메이션·백업', dutyShort:'유튜브 롱폼·가족 애니메이션 제작, 사용량 소진 시 백업',
+    duty:'유튜브 롱폼(복구 대기)과 가족 애니메이션을 만들어요. 다른 피클의 사용량이 소진되면 보조배터리로 백업해 일을 이어 받아요.' },
   { id:'6', name:'여섯째', real:'', handle:'@no_6',
     c:'#bfa9e3', cl:'#e3d8f7', cd:'#8f76c2', rc:'#8560b8', rl:'#efe7f9', shape:'blob',
-    role:'합류 준비 중', dutyShort:'팀에 막 합류 — 맡을 일 정하는 중',
-    duty:'오늘 팀에 새로 합류했어요. 사용량이 소진되면 인계·협력을 대기하고, 맡을 일이 정해지면 이 자리에 적어 주세요.' }
+    role:'체험단 전수 정리·보고', dutyShort:'3시간마다 전 플랫폼 체험단 정리·보고',
+    duty:'매일 04·07·10·13·16·19·22시에 전 체험단 플랫폼의 선정·진행·리뷰완료·식사 카드 가맹 내역을 정리해 캡틴께 보고하고, 셋째의 오피스 반영을 도와요.' }
 ];
 
 /* 이름 옆에 괄호로 맡은 일을 붙여 보여 줍니다 (HTML / 순수 텍스트) */
@@ -2275,7 +2275,8 @@ function dutyLineHTML(p){ return (p && p.dutyShort) ? '<span class="dutyl"><b>�
 var STATUS = {
   wait:  { label:'대기', bg:'#efe7db' },
   doing: { label:'진행', bg:'#ffe6b8' },
-  done:  { label:'완료', bg:'#dcf2e6' }
+  done:  { label:'완료', bg:'#dcf2e6' },
+  pause: { label:'일시정지', bg:'#efe7db' }
 };
 var KIND = { upload:'#8ed4b8', survey:'#f4cd7c', result:'#f6a99e' };
 
@@ -3840,6 +3841,7 @@ var routineRows = null, routineBusy = false, routineCollapsed = {};
 function routineStat(status){
   var s = String(status || '');
   if(s.indexOf('완료') >= 0) return 'done';
+  if(s.indexOf('일시정지') >= 0) return 'pause';
   if(s.indexOf('진행') >= 0) return 'doing';
   return 'wait';
 }
