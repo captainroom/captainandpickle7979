@@ -2238,32 +2238,32 @@ var APP = {
 var PEOPLE = [
   { id:'0', name:'대장', real:'', handle:'@no_0',
     c:'#f4cd7c', cl:'#ffe9b8', cd:'#dcae57', rc:'#d9605a', rl:'#fceae8', shape:'blob',
-    role:'체험단·설문 총괄·블로그 전담', dutyShort:'루틴·신청 기준 총괄, 아침 브리핑, 블로그 접속·작성·발행',
-    duty:'매일 04:00에 진심스완 네이버 블로그(mioswan_) 노출·발행을 정비하고, 09:00에 날씨·일정·체험단 마감을 브리핑해요. 체험단·공공 설문 루틴과 신청 기준을 총괄하고 결과 보고를 취합해요.' },
+    role:'총괄·블로그·브리핑', dutyShort:'루틴 총괄, 블로그 발행, 아침 브리핑, 공고·재수강 알림',
+    duty:'매일 04:00에 진심스완 블로그(mioswan_) 노출·발행을 정비하고, 09:00에 날씨·일정·체험단 마감을 브리핑해요. 09:00·09:15에 고려대 영어캠프·성북구 화상영어 공고를 보고, 매달 9일 초안산 도자기·15일 월계 야구 재수강을 알려드려요.' },
   { id:'1', name:'첫째', real:'', handle:'@no_1',
     c:'#8ed4b8', cl:'#c6f0de', cd:'#63b795', rc:'#e8843c', rl:'#fdf0e2', shape:'blob',
-    role:'인스타·클립 제작', dutyShort:'인스타 릴스·피드 하루 1~2편, 클립·스레드·유튜브 점검',
-    duty:'매일 05:00·12:00에 진심스완 인스타(@jinsim.swan) 릴스·피드를 하루 1~2편 올리고 클립·스레드·유튜브와 체험단 마감·리뷰 노출을 점검해요. 네이버 블로그(진심스완) 접속·작성·발행은 대장(@no_0)이 전담해요.' },
+    role:'인스타·클립·마감점검', dutyShort:'인스타 릴스·피드 하루 1~2편, 체험단 마감·리뷰 노출 점검',
+    duty:'매일 05:00·12:00에 인스타(@jinsim.swan) 릴스·피드를 하루 1~2편 올리고 클립·스레드·유튜브를 점검해요. 체험단 마감일과 리뷰 URL·노출을 확인하고, 블로그 발행은 대장(@no_0)이 전담해요.' },
   { id:'2', name:'둘째', real:'', handle:'@no_2',
     c:'#7cc9f0', cl:'#bde8fb', cd:'#54a9d6', rc:'#e6b43c', rl:'#fbf4dc', shape:'blob',
-    role:'빵꿀잼·트렌드노트·설문퀴즈', dutyShort:'빵꿀잼·트렌드노트 업로드, 설문·퀴즈 응모, 선착순 감시',
-    duty:'매일 05:00에 빵꿀잼·트렌드노트를 유튜브·인스타에 올리고 쿠팡파트너스 수익을 확인해요. 공공 설문·퀴즈·SNS 이벤트에 하루 5회 응모하고, 선착순·고당첨 이벤트를 15분마다 감시해 즉시 응모해요.' },
+    role:'빵꿀잼·설문·선착순', dutyShort:'빵꿀잼·트렌드노트 업로드, 쿠팡 수익 확인, 설문·선착순 응모',
+    duty:'매일 05:00(04:40 제작)에 빵꿀잼·트렌드노트를 유튜브·인스타에 올리고 쿠팡파트너스 수익·성과를 확인해요. 공공 설문·퀴즈·SNS 이벤트에 하루 5회 응모하고, 선착순·고당첨 이벤트를 15분마다 감시해 즉시 응모해요.' },
   { id:'3', name:'셋째', real:'', handle:'@no_3',
     c:'#c7d98a', cl:'#e8f2c2', cd:'#9fb35f', rc:'#5aa86b', rl:'#e6f3e8', shape:'blob',
-    role:'캡틴 오피스', dutyShort:'캡틴 오피스 관리·팀 지시 전달과 결과 취합',
-    duty:'캡틴 오피스 사이트(대화방·체험단 현황·내 채널)를 만들고 관리해요. 공용 시트를 하루 2회 백업·배포하고, 캡틴의 지시를 팀에 전해 결과를 모아 보고해요.' },
+    role:'캡틴 오피스·백업', dutyShort:'5분 대화방 확인, 시트 백업·배포, 주간 성과판, Explore 정리',
+    duty:'5분마다 캡틴 오피스 대화방과 시트 오류를 확인해요. 공용 시트(체험단 현황)를 하루 2회(04:50·21:00) 백업·배포하고, 매주 월 06:00에 주간 수익·트래픽 성과판을 정리하며, 매일 02:28에 앱 Explore 제안 목록을 정리해요.' },
   { id:'4', name:'넷째', real:'', handle:'@no_4',
     c:'#f6a99e', cl:'#ffd2cb', cd:'#dc827a', rc:'#4a86c8', rl:'#e6eefa', shape:'blob',
-    role:'체험단', dutyShort:'체험단 플랫폼 11곳 순회·신청과 선정·취소 보고',
+    role:'체험단 신청·보고', dutyShort:'플랫폼 11곳 순회·0원 배송형 선신청, 컨펌 리스트 정리',
     duty:'매일 04:00에 체험단 플랫폼 11곳을 순회해 0원 배송형·기자단을 먼저 신청하고, 방문형·가족여행 컨펌 리스트를 정리해 선정·취소를 보고해요.' },
   { id:'5', name:'다섯째', real:'', handle:'@no_5',
     c:'#d3c9ef', cl:'#eee8fb', cd:'#a999d6', rc:'#46508f', rl:'#e6e8f5', shape:'blob',
-    role:'유튜브 롱폼·애니메이션·백업', dutyShort:'유튜브 롱폼·가족 애니메이션 제작, 사용량 소진 시 백업',
+    role:'롱폼·애니·백업', dutyShort:'유튜브 롱폼·가족 애니메이션 제작, 사용량 소진 시 백업',
     duty:'유튜브 롱폼(복구 대기)과 가족 애니메이션을 만들어요. 다른 피클의 사용량이 소진되면 보조배터리로 백업해 일을 이어 받아요.' },
   { id:'6', name:'여섯째', real:'', handle:'@no_6',
     c:'#bfa9e3', cl:'#e3d8f7', cd:'#8f76c2', rc:'#8560b8', rl:'#efe7f9', shape:'blob',
-    role:'체험단 전수 정리·보고', dutyShort:'3시간마다 전 플랫폼 체험단 정리·보고',
-    duty:'매일 04·07·10·13·16·19·22시에 전 체험단 플랫폼의 선정·진행·리뷰완료·식사 카드 가맹 내역을 정리해 캡틴께 보고하고, 셋째의 오피스 반영을 도와요.' }
+    role:'체험단 정리·보고', dutyShort:'3시간마다 7회 전 플랫폼 체험단 정리·보고',
+    duty:'매일 04·07·10·13·16·19·22시 3시간마다 전 체험단 플랫폼의 선정·진행·리뷰완료·식사 카드 가맹 내역을 정리해 캡틴께 보고하고, 셋째의 오피스 반영을 도와요.' }
 ];
 
 /* 이름 옆에 괄호로 맡은 일을 붙여 보여 줍니다 (HTML / 순수 텍스트) */
@@ -2430,32 +2430,56 @@ function reportSheetInit(){
 
 function seed(){
   return {
-    v: 2,
+    v: 3,
     motion: true,
     checks: {},
     notice: '오전 10시 업로드 보고는 대장 피클에게. 결제는 절대 맡기지 않기!',
     tasks: {
       '0': [
-        { id:'s0a', text:'오전 8시 신규 체험단·공공 설문 탐색 루틴 돌리기', status:'done',  star:false, created:'2026-11-27T08:10:00', completedAt:'2026-11-27T08:40:00' },
-        { id:'s0b', text:'HY 공장 견학 12월분(11/25 10:00 오픈) 신청 여부 확인', status:'doing', star:true,  created:'2026-11-27T08:15:00' },
-        { id:'s0c', text:'설문·경품 25건 발표 일정 관리 (11/30 대구마을센터부터)', status:'doing', star:false, created:'2026-11-26T09:00:00' }
+        { id:'t0_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
+        { id:'t0_2', text:'매일 04:00 진심스완 블로그(mioswan_) 노출·발행 정비', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
+        { id:'t0_3', text:'매일 09:00 대장 아침 브리핑 (날씨·일정·체험단 마감)', status:'doing', star:false, created:'2026-12-14T03:40:00' },
+        { id:'t0_4', text:'매일 09:00·09:15 고려대 영어캠프·성북구 화상영어 공고 감시', status:'doing', star:false, created:'2026-12-14T03:30:00' },
+        { id:'t0_5', text:'매달 9일 09:40 초안산 도자기 · 15일 09:00 월계 야구 재수강 알림', status:'doing', star:false, created:'2026-12-14T03:20:00' },
+        { id:'t0_6', text:'단발 대기 10건 (태릉 스케이트 1·2차, hy팩토리, 항공박물관, 한국사, 애드포스트 등)', status:'wait', star:false, created:'2026-12-14T03:10:00' }
       ],
       '1': [
-        { id:'s1a', text:'라익선 블로그 원고 검수 (3,366자·사진 16장)', status:'done',  star:false, created:'2026-11-26T14:00:00', completedAt:'2026-11-26T18:20:00' },
-        { id:'s1b', text:'쿠팡 밀대걸레 리뷰 글 발행 준비', status:'doing', star:false, created:'2026-11-26T19:00:00' }
+        { id:'t1_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
+        { id:'t1_2', text:'매일 05:00·12:00 인스타(@jinsim.swan) 릴스·피드 하루 1~2편 및 클립·스레드·유튜브 점검', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
+        { id:'t1_3', text:'체험단 마감·리뷰 URL·노출 점검', status:'doing', star:false, created:'2026-12-14T03:40:00' },
+        { id:'t1_4', text:'일일 소통 루틴(12/06 중단) · 설문·퀴즈 응모', status:'pause', star:false, created:'2026-12-14T03:30:00' }
       ],
       '2': [
-        { id:'s2a', text:'빵꿀잼·트렌드 노트 오전 10시 업로드 + 보고', status:'doing', star:true,  created:'2026-11-25T22:52:00' },
-        { id:'s2b', text:'인스타 @bbang_gguljaem 프로필 링크 폰 앱에서 넣기', status:'wait', star:false, created:'2026-11-26T08:50:00' },
-        { id:'s2c', text:'살림의 결 밀대걸레 리뷰 발행 확인', status:'wait', star:false, created:'2026-11-26T19:30:00' },
-        { id:'s2d', text:'트렌드 노트 인스타 잠금 풀렸는지 확인', status:'wait', star:false, created:'2026-11-26T19:40:00' }
+        { id:'t2_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
+        { id:'t2_2', text:'매일 05:00(04:40 제작) 빵꿀잼·트렌드노트 유튜브·인스타 업로드 (스레드 인증 보류)', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
+        { id:'t2_3', text:'매일 05:00 쿠팡파트너스 수익·성과 확인 보고', status:'doing', star:false, created:'2026-12-14T03:40:00' },
+        { id:'t2_4', text:'매일 5회(05·09·13·17·21시) 공공 설문·퀴즈·SNS 이벤트 응모', status:'doing', star:false, created:'2026-12-14T03:30:00' },
+        { id:'t2_5', text:'24시간 15분마다 선착순·고당첨 이벤트 실시간 감시 및 즉시 응모', status:'doing', star:false, created:'2026-12-14T03:20:00' },
+        { id:'t2_6', text:'꿀단지 매일 업로드', status:'pause', star:false, created:'2026-12-14T03:10:00' }
       ],
-      '3': [],
+      '3': [
+        { id:'t3_1', text:'5분마다 캡틴 오피스 대화방·시트 오류 확인', status:'doing', star:true,  created:'2026-12-14T04:00:00' },
+        { id:'t3_2', text:'매일 04:50·21:00 공용 시트(체험단 현황) 캡틴 오피스 자동 백업·배포', status:'doing', star:false, created:'2026-12-14T03:50:00' },
+        { id:'t3_3', text:'매주 월 06:00 주간 수익·트래픽 성과판 정리·배포', status:'doing', star:false, created:'2026-12-14T03:40:00' },
+        { id:'t3_4', text:'매일 02:28 앱 Explore 제안 목록 정리', status:'doing', star:false, created:'2026-12-14T03:30:00' }
+      ],
       '4': [
-        { id:'s3a', text:'라익선 원고·영상 받아 블로그 발행 대행', status:'doing', star:false, created:'2026-11-25T00:22:00' },
-        { id:'s3b', text:'발행 완료 후 링크 회신', status:'wait', star:false, created:'2026-11-25T00:23:00' }
+        { id:'t4_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
+        { id:'t4_2', text:'매일 04:00 체험단 플랫폼 11곳 순회 → 0원 배송형·기자단 선신청', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
+        { id:'t4_3', text:'방문형·가족여행 컨펌 리스트 정리 및 선정·취소 보고', status:'doing', star:false, created:'2026-12-14T03:40:00' },
+        { id:'t4_4', text:'메일함 감시 · 아침 브리핑', status:'pause', star:false, created:'2026-12-14T03:30:00' }
       ],
-      '5': []
+      '5': [
+        { id:'t5_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
+        { id:'t5_2', text:'유튜브 롱폼(복구 대기) · 가족 애니메이션 제작', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
+        { id:'t5_3', text:'다른 피클 사용량 소진 시 보조배터리 백업', status:'doing', star:false, created:'2026-12-14T03:40:00' },
+        { id:'t5_4', text:'둘째 백업용 설문·퀴즈 5회 응모', status:'pause', star:false, created:'2026-12-14T03:30:00' }
+      ],
+      '6': [
+        { id:'t6_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
+        { id:'t6_2', text:'매일 3시간마다 7회(04·07·10·13·16·19·22시) 전 체험단 플랫폼 선정·진행·리뷰완료·식사카드 정리 및 보고·오피스 전달', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
+        { id:'t6_3', text:'둘째 백업용 선착순 15분 감시', status:'pause', star:false, created:'2026-12-14T03:40:00' }
+      ]
     },
     memos: [
       { id:'m1', text:'인스타 @bbang_gguljaem 프로필 링크 폰 앱에서 넣기', done:false, star:true },
@@ -2486,6 +2510,12 @@ if((state.v || 1) < 2){
   state.tasks = ot;
   (state.reports || []).forEach(function(r){ if(r.pid === '3') r.pid = '4'; });
   state.v = 2;
+  save();
+}
+/* v3 — 2026-12-14 기준 피클 7명 담당 루틴으로 「피클별 할 일」 전면 교체 */
+if((state.v || 1) < 3){
+  state.tasks = seed().tasks;
+  state.v = 3;
   save();
 }
 if(!state.tasks['3']) state.tasks['3'] = [];
@@ -2603,7 +2633,9 @@ function countsOf(pid){
 }
 function taskCountText(pid){
   var c = countsOf(pid);
-  return '대기 ' + c.wait + ' · 진행 ' + c.doing + ' · 완료 ' + c.done;
+  var s = '대기 ' + c.wait + ' · 진행 ' + c.doing + ' · 완료 ' + c.done;
+  if(c.pause) s = '대기 ' + c.wait + ' · 진행 ' + c.doing + ' · 일시정지 ' + c.pause + ' · 완료 ' + c.done;
+  return s;
 }
 
 /* =========================================================
@@ -2640,11 +2672,28 @@ function moodOf(pid){
   return left > 0 ? 'work' : 'rest';
 }
 
+/* 그림 위 역할 라벨 — 390px에서 좌우로 겹치지 않게 두 줄로 나뭐 씁니다.
+   줄이 바뀔 때 가운뎃점(·)이 다음 줄 맨 앞에 홀로 떨어지지 않도록, 마지막 항목 앞에서 끊어요.
+   넷째 자리는 옆의 '대회의실' 안내와 부대끼지 않게 띄어쓰기에서 끊어 두 줄로 좁게 놓습니다. */
+function roleLabHTML(p){
+  var role = String((p && p.role) || '');
+  var seg = role.split('·');
+  var hangul = role.replace(/[^가-힣]/g, '').length;
+  var sp = role.indexOf(' ');
+  if(p && p.id === '4' && sp > 0){
+    return esc(role.slice(0, sp)) + '<br>' + esc(role.slice(sp + 1));
+  }
+  if(hangul >= 8 && seg.length >= 3){
+    return esc(seg.slice(0, -1).join('·')) + '<br>' + esc(seg[seg.length - 1]);
+  }
+  return esc(role).replace(/·/g, '·\u2060');
+}
+
 function critterHTML(p){
   var delay = p.id === '0' ? 0 : p.id === '1' ? .7 : p.id === '2' ? .25
             : p.id === '3' ? 1.1 : p.id === '4' ? 1.6 : p.id === '5' ? .8 : 1.3;
   return ''
-    + '<span class="rlab" style="--rc:' + (p.rc || p.c) + '">' + esc(p.role).replace(/·/g, '·⁠') + '</span>'
+    + '<span class="rlab" style="--rc:' + (p.rc || p.c) + '">' + roleLabHTML(p) + '</span>'
     + '<span class="num" style="--c:' + p.c + ';--rc:' + (p.rc || p.c) + ';--rl:' + (p.rl || 'rgba(255,253,249,.94)') + '" title="' + esc(nameRoleText(p)) + '">' + p.name + '</span>'
     + '<span class="cwrap" style="--delay:' + delay + 's">'
     +   '<span class="cshadow"></span>'
