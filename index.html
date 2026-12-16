@@ -1711,6 +1711,72 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 .ttype.t-thread{color:#4b5563;background:#f1f2f4;border-color:#d9dde3}
 .ttype.t-yt{color:#b91c1c;background:#fdecec;border-color:#f4caca}
 .ttype.t-buy{color:#8a5a12;background:#fbf1dd;border-color:#eddcb8}
+
+/* ============ 💰 누적절감 탭 + 월별·건별 드릴다운 (2026-12-16 시안) ============ */
+/* 서브탭이 5칸(목록·지도·페널티·캘린더·누적절감)이 되어도 390px에서 한 줄에 들어가게 */
+.tamseg{gap:3px}
+.tamseg button{font-size:11px;letter-spacing:-.55px;gap:3px;padding:0 1px}
+@media (max-width:370px){
+  .tamseg button{font-size:10.2px;letter-spacing:-.7px;gap:2px}
+}
+/* 누적절감 화면에서는 검색·필터 줄을 감춤 (목록 전용 — 지도·페널티·캘린더와 같은 규칙) */
+#view-tam[data-seg="saved"] .tam-top{display:none}
+
+.svwrap{display:grid;gap:10px}
+.svhero{
+  padding:14px 15px 13px;border-radius:20px;color:#fff;
+  background:linear-gradient(135deg,#2f6f4d 0%,#3f8a62 55%,#5aa86b 100%);
+  box-shadow:0 12px 24px rgba(47,111,77,.24);
+}
+.svh-top{display:flex;align-items:center;gap:6px}
+.svh-top h3{margin:0;font-size:13px;font-weight:800;letter-spacing:-.4px}
+.svh-top em{margin-left:auto;font-style:normal;font-size:9px;font-weight:700;opacity:.85;letter-spacing:-.2px;white-space:nowrap}
+.svh-num{margin-top:8px;font-size:30px;font-weight:800;letter-spacing:-1.3px;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.svh-num small{font-size:14px;font-weight:800;letter-spacing:-.4px;margin-left:3px;opacity:.95}
+.svh-cells{display:flex;gap:6px;margin-top:11px}
+.svh-cell{flex:1;min-width:0;border-radius:12px;padding:7px 8px 8px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2)}
+.svh-cell b{display:block;font-size:12px;font-weight:800;letter-spacing:-.3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svh-cell span{display:block;margin-top:2px;font-size:8.8px;font-weight:700;opacity:.85;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-card{padding:12px 13px 12px}
+.sv-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 1px 8px}
+.sv-h b{font-size:12.5px;font-weight:800;color:#3b332c;letter-spacing:-.35px}
+.sv-h span{font-size:9px;font-weight:700;color:#a08b72;letter-spacing:-.2px;white-space:nowrap}
+.wks-m{border-radius:14px;background:#fffdf9;border:1px solid #efe4d2;overflow:hidden}
+.wks-m + .wks-m{margin-top:6px}
+.wks-m.open{border-color:#cfe5d8;background:#fbfefc}
+.wks-mrow{display:flex;align-items:center;width:100%;gap:6px;min-height:46px;padding:8px 10px 8px 11px;border:0;background:transparent;text-align:left;font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.wks-mrow:active{opacity:.72}
+.wks-mrow:focus-visible{outline:2px solid #7fb894;outline-offset:-2px;border-radius:14px}
+.wks-m.open .wks-mrow{background:#f1faf4}
+.wks-ml{display:flex;align-items:baseline;gap:4px;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.wks-ml b{flex:none;font-size:12.5px;font-weight:800;color:#3b332c;letter-spacing:-.4px}
+.wks-ml i{flex:none;font-style:normal;font-size:10px;font-weight:800;color:#c3b29e}
+.wks-ml .wks-mn{flex:none;font-size:11.5px;font-weight:800;color:#6f5c48;letter-spacing:-.2px}
+.wks-ml .wks-mw{flex:none;font-size:12.5px;font-weight:800;color:#2f6f4d;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.wks-mr{display:flex;align-items:center;gap:4px;flex:none}
+.wks-mr em{font-style:normal;font-size:8.6px;font-weight:800;color:#9b8f83;background:#f2ede5;border-radius:999px;padding:2px 5px;letter-spacing:-.2px;white-space:nowrap}
+.wks-chev{display:inline-block;width:12px;text-align:center;font-size:10px;font-weight:800;color:#a08b72}
+.wks-m.open .wks-chev{color:#3f7a5c}
+.wks-det{padding:2px 11px 9px;border-top:1px dashed #e2efe6}
+.wks-it{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #f2ebdf}
+.wks-it:last-of-type{border-bottom:0}
+.wks-dt{flex:none;width:31px;font-size:9.8px;font-weight:800;color:#a08b72;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.wks-nm{flex:1;min-width:0;font-size:11px;font-weight:700;color:#3b332c;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wks-amt{flex:none;font-size:11px;font-weight:800;color:#2e2823;letter-spacing:-.25px;font-variant-numeric:tabular-nums}
+.wks-exhead{margin-top:3px;padding:7px 0 4px;border-top:1px dashed #e2efe6;font-size:9px;font-weight:800;color:#9b8f83;letter-spacing:-.2px}
+.wks-it.ex{padding:5px 0;border-bottom:0}
+.wks-it.ex .wks-dt{color:#c3b6a8}
+.wks-it.ex .wks-nm{color:#a89b8d}
+.wks-why{flex:none;font-size:8.8px;font-weight:700;color:#a89b8d;letter-spacing:-.2px;white-space:nowrap}
+.wks-ex{flex:none;font-size:8.4px;font-weight:800;color:#9b8f83;background:#f1ece4;border-radius:999px;padding:2px 5px;letter-spacing:-.2px;white-space:nowrap}
+.wks-detfoot{margin-top:5px;padding-top:7px;border-top:1px dashed #e2efe6;font-size:9px;font-weight:700;color:#9b8f83;letter-spacing:-.2px;line-height:1.45}
+/* 보고 탭 성과판 카드 — 누르면 누적절감 탭으로 이동 */
+.wk-c.tamc.wk-tap{display:block;width:100%;text-align:left;font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;transition:transform .12s,border-color .16s,box-shadow .16s}
+.wk-c.tamc.wk-tap:active{transform:scale(.985)}
+.wk-c.tamc.wk-tap:focus-visible{outline:2px solid #7fb894;outline-offset:2px}
+.wk-bot{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:6px}
+.wk-bot .d{margin-top:0}
+.wk-more{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:999px;background:#eaf4ee;border:1px solid #d5e9dc;color:#3f7a5c;font-size:8.8px;font-weight:800;line-height:15px;letter-spacing:-.2px;white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -1955,6 +2021,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
         <button data-act="tam-seg" data-s="map" role="tab" aria-selected="false">🗺️ 지도<span class="segb" id="segMapN">56</span></button>
         <button data-act="tam-seg" data-s="pen" role="tab" aria-selected="false">⚠️ 페널티</button>
         <button data-act="tam-seg" data-s="cal" role="tab" aria-selected="false">📅 캘린더</button>
+        <button data-act="tam-seg" data-s="saved" role="tab" aria-selected="false">💰 누적절감</button>
       </div>
 
       <div class="tam-top" id="tamTop">
@@ -2189,6 +2256,18 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
         </div>
         <p class="hint">공용 시트 ‘체험단 현황’에서 방문 예약 날짜·시간과 리뷰 마감일만 모아 보여 줘요 · 다른 일정은 달력에 올리지 않아요</p>
       </div><!-- /pane-cal -->
+
+      <!-- 💰 누적절감 (2026-12-16 캡틴 지시 — 캘린더 옆 5번째 칸) -->
+      <div class="tampane" id="pane-saved" hidden>
+        <div class="svwrap">
+          <div class="svhero" id="savedHero"></div>
+          <div class="card sv-card">
+            <div class="sv-h"><b>월별 누적 절감</b><span>월을 누르면 건별 내역이 펼쳐져요</span></div>
+            <div id="savedList"></div>
+          </div>
+        </div>
+        <p class="hint">완료일(리뷰 발행·등록일) 기준 · 0원·금액 미표기 건은 합산에서 빠져요</p>
+      </div><!-- /pane-saved -->
     </section>
 
     <section class="view" id="view-ch">
@@ -3525,6 +3604,112 @@ function wkTamSavedStat(){
   });
   return { won: won, n: n, doneN: doneN, miss: miss };
 }
+/* ---------------------------------------------------------------
+   누적 절감 월별·건별 드릴다운 (2026-12-16 캡틴 추가 지시)
+   · 체험단 현황 > 💰 누적절감 탭 상단 요약 + 월별 리스트, 월을 누르면 건별 내역 펼침
+   · 보고 탭 성과판의 `체험단 누적 절감` 카드를 누르면 이 탭으로 이동
+   · 완료일 = 시트 비고(I열)에 적힌 리뷰 발행·등록일을 행 번호(r[0])별로 정리한 값
+     (없으면 F열 마감일을 임시로 씁니다)
+   --------------------------------------------------------------- */
+var TAM_DONE_AT = {'2':'2026-11-29', '3':'2026-12-01', '4':'2026-12-02', '5':'2026-12-11', '7':'2026-11-28', '8':'2026-12-07', '9':'2026-12-08', '10':'2026-12-07', '11':'2026-12-07', '12':'2026-12-04', '13':'2026-12-14', '15':'2026-12-14', '16':'2026-12-05', '17':'2026-12-08', '22':'2026-11-24', '23':'2026-12-10', '25':'2026-12-15', '26':'2026-12-13', '28':'2026-12-14', '40':'2026-12-10', '41':'2026-12-13', '42':'2026-12-04', '44':'2026-12-05', '45':'2026-12-05', '46':'2026-12-06', '47':'2026-12-07', '48':'2026-12-11', '52':'2026-12-03', '54':'2026-12-12', '57':'2026-12-14', '58':'2026-12-09', '59':'2026-12-14', '60':'2026-12-14', '66':'2026-12-15', '69':'2026-12-12', '70':'2026-12-12', '72':'2026-12-12', '74':'2026-12-08', '75':'2026-12-16', '78':'2026-12-15', '82':'2026-12-12', '83':'2026-12-16', '84':'2026-12-10', '88':'2026-12-06', '89':'2026-12-06', '92':'2026-12-11', '93':'2026-12-12', '94':'2026-12-14', '99':'2026-12-10', '106':'2026-12-12'};
+var wkSaved = { month:'' };
+
+function wkSavedMonthLabel(ym){
+  var p = String(ym || '').split('-');
+  return p.length === 2 ? (p[0] + '년 ' + (+p[1]) + '월') : '완료일 미확인';
+}
+/* 리뷰완료(완료) 행을 완료일 월별로 묶고 금액을 합산합니다. 최신월 먼저 */
+function wkSavedMonths(){
+  var rows = (tamRows && tamRows.length) ? tamRows : TAM_SEED;
+  var map = {};
+  (rows || []).forEach(function(r){
+    if(!(tamRowValid(r) && tamCat(r[1]) === 'done')) return;
+    var d = TAM_DONE_AT[String(r[0])] || tamDate(r[5]) || '';
+    var ym = d ? d.slice(0, 7) : 'unknown';
+    if(!map[ym]) map[ym] = { ym:ym, won:0, n:0, done:0, ex:0, items:[], exitems:[] };
+    var m = map[ym];
+    m.done++;
+    var w = tamSavedRow(r);
+    var st = w === null ? 'miss' : (w === 0 ? 'zero' : 'ok');
+    var nm = String(r[3] == null ? '' : r[3]).replace(/\s*\(#\d+\)\s*$/, '').trim();
+    var it = { d:d, dt:d ? (d.slice(5, 7) + '/' + d.slice(8, 10)) : '—', nm:nm, w:w, st:st };
+    if(st === 'ok'){ m.won += w; m.n++; m.items.push(it); }
+    else { m.ex++; m.exitems.push(it); }
+  });
+  function byDate(a, b){
+    if(a.d !== b.d) return a.d < b.d ? 1 : -1;
+    return a.nm < b.nm ? 1 : (a.nm > b.nm ? -1 : 0);
+  }
+  var arr = Object.keys(map).map(function(k){ return map[k]; });
+  arr.forEach(function(m){ m.items.sort(byDate); m.exitems.sort(byDate); });
+  arr.sort(function(a, b){ return a.ym < b.ym ? 1 : (a.ym > b.ym ? -1 : 0); });
+  return arr;
+}
+function wkSavedWhy(nm){
+  if(/안경박사/.test(nm)) return '안경테 미포함 · 0원';
+  if(/하카코리아/.test(nm)) return '배송형 · 0원';
+  return '금액 미표기';
+}
+function renderCumSaved(){
+  var hero = document.getElementById('savedHero');
+  var list = document.getElementById('savedList');
+  if(!hero || !list) return;
+
+  /* 상단 요약 — 보고 탭 성과판과 같은 계산(wkTamSavedStat · WEEKLY_PANEL.kpi.tam) */
+  var st = wkTamSavedStat();
+  var P = WEEKLY_PANEL;
+  var tm = (P.kpi && P.kpi.tam) || {};
+  var has = (tm.v !== null && tm.v !== undefined && tm.v !== '');
+  var dv0 = (tm.delta !== null && tm.delta !== undefined) ? (Number(tm.delta) || 0) : 0;
+  var dT = dv0 > 0 ? ('▲ ' + wkNum(Math.abs(dv0)) + '원') : (dv0 < 0 ? ('▼ ' + wkNum(Math.abs(dv0)) + '원') : '변동 없음');
+  hero.innerHTML = '<div class="svh-top"><h3>💰 체험단 누적 절감</h3><em>완료일 기준</em></div>'
+    + '<div class="svh-num">' + wkNum(st.won) + '<small>원</small></div>'
+    + '<div class="svh-cells">'
+    +   '<div class="svh-cell"><b>' + st.n + '건</b><span>완료 ' + st.doneN + '건 중 합산</span></div>'
+    +   '<div class="svh-cell"><b>' + (has ? wkNum(tm.v) + '원' : '—') + '</b><span>이번 주</span></div>'
+    +   '<div class="svh-cell"><b>' + esc(dT) + '</b><span>전주 대비</span></div>'
+    + '</div>';
+
+  /* 월별 요약 리스트 → 월 행을 누르면 그 달의 건별 내역이 아래로 펼쳐짐 */
+  var months = wkSavedMonths();
+  var html = '';
+  months.forEach(function(m){
+    var open = wkSaved.month === m.ym;
+    html += '<div class="wks-m' + (open ? ' open' : '') + '">'
+      + '<button type="button" class="wks-mrow" data-act="wk-month" data-m="' + esc(m.ym) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      +   '<span class="wks-ml"><b>' + esc(wkSavedMonthLabel(m.ym)) + '</b>'
+      +     '<i>·</i><span class="wks-mn">' + m.n + '건</span>'
+      +     '<i>·</i><span class="wks-mw">' + wkNum(m.won) + '원</span></span>'
+      +   '<span class="wks-mr">'
+      +     (m.ex ? '<em>제외 ' + m.ex + '건</em>' : '')
+      +     '<span class="wks-chev" aria-hidden="true">' + (open ? '▴' : '▾') + '</span>'
+      +   '</span>'
+      + '</button>';
+    if(open){
+      html += '<div class="wks-det">';
+      m.items.forEach(function(it){
+        html += '<div class="wks-it"><span class="wks-dt">' + esc(it.dt) + '</span>'
+          + '<span class="wks-nm">' + esc(it.nm) + '</span>'
+          + '<span class="wks-amt">' + wkNum(it.w) + '원</span></div>';
+      });
+      if(m.exitems.length){
+        html += '<div class="wks-exhead">합산 제외 ' + m.exitems.length + '건</div>';
+        m.exitems.forEach(function(it){
+          html += '<div class="wks-it ex"><span class="wks-dt">' + esc(it.dt) + '</span>'
+            + '<span class="wks-nm">' + esc(it.nm) + '</span>'
+            + '<span class="wks-why">' + esc(wkSavedWhy(it.nm)) + '</span>'
+            + '<span class="wks-ex">제외</span></div>';
+        });
+      }
+      html += '<div class="wks-detfoot">완료 ' + m.done + '건 중 ' + m.n + '건 합산 · ' + wkNum(m.won) + '원'
+        + (m.ex ? ' · 제외 ' + m.ex + '건' : '') + '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  list.innerHTML = html || '<div class="empty">아직 리뷰완료가 없어요</div>';
+}
+
 function renderWeekly(){
   var grid = $('#wkGrid');
   if(!grid) return;
@@ -3547,14 +3732,17 @@ function renderWeekly(){
         dT = dv0 > 0 ? ('▲ ' + wkNum(Math.abs(dv0)) + '원') : (dv0 < 0 ? ('▼ ' + wkNum(Math.abs(dv0)) + '원') : '변동 없음');
         dC = dv0 > 0 ? ' up' : (dv0 < 0 ? ' down' : '');
       }
-      return '<div class="wk-c tamc">'
+      return '<div class="wk-c tamc wk-tap" role="button" tabindex="0" data-act="wk-saved" aria-label="체험단 누적 절감 — 눌러서 누적절감 탭 열기">'
         + '<span class="k"><i style="background:' + (m.dot || '#5aa86b') + '"></i>' + esc(m.label || key) + '</span>'
         + '<div class="v big">' + wkNum(st.won) + '<em>원</em></div>'
         + '<div class="s two">'
         +   '<span>' + esc(has ? ('이번 주 ' + wkNum(m.v) + '원') : '이번 주 집계 대기') + '</span>'
         +   '<span>' + esc('총 ' + st.doneN + '건 완료 중 ' + st.n + '건 합산') + '</span>'
         + '</div>'
-        + '<span class="d' + dC + '">' + esc(dT) + '</span>'
+        + '<div class="wk-bot">'
+        +   '<span class="d' + dC + '">' + esc(dT) + '</span>'
+        +   '<span class="wk-more">월별 보기 ▸</span>'
+        + '</div>'
         + '</div>';
     }
     var note = m.note || '';
@@ -3587,6 +3775,7 @@ function renderWeekly(){
       : '';
     hist.style.display = (P.history && P.history.length) ? '' : 'none';
   }
+  renderCumSaved();
 }
 
 /* =========================================================
@@ -4044,6 +4233,20 @@ document.addEventListener('click', function(ev){
   if(act === 'tab'){
     switchTab(el.getAttribute('data-tab'));
     window.scrollTo({ top:0, behavior:'smooth' });
+    return;
+  }
+
+  /* 보고 탭 누적 절감 카드 → 체험단 현황 > 💰 누적절감 탭으로 이동 (2026-12-16 캡틴 지시) */
+  if(act === 'wk-saved'){
+    switchTab('tam');
+    tamSegGo('saved');
+    return;
+  }
+  /* 월 행 → 그 달의 건별 디테일 펼침/접힘 */
+  if(act === 'wk-month'){
+    var wsm = el.getAttribute('data-m') || '';
+    wkSaved.month = (wkSaved.month === wsm) ? '' : wsm;
+    renderCumSaved();
     return;
   }
 
@@ -4536,6 +4739,13 @@ document.addEventListener('keydown', function(ev){
   if(dl && (ev.key === 'Enter' || ev.key === ' ')){
     ev.preventDefault();
     dl.click();
+    return;
+  }
+  /* 보고 탭 누적 절감 카드 — 키보드 Enter·Space로도 누적절감 탭 열기 */
+  var wt = ev.target.closest && ev.target.closest('.wk-tap[data-act="wk-saved"]');
+  if(wt && (ev.key === 'Enter' || ev.key === ' ')){
+    ev.preventDefault();
+    wt.click();
     return;
   }
   if(ev.key !== 'Enter') return;
@@ -7541,7 +7751,7 @@ function tamSegGo(seg){
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  ['list', 'map', 'pen', 'cal'].forEach(function(s){
+  ['list', 'map', 'pen', 'cal', 'saved'].forEach(function(s){
     var p = document.getElementById('pane-' + s);
     if(p) p.hidden = (s !== seg);
   });
@@ -7549,6 +7759,7 @@ function tamSegGo(seg){
   if(vs) vs.setAttribute('data-seg', seg);
   if(seg !== 'map') tamMapClose();
   if(seg === 'cal') renderCalendar();
+  if(seg === 'saved') renderCumSaved();
   if(seg === 'map'){
     /* 지도 탭에 들어올 때는 목록 검색창·지도 검색창에 포커스가 남지 않게 하고
        지도 검색창을 다시 잠급니다 — 보기만 할 때 키보드가 올라오지 않도록 (2026-12-09 캡틴 요청) */
