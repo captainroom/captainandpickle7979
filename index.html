@@ -726,6 +726,10 @@ main{flex:1;padding:2px 16px 30px}
 .rf.sep{margin-left:auto}
 .rf.unread{color:#8a6a3f;background:#fdf5e8;border-color:#eeddc2}
 .rf.unread.on{color:#8a4b00;background:#ffe9c9;border-color:#f0cd93;box-shadow:0 3px 9px rgba(160,106,51,.16)}
+/* 2026-12-17 캡틴 지시 — 안 읽음만 옆 모두 읽음 버튼 */
+.rf.readall{color:#2f7a55;background:#eaf5ee;border-color:#cde6d8}
+.rf.readall:active{transform:scale(.97)}
+.rf.readall[disabled]{color:#b3a493;background:#f7f1e7;border-color:#e9dcc9;opacity:.75;cursor:default;box-shadow:none;transform:none}
 .repcard{padding:4px 14px;margin-top:11px}
 .rep{display:flex;align-items:flex-start;gap:8px;padding:11px 0;border-bottom:1px solid #f4ebde}
 .rep:last-child{border-bottom:0}
@@ -2005,6 +2009,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
         <button class="rf" data-act="rep-filter" data-p="5"><i style="background:#46508f"></i>5</button>
         <button class="rf" data-act="rep-filter" data-p="6"><i style="background:#8560b8"></i>6</button>
         <button class="rf unread sep" data-act="rep-unread" id="repUnreadBtn">안 읽음만</button>
+        <button class="rf readall" data-act="rep-read-all" id="repReadAllBtn">모두 읽음</button>
       </div>
       <div class="card repcard" id="repList"></div>
       <div class="bsmeta" id="repSheetMeta"></div>
@@ -3879,6 +3884,11 @@ function renderReports(){
   });
   var ub = $('#repUnreadBtn');
   if(ub) ub.classList.toggle('on', repView.unread);
+  var rab = $('#repReadAllBtn');
+  if(rab){
+    var anyUnread = (state.reports || []).some(function(r){ return !r.read; });
+    rab.disabled = !anyUnread;
+  }
 }
 
 /* =========================================================
@@ -5070,6 +5080,21 @@ document.addEventListener('click', function(ev){
     repView.unread = !repView.unread;
     repView.more = false;
     renderReports();
+    return;
+  }
+  if(act === 'rep-read-all'){
+    if(el && el.disabled) return;
+    var ts = nowStamp(), doneN = 0;
+    (state.reports || []).forEach(function(r){
+      if(!r.read){ r.read = true; r.readAt = ts; doneN++; }
+    });
+    if(doneN){
+      save();
+      renderReports();
+      toast('안 읽은 보고 ' + doneN + '건을 모두 읽음 처리했어요');
+    } else {
+      toast('안 읽은 보고가 없어요');
+    }
     return;
   }
   if(act === 'rep-more'){
