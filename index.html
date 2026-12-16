@@ -170,7 +170,8 @@ main{flex:1;padding:2px 16px 30px}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 
 /* 구역 — 위 본부 데스크(책상 2줄) · 아래 왼쪽 대회의실 · 아래 오른쪽 휴게 라운지 */
-.zone{position:absolute;border:1.5px dashed rgba(255,252,246,.62);border-radius:12px;z-index:1;pointer-events:none}
+/* 2026-12-17 캡틴 요청 — 대회의실·휴게 라운지 구역의 하얀 점선 네모 테두리 제거 (클릭 영역은 그대로) */
+.zone{position:absolute;border:0;border-radius:12px;z-index:1;pointer-events:none}
 .zlabel{
   position:absolute;display:inline-flex;align-items:center;gap:4px;z-index:3;pointer-events:none;
   padding:3px 9px;border-radius:999px;white-space:nowrap;
@@ -184,8 +185,9 @@ main{flex:1;padding:2px 16px 30px}
 .z1{left:5.5%;top:62.5%;width:43%;height:31%}
 .z3{left:50.5%;top:61.5%;width:46%;height:32%}
 .l2{left:23.5%;top:20.6%}
-.l1{left:6.2%;top:62.2%}
-.l3{left:64%;top:68.6%}
+/* 2026-12-17 캡틴 요청 — 대회의실·휴게 라운지 라벨을 그림 아랫쪽 같은 높이에 나란히 (왼쪽 / 오른쪽) */
+.l1{left:6.2%;top:88.5%}
+.l3{right:6.2%;left:auto;top:88.5%}
 .l2{display:none}
 /* 탭할 수 있는 구역 — 대회의실·휴게 라운지 (본부 데스크 z2는 그대로 통과) */
 .zone.tap{pointer-events:auto;cursor:pointer;transition:background .16s}
@@ -198,6 +200,11 @@ main{flex:1;padding:2px 16px 30px}
 .hot{position:absolute;border:0;background:transparent;border-radius:12px;z-index:2;padding:0}
 .hot:focus-visible{outline:2px solid #e0a964;outline-offset:2px}
 .seat{position:absolute;transform:translate(-50%,-100%);z-index:4;border:0;background:none;padding:0;width:var(--w)}
+/* 2026-12-17 캡틴 요청 — 모션 ON일 때 피클이 사무실 안을 걸어 다닙니다 (left/top 이동 + 걷는 흔들림) */
+.seat{transition:left 1.6s ease-in-out,top 1.6s ease-in-out}
+.seat.walking .critter{animation:walkbob .46s ease-in-out infinite!important}
+@keyframes walkbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5%) rotate(2deg)}}
+.motion-off .seat.walking .critter{animation:none!important}
 .cwrap{position:relative;display:block;width:100%;aspect-ratio:1/1.06}
 .cshadow{
   position:absolute;left:50%;bottom:-1%;width:64%;height:11%;
@@ -1777,6 +1784,64 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 .wk-bot{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:6px}
 .wk-bot .d{margin-top:0}
 .wk-more{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:999px;background:#eaf4ee;border:1px solid #d5e9dc;color:#3f7a5c;font-size:8.8px;font-weight:800;line-height:15px;letter-spacing:-.2px;white-space:nowrap;flex:none}
+
+/* ===== 채널 현황 — `내 채널` 탭 아래 (2026-12-16 시안 A · 클래스는 chs- 접두사만) ===== */
+#view-ch .chstat{margin:13px 0 0}
+#view-ch .chs-h{display:flex;align-items:center;gap:6px;margin:0 4px 7px}
+#view-ch .chs-h b{font-size:12.5px;font-weight:900;color:var(--ink);letter-spacing:-.4px}
+#view-ch .chs-badge{margin-left:auto;font-size:9.5px;font-weight:800;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:1px 8px;letter-spacing:-.2px;white-space:nowrap}
+#view-ch .chs-r{display:grid;grid-template-columns:minmax(0,1fr) 76px;grid-template-areas:"t side" "big side" "cells cells" "f f";column-gap:6px}
+#view-ch .chs-t{grid-area:t;display:flex;align-items:center;gap:5px;min-width:0}
+#view-ch .chs-n{display:inline-flex;align-items:center;gap:4px;flex:none}
+#view-ch .chs-dot{width:7px;height:7px;border-radius:50%;display:block;background:var(--chsdot,#8ed4b8)}
+#view-ch .chs-n b{font-size:12.5px;font-weight:900;letter-spacing:-.4px;color:var(--ink);white-space:nowrap}
+#view-ch .chs-s{font-size:9px;font-weight:700;color:var(--sub);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#view-ch .chs-side{grid-area:side;display:flex;align-items:center;justify-content:flex-end;min-width:0}
+#view-ch .chs-d{display:block;text-align:right;font-size:11.5px;font-weight:900;letter-spacing:-.4px;line-height:1.15;white-space:nowrap}
+#view-ch .chs-dsub{display:block;font-size:8.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px}
+#view-ch .chs-up{color:#2f7a55}
+#view-ch .chs-down{color:#b06a3a}
+#view-ch .chs-none{font-size:8.5px;font-weight:700;color:var(--sub);line-height:1.3;letter-spacing:-.2px}
+#view-ch .chs-big{grid-area:big;display:block;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-ch .chs-v{font-size:21px;font-weight:900;letter-spacing:-1px;color:var(--ink);line-height:1.1;vertical-align:baseline}
+#view-ch .chs-u{font-size:10.5px;font-weight:800;color:var(--ink2);margin-left:1px;letter-spacing:-.3px;vertical-align:baseline}
+#view-ch .chs-l{font-size:9.5px;font-weight:800;color:var(--ink2);letter-spacing:-.2px;margin-left:5px;vertical-align:baseline}
+#view-ch .chs-src{display:inline-block;font-size:8.5px;font-weight:800;border-radius:5px;padding:1px 4px;margin-left:3px;line-height:1.25;vertical-align:1px;letter-spacing:-.2px}
+#view-ch .chs-src-wk{color:#91601f;background:#f8efdf;border:1px solid #eee0c9}
+#view-ch .chs-src-pub{color:#2f7a55;background:#eaf5ee;border:1px solid #cde6d8}
+#view-ch .chs-cells{grid-area:cells;display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:6px 0 0}
+#view-ch .chs-c{flex:0 0 auto;display:inline-block;font-size:9.5px;font-weight:800;color:var(--ink2);background:#fbf6ee;border:1px solid var(--line);border-radius:7px;padding:2px 6px 3px;letter-spacing:-.3px;white-space:nowrap;line-height:1.35}
+#view-ch .chs-ck{font-size:8.5px;font-weight:800;color:var(--sub);margin-right:2px}
+#view-ch .chs-cv{margin-right:1px}
+#view-ch .chs-c-pub:before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:#5aa86b;opacity:.7;vertical-align:middle;margin:-1px 3px 0 0}
+#view-ch .chs-cu{font-size:8.5px;font-weight:700;color:var(--sub)}
+#view-ch .chs-c-pend{color:var(--sub);background:#fffdf9;border:1px dashed #dccdb6;font-weight:700}
+#view-ch .chs-f{grid-area:f;display:block;margin:5px 0 0;font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-ch .chs-fsep{color:#d8c9b4;margin:0 4px}
+#view-ch .chs-pdot{display:inline-block;width:4px;height:4px;border-radius:50%;background:#5aa86b;opacity:.7;vertical-align:middle;margin:-2px 1px 0 2px}
+#view-ch .chs-hint{margin:6px 4px 0;font-size:8.5px;line-height:1.45;font-weight:700;color:#b3a493;letter-spacing:-.15px}
+/* 시안 A — 한 카드 안 3줄 */
+#view-ch .chs-card{padding:2px 12px 6px;display:block}
+#view-ch .chs-r{padding:8px 0 7px}
+#view-ch .chs-r+.chs-r{border-top:1px dashed var(--line2)}
+/* ===== 본부 서브탭 (사무실 · 루틴 · 피클별 할 일) — 체험단 현황 서브탭(.tamseg/.tampane)과 같은 결 ===== */
+#view-home .tamseg{margin:0 0 10px}
+#view-home .tampane .sec:first-child{margin-top:0}
+
+/* ===== 내 채널 서브탭 — 채널별 상세 (2026-12-17 캡틴 지시) ===== */
+#view-ch .chd-head{display:flex;align-items:baseline;gap:6px;margin:0 4px 8px}
+#view-ch .chd-head b{font-size:14.5px;font-weight:900;letter-spacing:-.5px;color:var(--ink);white-space:nowrap}
+#view-ch .chd-head span{font-size:9.5px;font-weight:700;color:var(--sub);margin-left:auto;text-align:right;letter-spacing:-.2px;line-height:1.4}
+#view-ch .chd-links{padding:11px 11px 10px}
+#view-ch .chd-links .chg+.chg{border-top:0;padding-top:0}
+#view-ch .chd-sec{margin:13px 0 0}
+#view-ch .chd-info{margin-top:8px;padding:13px 15px 12px}
+#view-ch .chd-info .ir{display:grid;grid-template-columns:62px minmax(0,1fr);gap:9px;align-items:start;padding:6px 0;border-top:1px dashed var(--line2)}
+#view-ch .chd-info .ir:first-child{border-top:0;padding-top:0}
+#view-ch .chd-info .ir:last-child{padding-bottom:0}
+#view-ch .chd-info .ik{font-size:9.5px;font-weight:800;color:#96795a;letter-spacing:-.2px;padding-top:2px;white-space:nowrap}
+#view-ch .chd-info .iv{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.6;letter-spacing:-.3px;word-break:keep-all}
+#view-ch .chd-info-sec{margin-top:13px}
 </style>
 </head>
 <body>
@@ -1827,8 +1892,15 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
   </header>
 
   <main>
-    <section class="view" id="view-home">
-      <div class="status" id="sumrow"></div>
+    <section class="view" id="view-home" data-seg="office">
+      <div class="tamseg" id="homeSeg" role="tablist" aria-label="본부 보기 전환">
+        <button data-act="home-seg" data-s="office" class="on" role="tab" aria-selected="true">🏢 사무실</button>
+        <button data-act="home-seg" data-s="routine" role="tab" aria-selected="false">🔄 루틴</button>
+        <button data-act="home-seg" data-s="work" role="tab" aria-selected="false">📋 피클별 할 일</button>
+      </div>
+
+      <div class="tampane" id="hpane-office">
+        <div class="status" id="sumrow"></div>
 
       <div class="scene-card">
         <div class="scene" id="scene">
@@ -1843,78 +1915,21 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
           </div>
         </div>
       </div>
-      <p class="hint">캐릭터나 책상을 누르면 그 피클의 자세한 화면이 열려요</p>
+        <p class="hint">캐릭터나 책상을 누르면 그 피클의 자세한 화면이 열려요</p>
+      </div>
 
-      <div class="sec">
-        <div class="sec-h"><h2>빵꿀잼 채널 정보</h2><span>채널 링크·업로드 체크는 첫 화면 맨 위로 옮겼어요</span></div>
-        <div class="card bbang">
-          <div class="bb-top">
-            <div class="bb-name"><b>빵꿀잼</b><span>@bbang_gguljaem · 쿠팡 파트너스 영상 채널</span></div>
-            <span class="bb-n9">업로드 9편</span>
-          </div>
-          <div class="bb-info">
-            <div><span class="k">연결 이메일</span><span class="v mail">trend.note.kr@gmail.com</span></div>
-            <div><span class="k">운영 방향</span><span class="v">트렌드 노트 대신 빵꿀잼에 집중. 매일 오전 10:00 쿠팡 파트너스 상품 소개 세로형 영상(유튜브 쇼츠 · 인스타 릴스 · 스레드) 업로드.</span></div>
-            <div><span class="k">제약 사항</span><span class="v">인스타 프로필 링크는 모바일 앱에서만 수정 가능 · 유튜브 설명란 외부 링크 클릭은 일회성 인증 필요.</span></div>
-          </div>
-          <details class="bb-hist">
-            <summary>업로드 이력 <b>9편</b><span>2026-11-21 ~ 11-28</span></summary>
-            <ol class="bb-list">
-              <li><div class="bb-d">11/28 (토)<span class="st">공개</span></div><p class="bb-t">니코 타워형 카본히터 NKH-T600CB 화이트</p><div class="bb-l"><a class="cp" href="https://link.coupang.com/a/i2c1uQhWHA" target="_blank" rel="noopener noreferrer">쿠팡 링크</a><a href="https://youtube.com/shorts/TGZ1up25LmU" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/p/DgRBfBghDhb/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgRBnI2FQG-" target="_blank" rel="noopener noreferrer">스레드</a></div></li>
-              <li><div class="bb-d">11/27 (금)<span class="st">공개</span></div><p class="bb-t">홈플래닛 초음파 가습기 4L (RD210/화이트)</p><div class="bb-l"><a class="cp" href="https://link.coupang.com/a/i0yanf6dq0" target="_blank" rel="noopener noreferrer">쿠팡 링크</a><a href="https://youtube.com/shorts/ubGFJBsIZ0M" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/reel/DgOh8c3B0Nl/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgOipvVFUru" target="_blank" rel="noopener noreferrer">스레드</a></div><p class="bb-n">인스타 릴스는 커버 이미지 적용</p></li>
-              <li><div class="bb-d">11/26 (목)<span class="st">공개</span></div><p class="bb-t">코멧 스프레이 밀대걸레 + 극세사 패드 5개 + 다용도 클리너 1개</p><div class="bb-l"><a class="cp" href="https://link.coupang.com/a/iYd2ZIxSfs" target="_blank" rel="noopener noreferrer">쿠팡 링크</a><a href="https://youtube.com/shorts/rATl5QueOs8" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/reels/DgK5bwsh_HG/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgK5smJlVUK" target="_blank" rel="noopener noreferrer">스레드</a></div><p class="bb-n">00:56 조기 게시 완료 (오전 10시 중복 업로드 없음) · 인스타 프로필 링크는 모바일 앱에서만 수정 · 유튜브 설명란 외부 링크는 일회성 인증 필요</p></li>
-              <li><div class="bb-d">11/25 (수)<span class="st">공개</span></div><p class="bb-t">마트 주차장에서 남의 차에 장 다 실은 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/egseu0GU_78" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/reels/DgKrP8eB7MC/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgKbLinj7IA" target="_blank" rel="noopener noreferrer">스레드</a></div><p class="bb-n">인스타는 계정 복구 확인 후 22:50 게시 · 스레드는 유튜브 링크 카드로 첨부</p></li>
-              <li><div class="bb-d">11/24 (화)<span class="st">공개</span></div><p class="bb-t">헬스장 첫날, 계단에서 신입한테 절해버린 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/EkFJDoly2q4" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/p/DgFqEt3hb-Y/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgFqUYvFTwm" target="_blank" rel="noopener noreferrer">스레드</a></div></li>
-              <li><div class="bb-d">11/23 (월)<span class="st">공개</span></div><p class="bb-t">회사에서 사장님한테 "고마워요 엄마"라고 불러버린 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/6tsd9BASvRs" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/p/DgDFka1hx01/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgDF2JAlWcj" target="_blank" rel="noopener noreferrer">스레드</a></div></li>
-              <li><div class="bb-d">11/22 (일)<span class="st">공개</span></div><p class="bb-t">지하철에서 이어폰 뺀 줄 모르고 한 정거장 완창한 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/f9xvL60chVA" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/p/DgAg3R_hlbL/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgAhNDhFca8" target="_blank" rel="noopener noreferrer">스레드</a></div></li>
-              <li><div class="bb-d">11/21 (토)<em>1편</em><span class="st soon">SNS 예정</span></div><p class="bb-t">엄마한테 거짓말했다가 1초 만에 들킨 썰 (와이파이 썰)</p><div class="bb-l"><a href="https://youtube.com/shorts/PnKXlvH8ytM" target="_blank" rel="noopener noreferrer">유튜브</a></div></li>
-              <li><div class="bb-d">11/21 (토)<em>2편</em><span class="st soon">SNS 예정</span></div><p class="bb-t">카페 알바 첫날, 주문마다 '나왔습니다!' 외치다가 결국 (말실수 썰)</p><div class="bb-l"><a href="https://youtube.com/shorts/sitfNxoKKz0" target="_blank" rel="noopener noreferrer">유튜브</a></div><p class="bb-n">11/21 두 편은 인스타 릴스·스레드 게시 전 — @trend_note_kr_ 재고 심사 확인 후 이어서 게시 예정</p></li>
-            </ol>
-          </details>
+      <div class="tampane" id="hpane-routine" hidden>
+        <div class="sec">
+          <div class="sec-h"><h2>루틴</h2><span id="routineMeta">불러오는 중…</span></div>
+          <div class="card routine" id="routineBox"></div>
         </div>
       </div>
 
-      <div class="sec">
-        <div class="card notice" id="noticeCard">
-          <h3><i></i>전체 공지</h3>
-          <textarea id="noticeBox" placeholder="일곱이 함께 보는 공지를 적어 두세요"></textarea>
-          <div class="nsync" id="noticeSync">공용 시트와 연결하는 중…</div>
+      <div class="tampane" id="hpane-work" hidden>
+        <div class="sec">
+          <div class="sec-h"><h2>피클별 할 일</h2><span>상태를 눌러 대기 → 진행 → 완료</span></div>
+          <div id="workCards"></div>
         </div>
-      </div>
-
-      <div class="sec">
-        <div class="sec-h"><h2>루틴</h2><span id="routineMeta">불러오는 중…</span></div>
-        <div class="card routine" id="routineBox"></div>
-      </div>
-
-      <div class="sec">
-        <div class="sec-h"><h2>공용 지시·보고판</h2><span>여섯 피클과 함께</span></div>
-        <div class="card board">
-          <div class="board-h">
-            <h3><i></i>캡틴 오피스 공용 시트</h3>
-            <div class="bacts">
-              <button class="bact" data-act="board-refresh" id="boardRefresh">새로고침</button>
-              <a class="bact" href="https://docs.google.com/spreadsheets/d/1sY9ijYn6q6hOWuFTCDpFpARRmkmw-v8JthVF_tVtzog/edit" id="boardOpen" target="_blank" rel="noopener noreferrer">시트 열기 ↗</a>
-            </div>
-          </div>
-          <div class="btabs" id="boardTabs">
-            <button data-act="board-tab" data-t="jisi" class="on">지시<b id="bc-jisi"></b></button>
-            <button data-act="board-tab" data-t="hyeon">현황<b id="bc-hyeon"></b></button>
-            <button data-act="board-tab" data-t="bogo">보고<b id="bc-bogo"></b></button>
-          </div>
-          <div id="boardList"></div>
-          <div class="bsmeta" id="boardMeta">시트에서 불러오는 중…</div>
-        </div>
-      </div>
-
-      <div class="sec">
-        <div class="sec-h"><h2>피클별 할 일</h2><span>상태를 눌러 대기 → 진행 → 완료</span></div>
-        <div id="workCards"></div>
-      </div>
-
-      <div class="sec">
-        <div class="sec-h"><h2>대기 중인 결과</h2><span id="pendingSub"></span></div>
-        <div class="card pending" id="pending"></div>
       </div>
     </section>
 
@@ -2270,11 +2285,66 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
       </div><!-- /pane-saved -->
     </section>
 
-    <section class="view" id="view-ch">
-      <div class="chsec" id="chsecWrap">
-        <div class="chsum"><b>내 채널</b><span id="chSumStat">불러오는 중…</span></div>
-        <div class="card channels" id="channels"></div>
-        <p class="chsec-hint">눌러서 바로 열기 · ✓ 누르면 올린 시각 표시</p>
+    <section class="view" id="view-ch" data-seg="all">
+      <div class="tamseg" id="chSeg" role="tablist" aria-label="내 채널 보기 전환">
+        <button data-act="ch-seg" data-s="all" class="on" role="tab" aria-selected="true">📊 전체</button>
+        <button data-act="ch-seg" data-s="swan" role="tab" aria-selected="false">🦢 진심스완</button>
+        <button data-act="ch-seg" data-s="bbang" role="tab" aria-selected="false">🍯 빵꿀잼</button>
+        <button data-act="ch-seg" data-s="note" role="tab" aria-selected="false">📈 트렌드노트</button>
+      </div>
+
+      <div class="tampane" id="cpane-all">
+        <div class="chsec" id="chsecWrap">
+          <div class="chsum"><b>내 채널</b><span id="chSumStat">불러오는 중…</span></div>
+          <div class="card channels" id="channels"></div>
+          <p class="chsec-hint">눌러서 바로 열기 · ✓ 누르면 올린 시각 표시</p>
+        </div>
+        <!-- 📈 채널 현황 — 2026-12-16 캡틴 확정 A안 (한 카드에 3채널) -->
+        <div class="chstat" id="chStat">
+          <div class="chs-h"><b>📈 채널 현황</b><span class="chs-badge" id="chsWeek">지난주</span></div>
+          <div class="card chs-card" id="chsList"></div>
+          <p class="chs-hint" id="chsHint">성과판 = 지난주 실측 · 점선 = 미수집·비공개</p>
+        </div>
+      </div>
+
+      <div class="tampane" id="cpane-swan" hidden>
+        <div id="chDetail-swan"></div>
+      </div>
+
+      <div class="tampane" id="cpane-bbang" hidden>
+        <div id="chDetail-bbang"></div>
+            <div class="sec">
+              <div class="sec-h"><h2>빵꿀잼 채널 정보</h2><span>운영 방향·제약 사항·업로드 이력 9편</span></div>
+              <div class="card bbang">
+                <div class="bb-top">
+                  <div class="bb-name"><b>빵꿀잼</b><span>@bbang_gguljaem · 쿠팡 파트너스 영상 채널</span></div>
+                  <span class="bb-n9">업로드 9편</span>
+                </div>
+                <div class="bb-info">
+                  <div><span class="k">연결 이메일</span><span class="v mail">trend.note.kr@gmail.com</span></div>
+                  <div><span class="k">운영 방향</span><span class="v">트렌드 노트 대신 빵꿀잼에 집중. 매일 오전 10:00 쿠팡 파트너스 상품 소개 세로형 영상(유튜브 쇼츠 · 인스타 릴스 · 스레드) 업로드.</span></div>
+                  <div><span class="k">제약 사항</span><span class="v">인스타 프로필 링크는 모바일 앱에서만 수정 가능 · 유튜브 설명란 외부 링크 클릭은 일회성 인증 필요.</span></div>
+                </div>
+                <details class="bb-hist">
+                  <summary>업로드 이력 <b>9편</b><span>2026-11-21 ~ 11-28</span></summary>
+                  <ol class="bb-list">
+                    <li><div class="bb-d">11/28 (토)<span class="st">공개</span></div><p class="bb-t">니코 타워형 카본히터 NKH-T600CB 화이트</p><div class="bb-l"><a class="cp" href="https://link.coupang.com/a/i2c1uQhWHA" target="_blank" rel="noopener noreferrer">쿠팡 링크</a><a href="https://youtube.com/shorts/TGZ1up25LmU" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/p/DgRBfBghDhb/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgRBnI2FQG-" target="_blank" rel="noopener noreferrer">스레드</a></div></li>
+                    <li><div class="bb-d">11/27 (금)<span class="st">공개</span></div><p class="bb-t">홈플래닛 초음파 가습기 4L (RD210/화이트)</p><div class="bb-l"><a class="cp" href="https://link.coupang.com/a/i0yanf6dq0" target="_blank" rel="noopener noreferrer">쿠팡 링크</a><a href="https://youtube.com/shorts/ubGFJBsIZ0M" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/reel/DgOh8c3B0Nl/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgOipvVFUru" target="_blank" rel="noopener noreferrer">스레드</a></div><p class="bb-n">인스타 릴스는 커버 이미지 적용</p></li>
+                    <li><div class="bb-d">11/26 (목)<span class="st">공개</span></div><p class="bb-t">코멧 스프레이 밀대걸레 + 극세사 패드 5개 + 다용도 클리너 1개</p><div class="bb-l"><a class="cp" href="https://link.coupang.com/a/iYd2ZIxSfs" target="_blank" rel="noopener noreferrer">쿠팡 링크</a><a href="https://youtube.com/shorts/rATl5QueOs8" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/reels/DgK5bwsh_HG/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgK5smJlVUK" target="_blank" rel="noopener noreferrer">스레드</a></div><p class="bb-n">00:56 조기 게시 완료 (오전 10시 중복 업로드 없음) · 인스타 프로필 링크는 모바일 앱에서만 수정 · 유튜브 설명란 외부 링크는 일회성 인증 필요</p></li>
+                    <li><div class="bb-d">11/25 (수)<span class="st">공개</span></div><p class="bb-t">마트 주차장에서 남의 차에 장 다 실은 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/egseu0GU_78" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/reels/DgKrP8eB7MC/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgKbLinj7IA" target="_blank" rel="noopener noreferrer">스레드</a></div><p class="bb-n">인스타는 계정 복구 확인 후 22:50 게시 · 스레드는 유튜브 링크 카드로 첨부</p></li>
+                    <li><div class="bb-d">11/24 (화)<span class="st">공개</span></div><p class="bb-t">헬스장 첫날, 계단에서 신입한테 절해버린 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/EkFJDoly2q4" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/p/DgFqEt3hb-Y/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgFqUYvFTwm" target="_blank" rel="noopener noreferrer">스레드</a></div></li>
+                    <li><div class="bb-d">11/23 (월)<span class="st">공개</span></div><p class="bb-t">회사에서 사장님한테 "고마워요 엄마"라고 불러버린 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/6tsd9BASvRs" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/p/DgDFka1hx01/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgDF2JAlWcj" target="_blank" rel="noopener noreferrer">스레드</a></div></li>
+                    <li><div class="bb-d">11/22 (일)<span class="st">공개</span></div><p class="bb-t">지하철에서 이어폰 뺀 줄 모르고 한 정거장 완창한 썰</p><div class="bb-l"><a href="https://youtube.com/shorts/f9xvL60chVA" target="_blank" rel="noopener noreferrer">유튜브</a><a href="https://www.instagram.com/p/DgAg3R_hlbL/" target="_blank" rel="noopener noreferrer">인스타</a><a href="https://www.threads.com/@bbang_gguljaem/post/DgAhNDhFca8" target="_blank" rel="noopener noreferrer">스레드</a></div></li>
+                    <li><div class="bb-d">11/21 (토)<em>1편</em><span class="st soon">SNS 예정</span></div><p class="bb-t">엄마한테 거짓말했다가 1초 만에 들킨 썰 (와이파이 썰)</p><div class="bb-l"><a href="https://youtube.com/shorts/PnKXlvH8ytM" target="_blank" rel="noopener noreferrer">유튜브</a></div></li>
+                    <li><div class="bb-d">11/21 (토)<em>2편</em><span class="st soon">SNS 예정</span></div><p class="bb-t">카페 알바 첫날, 주문마다 '나왔습니다!' 외치다가 결국 (말실수 썰)</p><div class="bb-l"><a href="https://youtube.com/shorts/sitfNxoKKz0" target="_blank" rel="noopener noreferrer">유튜브</a></div><p class="bb-n">11/21 두 편은 인스타 릴스·스레드 게시 전 — @trend_note_kr_ 재고 심사 확인 후 이어서 게시 예정</p></li>
+                  </ol>
+                </details>
+              </div>
+            </div>
+      </div>
+
+      <div class="tampane" id="cpane-note" hidden>
+        <div id="chDetail-note"></div>
       </div>
     </section>
 
@@ -2799,6 +2869,114 @@ function critterHTML(p){
 ;
 }
 
+/* =========================================================
+   사무실 산책 — 모션 ON일 때 피클 캐릭터가 책상·통로·대회의실·휴게 라운지를
+   오가며 걷습니다 (2026-12-17 캡틴 요청).
+   · 이동은 .seat 의 left/top + CSS transition (도착하면 잠시 쉬었다 다음 곳으로)
+   · 모션 OFF면 타이머를 멈추고 제자리(SEAT)로 돌아갑니다
+   · 서로 겹치지 않게 다른 피클 위치와 가까운 지점은 피해서 고릅니다
+   ========================================================= */
+var SCENE_WALK_POINTS = [
+  /* 본부 데스크 앞뒤 (위쪽 책상 줄) */
+  { x:30, y:37 }, { x:48, y:37 }, { x:66, y:37 }, { x:83, y:37 },
+  { x:32, y:56 }, { x:50, y:57 }, { x:68, y:57 }, { x:84, y:56 },
+  /* 통로 */
+  { x:16, y:60 }, { x:40, y:60 }, { x:60, y:60 }, { x:88, y:60 },
+  /* 대회의실 (아래 왼쪽 z1) */
+  { x:12, y:72 }, { x:20, y:82 }, { x:30, y:86 }, { x:40, y:80 }, { x:24, y:74 }, { x:44, y:70 },
+  /* 휴게 라운지 (아래 오른쪽 z3) */
+  { x:56, y:72 }, { x:64, y:82 }, { x:74, y:88 }, { x:84, y:80 }, { x:90, y:70 }, { x:70, y:70 }, { x:58, y:88 }
+];
+var sceneWalk = { on:false, seats:{}, pos:{}, timers:{} };
+function sceneWalkClear(){
+  Object.keys(sceneWalk.timers).forEach(function(k){ clearTimeout(sceneWalk.timers[k]); });
+  sceneWalk.timers = {};
+}
+function sceneWalkPlace(pid, x, y, dur){
+  var seat = sceneWalk.seats[pid];
+  if(!seat) return;
+  if(dur) seat.style.transition = 'left ' + dur + 'ms cubic-bezier(.37,0,.3,1), top ' + dur + 'ms cubic-bezier(.37,0,.3,1)';
+  seat.style.left = x + '%';
+  seat.style.top = y + '%';
+  sceneWalk.pos[pid] = { x:x, y:y };
+}
+function sceneWalkReset(){
+  sceneWalkClear();
+  sceneWalk.seats = {};
+  sceneWalk.pos = {};
+  var scene = document.getElementById('scene');
+  if(!scene) return;
+  Array.prototype.slice.call(scene.querySelectorAll('.seat')).forEach(function(seat){
+    var pid = seat.getAttribute('data-pid');
+    if(pid == null) return;
+    sceneWalk.seats[pid] = seat;
+    seat.classList.remove('walking');
+    seat.style.transition = '';
+    var s = SEAT[pid];
+    if(s){ seat.style.left = s.x + '%'; seat.style.top = s.y + '%'; sceneWalk.pos[pid] = { x:s.x, y:s.y }; }
+  });
+  sceneWalk.on = !!state.motion;
+  if(sceneWalk.on) sceneWalkScheduleAll();
+}
+function sceneWalkPickTarget(pid){
+  var cur = sceneWalk.pos[pid] || { x:50, y:50 };
+  var others = Object.keys(sceneWalk.pos).filter(function(k){ return k !== pid; }).map(function(k){ return sceneWalk.pos[k]; });
+  var cands = SCENE_WALK_POINTS.filter(function(p){
+    var d = Math.abs(p.x - cur.x) + Math.abs(p.y - cur.y) * 1.4;
+    if(d < 14) return false;
+    for(var i=0;i<others.length;i++){
+      var o = others[i];
+      var dd = Math.abs(p.x - o.x) + Math.abs(p.y - o.y) * 1.4;
+      if(dd < 13) return false;
+    }
+    return p.x >= 10 && p.x <= 90 && p.y >= 33 && p.y <= 89;
+  });
+  if(!cands.length) cands = SCENE_WALK_POINTS;
+  return cands[Math.floor(Math.random() * cands.length)];
+}
+function sceneWalkStep(pid){
+  if(!sceneWalk.on || !state.motion) return;
+  var seat = sceneWalk.seats[pid];
+  if(!seat || !SEAT[pid]) return;
+  var cur = sceneWalk.pos[pid] || { x:SEAT[pid].x, y:SEAT[pid].y };
+  var t = sceneWalkPickTarget(pid);
+  var dx = t.x - cur.x, dy = (t.y - cur.y) * 1.35;
+  var dist = Math.sqrt(dx * dx + dy * dy);
+  var dur = Math.max(1100, Math.min(2800, Math.round(dist * 42)));
+  seat.classList.add('walking');
+  sceneWalkPlace(pid, t.x, t.y, dur);
+  sceneWalk.timers['m' + pid] = setTimeout(function(){
+    seat.classList.remove('walking');
+    if(!sceneWalk.on || !state.motion) return;
+    var wait = 700 + Math.floor(Math.random() * 2200);
+    sceneWalk.timers['w' + pid] = setTimeout(function(){ sceneWalkStep(pid); }, wait);
+  }, dur + 70);
+}
+function sceneWalkScheduleAll(){
+  Object.keys(sceneWalk.seats).forEach(function(pid, i){
+    var delay = 500 + i * 420 + Math.floor(Math.random() * 450);
+    sceneWalk.timers['s' + pid] = setTimeout(function(){ sceneWalkStep(pid); }, delay);
+  });
+}
+function sceneWalkSet(on){
+  if(on && !sceneWalk.on && Object.keys(sceneWalk.seats).length){
+    sceneWalk.on = true;
+    sceneWalkScheduleAll();
+  } else if(!on){
+    sceneWalk.on = false;
+    sceneWalkClear();
+    Object.keys(sceneWalk.seats).forEach(function(pid){
+      var seat = sceneWalk.seats[pid];
+      if(!seat) return;
+      seat.classList.remove('walking');
+      seat.style.transition = 'left .5s ease, top .5s ease';
+      var s = SEAT[pid];
+      if(s){ seat.style.left = s.x + '%'; seat.style.top = s.y + '%'; sceneWalk.pos[pid] = { x:s.x, y:s.y }; }
+      setTimeout(function(){ if(!sceneWalk.on) seat.style.transition = ''; }, 650);
+    });
+  }
+}
+
 function renderScene(){
   var scene = $('#scene');
   var old = $$('.hot, .seat, .prop', scene);
@@ -2838,6 +3016,7 @@ function renderScene(){
       seat.setAttribute('data-act','open');
       seat.setAttribute('data-id', p.id);
       seat.setAttribute('aria-label', nameRoleText(p) + ' ' + p.handle + ' 열기');
+      seat.setAttribute('data-pid', p.id);
       seat.style.left = s.x + '%';
       seat.style.top = s.y + '%';
       seat.style.setProperty('--w', s.w + '%');
@@ -2846,6 +3025,7 @@ function renderScene(){
     }
   });
   USAGE.sceneSig = usageSceneSig();
+  sceneWalkReset();
 }
 
 /* =========================================================
@@ -3088,8 +3268,7 @@ var ICON = {
   lounge:'<svg viewBox="0 0 24 24"><path d="M5 9.2h11v6.2a4.3 4.3 0 0 1-4.3 4.3H9.3A4.3 4.3 0 0 1 5 15.4z"/><path d="M16 10.8h1.7a2.3 2.3 0 0 1 0 4.6H16"/><path d="M8.4 3.8c.9.9.9 1.6 0 2.5M12 3.8c.9.9.9 1.6 0 2.5"/></svg>'
 };
 
-function renderChannels(){
-  var html = CHANNEL_GROUPS.map(function(g){
+function channelGroupHTML(g){
     var track = !!UPLOAD_TRACKED[g.id];
     var list = CHANNELS.filter(function(c){ return c.g === g.id; });
     var chips = list.map(function(c){
@@ -3122,8 +3301,10 @@ function renderChannels(){
       + '<div class="chg-h"><b>' + esc(g.name) + '</b><span>' + esc(g.handle) + '</span>' + badge + '</div>'
       + '<div class="chrow">' + chips + '</div>'
       + '</div>';
-  }).join('');
-  $('#channels').innerHTML = html;
+}
+function renderChannels(){
+  var box = document.getElementById('channels');
+  if(box) box.innerHTML = CHANNEL_GROUPS.map(channelGroupHTML).join('');
   /* '내 채널' 탭(2026-12-06) — 오늘 업로드 진행을 칸 안 요약 줄에 표시 */
   var st = document.getElementById('chSumStat');
   if(st){
@@ -3136,6 +3317,193 @@ function renderChannels(){
     st.textContent = stt ? ('오늘 업로드 ' + sd + '/' + stt + (sd === stt ? ' ✓' : '')) : '채널 바로 열기';
     st.classList.toggle('all', stt > 0 && sd === stt);
   }
+  renderChDetail();
+}
+
+/* =========================================================
+   📈 채널 현황 — `내 채널` 탭 아래 (2026-12-16 캡틴 확정 시안 A)
+   · 성과판 값: 위쪽 WEEKLY_PANEL(kpi.blog / kpi.coupang / history) 그대로 사용
+   · 공개 페이지 값: 공개 페이지에서 직접 읽은 실측값 (CH_SNAP)
+     - 네이버 블로그 mioswan_ (이웃·누적 방문)
+     - 유튜브 @bbang_gguljaem / @trend_note_kr (About 누적 조회·영상 수, 채널 RSS 최근 영상)
+   · 없는 값은 지어내지 않습니다. 비어 있으면 점선 `집계 예정` / `—` 로 표시됩니다.
+   · 유튜브 구독자 수는 두 채널 모두 공개 페이지에 표시되지 않아(비공개) `집계 예정` 으로 둡니다.
+   ========================================================= */
+var CH_SNAP = {
+  at: '2026-12-17',   /* 공개 페이지 실측일 (KST) */
+  swan:  { total:'8,888', member:'45' },
+  bbang: { views:'7,675', videos:'28', week:7, top:'12/14 겨울 침대패드 254회' },
+  note:  { views:'452',   videos:'27', week:7, week7:'20', top:'다이소 수분크림 104회' }
+};
+function chSnapDate(){
+  var mm = String(CH_SNAP.at || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+  return mm ? ((+mm[1]) + '/' + (+mm[2])) : '';
+}
+function chStatWeek(){
+  var w = String((WEEKLY_PANEL && WEEKLY_PANEL.week) || '');
+  var m = w.match(/(\d{4})-(\d{2})-(\d{2})\s*~\s*(?:(\d{4})-)?(\d{2})-(\d{2})/);
+  return m ? ('지난주 ' + m[2] + '/' + m[3] + '~' + m[5] + '/' + m[6]) : '지난주';
+}
+function chStatRows(){
+  var P = WEEKLY_PANEL || {}, k = P.kpi || {};
+  var blog = k.blog || {}, sh = k.coupang || {};
+  var hist = (P.history && P.history[0] && P.history[0].txt) || '';
+  var pm = hist.match(/방문\s*([\d,]+)/);
+  var prev = pm ? pm[1] : '';
+  var prevNum = prev ? Number(String(prev).replace(/,/g,'')) : 0;
+  var cur = (blog.v === null || blog.v === undefined) ? null : Number(blog.v);
+  var delta = (cur !== null && prevNum > 0) ? (cur - prevNum) : null;
+  var pct = (delta !== null && prevNum > 0) ? (delta / prevNum) * 100 : null;
+  var s = CH_SNAP.swan || {}, b = CH_SNAP.bbang || {}, n = CH_SNAP.note || {};
+  function num(v){ return (v === null || v === undefined || v === '') ? null : v; }
+  var noteMatch = String(blog.note || '').match(/([\d,]+)\s*회/);
+  var reelsMatch = String(blog.extra || '').match(/릴스\s*([\d,]+)회/);
+  /* 빵꿀잼 쇼츠 조회는 쿠팡 카드의 extra 문구('빵꿀잼 쇼츠 1,438 · 응모 277')에서 읽습니다 — 쿠팡 클릭 수(sh.v=0)가 아닙니다 */
+  var bbMatch = String(sh.extra || '').match(/쇼츠\s*([\d,]+)/);
+  return [
+    { id:'swan', name:'진심스완', dot:'#8ed4b8', sub:'@mioswan_ · 블로그·인스타·클립·스레드',
+      main:{ v: cur === null ? null : wkNum(cur), u:'명', label:'블로그 방문', src:'성과판' },
+      delta:{ v: pct, txt: (prev ? ('전주 ' + prev + '명') : '전주 집계 없음') },
+      cells:[ {k:'조회', v: noteMatch ? noteMatch[1] : null, u:'회'},
+              {k:'누적', v:num(s.total), u:'명', today:1},
+              {k:'이웃', v:num(s.member), u:'명', today:1} ],
+      foot:[ reelsMatch ? ('인스타 릴스 ' + reelsMatch[1] + '회') : null ] },
+    { id:'bbang', name:'빵꿀잼', dot:'#f4a3a3', sub:'@bbang_gguljaem · 유튜브',
+      main:{ v: bbMatch ? bbMatch[1] : null, u:'회', label:'쇼츠 조회', src:'성과판' },
+      delta:{ v:null, txt:'전주 집계 없음' },
+      cells:[ {k:'누적', v:num(b.views), u:'회', today:1}, {k:'영상', v:num(b.videos), u:'편', today:1}, {k:'구독자', pend:1, txt:'비공개'} ],
+      foot:[ num(b.week) ? ('지난주 ' + b.week + '편') : null, b.top ? ('최근 ' + b.top) : null ] },
+    { id:'note', name:'트렌드노트', dot:'#c9bce9', sub:'@trend_note_kr · 유튜브',
+      main:{ v:num(n.week7), u:'회', label:'최근 7편 조회', src:'공개' },
+      delta:{ v:null, txt:'주간 집계 연동 전' },
+      cells:[ {k:'누적', v:num(n.views), u:'회', today:1}, {k:'영상', v:num(n.videos), u:'편', today:1}, {k:'구독자', pend:1, txt:'비공개'} ],
+      foot:[ num(n.week) ? ('지난주 ' + n.week + '편') : null, n.top ? ('최고 ' + n.top) : null ] }
+  ];
+}
+function chStatEsc(v){
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function chStatRowHTML(c){
+  var cells = c.cells.map(function(x){
+    if(x.pend || x.v === null) return '<span class="chs-c chs-c-pend"><span class="chs-ck">' + chStatEsc(x.k) + '</span> ' + chStatEsc(x.txt || '집계 예정') + '</span>';
+    return '<span class="chs-c' + (x.today ? ' chs-c-pub' : '') + '"><span class="chs-ck">' + chStatEsc(x.k) + '</span><span class="chs-cv">' + chStatEsc(x.v) + '</span><span class="chs-cu">' + chStatEsc(x.u) + '</span></span>';
+  }).join('');
+  var d;
+  if(c.delta && c.delta.v !== null && c.delta.v !== undefined){
+    var n = c.delta.v;
+    d = '<span class="chs-d ' + (n > 0 ? 'chs-up' : (n < 0 ? 'chs-down' : '')) + '">'
+      + (n > 0 ? '▲ ' : (n < 0 ? '▼ ' : '')) + Math.abs(n).toFixed(1) + '%'
+      + '<span class="chs-dsub">' + chStatEsc(c.delta.txt) + '</span></span>';
+  } else {
+    d = '<span class="chs-d chs-none">' + chStatEsc(c.delta ? c.delta.txt : '전주 집계 없음') + '</span>';
+  }
+  var foot = c.foot.filter(function(t){ return !!t; }).map(function(t){ return '<span>' + chStatEsc(t) + '</span>'; }).join('<span class="chs-fsep">·</span>');
+  return '<div class="chs-r" data-ch="' + chStatEsc(c.id) + '" style="--chsdot:' + chStatEsc(c.dot) + '">'
+    + '<div class="chs-t"><span class="chs-n"><span class="chs-dot"></span><b>' + chStatEsc(c.name) + '</b></span>'
+    +   '<span class="chs-s">' + chStatEsc(c.sub) + '</span></div>'
+    + '<div class="chs-side">' + d + '</div>'
+    + '<div class="chs-big"><b class="chs-v">' + chStatEsc(c.main.v === null ? '—' : c.main.v) + '</b><span class="chs-u">' + chStatEsc(c.main.u) + '</span>'
+    +   '<span class="chs-l">' + chStatEsc(c.main.label) + '</span>'
+    +   '<span class="chs-src ' + (c.main.src === '공개' ? 'chs-src-pub' : 'chs-src-wk') + '">' + chStatEsc(c.main.src) + '</span></div>'
+    + '<div class="chs-cells">' + cells + '</div>'
+    + (foot ? '<div class="chs-f">' + foot + '</div>' : '')
+    + '</div>';
+}
+function chStatHintHTML(){
+  var atLbl = chSnapDate() ? (chSnapDate() + ' 공개 페이지') : '공개 페이지';
+  return '성과판 = 지난주 실측 · <b class="chs-pdot"></b> = ' + atLbl + ' · 점선 = 미수집·비공개';
+}
+function renderChStat(){
+  var el = document.getElementById('chsList');
+  if(el) el.innerHTML = chStatRows().map(chStatRowHTML).join('');
+  var w = document.getElementById('chsWeek');
+  if(w) w.textContent = chStatWeek();
+  var h = document.getElementById('chsHint');
+  if(h) h.innerHTML = chStatHintHTML();
+}
+
+/* ---------- 내 채널 서브탭 — 채널별 상세 (2026-12-17 캡틴 지시) ---------- */
+var CH_DETAIL_META = {
+  swan:  { emoji:'🦢', name:'진심스완',   sub:'@mioswan_ · 블로그·인스타·클립·스레드' },
+  bbang: { emoji:'🍯', name:'빵꿀잼',     sub:'@bbang_gguljaem · 유튜브·인스타·스레드' },
+  note:  { emoji:'📈', name:'트렌드노트', sub:'@trend_note_kr · 유튜브·인스타·스레드' }
+};
+function chDetailInfo(id){
+  var P = WEEKLY_PANEL || {}, k = P.kpi || {};
+  var blog = k.blog || {}, best = k.best || {}, sh = k.coupang || {};
+  var s = CH_SNAP.swan || {}, b = CH_SNAP.bbang || {}, n = CH_SNAP.note || {};
+  var snap = chSnapDate();
+  if(id === 'swan'){
+    var noteM = String(blog.note || '').match(/조회\s*([\d,]+)회/);
+    var reelsM = String(blog.extra || '').match(/릴스\s*([\d,]+)회/);
+    return [
+      ['블로그', 'mioswan_ · blog.naver.com/mioswan_'],
+      ['인스타', '@jinsim.swan (2026-12-05부터 새 계정 · 옛 @jinsim_swan 복구 불가)'],
+      ['클립·스레드', '@jinsim_swan'],
+      ['주간 성과', '블로그 순방문 ' + (blog.v != null ? wkNum(blog.v) : '—') + '명'
+        + (noteM ? ' · 조회 ' + noteM[1] + '회' : '')
+        + (reelsM ? ' · 인스타 릴스 ' + reelsM[1] + '회' : '')
+        + ' (' + chStatWeek() + ' 성과판)'],
+      ['최고 조회', (best.v != null ? wkNum(best.v) + (best.u || '회') : '—') + (best.note ? ' — ' + best.note : '')],
+      ['공개 페이지', '누적 방문 ' + (s.total || '—') + '명 · 이웃 ' + (s.member || '—') + '명' + (snap ? ' (' + snap + ' 실측)' : '')]
+    ];
+  }
+  if(id === 'bbang'){
+    return [
+      ['유튜브', '@bbang_gguljaem · 쇼츠'],
+      ['인스타·스레드', '@bbang_gguljaem'],
+      ['주간 성과', '쇼츠 조회 ' + ((String(sh.extra || '').match(/쇼츠\s*([\d,]+)/) || [])[1] || '—') + '회 (' + chStatWeek() + ' 성과판)'
+        + (b.week ? ' · 지난주 ' + b.week + '편' : '')],
+      ['공개 페이지', '누적 조회 ' + (b.views || '—') + '회 · 영상 ' + (b.videos || '—') + '편' + (snap ? ' (' + snap + ' 실측)' : '')],
+      ['최근 영상', b.top || '—'],
+      ['구독자', '비공개 (유튜브 공개 페이지에 표시되지 않음)']
+    ];
+  }
+  return [
+    ['유튜브', '@trend_note_kr (밑줄 없음)'],
+    ['인스타·스레드', '@trend_note_kr_'],
+    ['주간 성과', '성과판에 트렌드노트 항목 없음 (주간 집계 연동 전)'],
+    ['공개 페이지', '누적 조회 ' + (n.views || '—') + '회 · 영상 ' + (n.videos || '—') + '편 · 최근 7편 ' + (n.week7 || '—') + '회' + (snap ? ' (' + snap + ' 실측)' : '')],
+    ['최고 조회', n.top || '—'],
+    ['구독자', '비공개 (유튜브 공개 페이지에 표시되지 않음)']
+  ];
+}
+function renderChDetail(){
+  var rows = chStatRows();
+  CHANNEL_GROUPS.forEach(function(g){
+    var el = document.getElementById('chDetail-' + g.id);
+    if(!el) return;
+    var meta = CH_DETAIL_META[g.id] || { emoji:'', name:g.name, sub:g.handle };
+    var row = rows.filter(function(x){ return x.id === g.id; })[0];
+    var info = chDetailInfo(g.id).map(function(r){
+      return '<div class="ir"><span class="ik">' + chStatEsc(r[0]) + '</span><span class="iv">' + chStatEsc(r[1]) + '</span></div>';
+    }).join('');
+    el.innerHTML = '<div class="chd-head"><b>' + chStatEsc(meta.emoji + ' ' + meta.name) + '</b><span>' + chStatEsc(meta.sub) + '</span></div>'
+      + '<div class="card channels chd-links">' + channelGroupHTML(g) + '</div>'
+      + '<p class="chsec-hint">눌러서 바로 열기 · ✓ 누르면 올린 시각 표시</p>'
+      + (row ? '<div class="chd-sec"><div class="chs-h"><b>📈 채널 현황</b><span class="chs-badge">' + chStatEsc(chStatWeek()) + '</span></div>'
+        + '<div class="card chs-card">' + chStatRowHTML(row) + '</div>'
+        + '<p class="chs-hint">' + chStatHintHTML() + '</p></div>' : '')
+      + '<div class="chd-sec"><div class="chs-h"><b>ℹ️ 채널 정보</b></div>'
+      + '<div class="card chd-info">' + info + '</div></div>';
+  });
+}
+function chSegGo(seg){
+  var valid = { all:1, swan:1, bbang:1, note:1 };
+  if(!valid[seg]) seg = 'all';
+  $$('#chSeg button').forEach(function(b){
+    var on = b.getAttribute('data-s') === seg;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  ['all', 'swan', 'bbang', 'note'].forEach(function(k){
+    var p = document.getElementById('cpane-' + k);
+    if(p) p.hidden = (k !== seg);
+  });
+  var v = document.getElementById('view-ch');
+  if(v) v.setAttribute('data-seg', seg);
+  if(seg === 'all'){ renderChannels(); renderChStat(); } else { renderChDetail(); }
+  window.scrollTo(0, 0);
 }
 
 /* =========================================================
@@ -3396,8 +3764,10 @@ function renderSummary(){
       + '<span class="dday' + (dd <= 2 ? ' soon' : '') + '">' + dday(e.due) + '</span>'
       + '</div>';
   }).join('');
-  $('#pendingSub').textContent = '발표 대기 ' + openPend + '건 · 설문·경품 25건 제출분';
-  $('#pending').innerHTML = rows || '<div class="empty">대기 중인 발표가 없어요</div>';
+  var psub = document.getElementById('pendingSub');
+  if(psub) psub.textContent = '발표 대기 ' + openPend + '건 · 설문·경품 25건 제출분';
+  var pbox = document.getElementById('pending');
+  if(pbox) pbox.innerHTML = rows || '<div class="empty">대기 중인 발표가 없어요</div>';
 }
 
 /* =========================================================
@@ -4077,11 +4447,10 @@ function noticePoll(){
 }
 function noticeInit(){
   var box = document.getElementById('noticeBox');
-  if(box){
-    box.addEventListener('focusout', function(){
-      if(noticeState.pending){ clearTimeout(noticeState.timer); noticeFlush(); }
-    });
-  }
+  if(!box) return;   /* 2026-12-17 본부 탭에서 전체 공지 입력칸 제거 — 없으면 폴링도 하지 않음 */
+  box.addEventListener('focusout', function(){
+    if(noticeState.pending){ clearTimeout(noticeState.timer); noticeFlush(); }
+  });
   setTimeout(noticePoll, 1500);
   setInterval(noticePoll, 30000);
 }
@@ -4167,7 +4536,7 @@ function switchTab(tab){
   if(tab === 'report'){ renderReports(); renderWeekly(); reportSheetLoad(false); }
   if(tab === 'tam'){ renderTam(); tamMapView(); tamFixTop(); }
   /* 2026-12-12 — 내 채널이 상단 탭이 되고 캘린더는 체험단 현황 안 네 번째 칸으로 */
-  if(tab === 'ch'){ renderChannels(); tamFixTop(); }
+  if(tab === 'ch'){ renderChannels(); renderChStat(); tamFixTop(); }
   if(tab === 'cal'){ switchTab('tam'); tamSegGo('cal'); return; }
   if(tab === 'meal') renderMeal();
   if(tab === 'chat') chatTabOpen();
@@ -4260,6 +4629,16 @@ document.addEventListener('click', function(ev){
     return;
   }
 
+  if(act === 'home-seg'){
+    homeSegGo(el.getAttribute('data-s'));
+    return;
+  }
+
+  if(act === 'ch-seg'){
+    chSegGo(el.getAttribute('data-s'));
+    return;
+  }
+
   if(act === 'tam-fold'){
     tamFoldSet(!tamView.fold);
     tamFixTop();
@@ -4327,13 +4706,16 @@ document.addEventListener('click', function(ev){
   }
 
   if(act === 'bell'){
-    switchTab('home');
     var nc = document.getElementById('noticeCard');
     if(nc){
+      switchTab('home');
       nc.scrollIntoView({ behavior:'smooth', block:'center' });
       nc.classList.remove('flash');
       void nc.offsetWidth;
       nc.classList.add('flash');
+    } else {
+      /* 2026-12-17 본부 탭의 전체 공지 카드가 사라져, 벨은 공지가 남아 있는 대회의실 팝업을 엽니다 */
+      if(typeof openZone === 'function') openZone('meet');
     }
     return;
   }
@@ -4346,6 +4728,7 @@ document.addEventListener('click', function(ev){
     $('#motionBtn').textContent = state.motion ? '모션 ON' : '모션 OFF';
     $('#motionBtn').classList.toggle('off', !state.motion);
     $('#scene').classList.toggle('motion-off', !state.motion);
+    sceneWalkSet(state.motion);
     return;
   }
 
@@ -7331,12 +7714,14 @@ function boot(){
   $('#appTitle').textContent = APP.title;
   $('#appSub').textContent = APP.subtitle;
 
-  $('#noticeBox').value = state.notice || '';
+  var nbox = $('#noticeBox');
+  if(nbox) nbox.value = state.notice || '';
   $('#motionBtn').textContent = state.motion ? '모션 ON' : '모션 OFF';
   $('#motionBtn').classList.toggle('off', !state.motion);
 
   renderScene();
   renderChannels();
+  renderChStat();
   uploadInit();
   renderSummary();
   renderWork();
@@ -7783,6 +8168,26 @@ function tamSegGo(seg){
   window.scrollTo(0, 0);
   tamFixTop();
   renderUpdStamp();
+}
+
+/* 본부 서브탭 — 🏢 사무실 | 🔄 루틴 | 📋 피클별 할 일 (2026-12-17 캡틴 확정) */
+function homeSegGo(seg){
+  var valid = { office:1, routine:1, work:1 };
+  if(!valid[seg]) seg = 'office';
+  $$('#homeSeg button').forEach(function(b){
+    var on = b.getAttribute('data-s') === seg;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  ['office', 'routine', 'work'].forEach(function(k){
+    var pane = document.getElementById('hpane-' + k);
+    if(pane) pane.hidden = (k !== seg);
+  });
+  var vh = document.getElementById('view-home');
+  if(vh) vh.setAttribute('data-seg', seg);
+  if(seg === 'routine' && typeof renderRoutines === 'function') renderRoutines();
+  if(seg === 'work' && typeof renderWork === 'function') renderWork();
+  window.scrollTo(0, 0);
 }
 
 /* 상단 고정 블록이 헤더 바로 아래에 붙도록 헤더 높이를 CSS 변수로 넘깁니다 (2026-12-05) */
