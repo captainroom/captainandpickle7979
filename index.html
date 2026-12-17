@@ -1907,6 +1907,21 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .chd-info .iv{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.6;letter-spacing:-.3px;word-break:keep-all}
 #view-ch .chd-info-sec{margin-top:13px}
 </style>
+
+<style id="draft1217-css">
+/* ===== 2026-12-17 시안 공통 — 몸통·손발 있는 치비 캐릭터 ===== */
+.seat .fig{position:relative;display:block;width:100%;animation:float 5s ease-in-out infinite;animation-delay:var(--delay,0s)}
+.seat .fig svg.chr{display:block;width:100%;height:auto;overflow:visible}
+.seat[data-st="work"] .fig{animation:charwork 1.15s ease-in-out infinite;animation-delay:var(--delay,0s)}
+.seat[data-st="rest"] .fig{animation:doze 5.2s ease-in-out infinite;animation-delay:var(--delay,0s)}
+.seat.walking .fig{animation:walkbob 0.9s ease-in-out infinite!important}
+@keyframes charwork{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.7%) rotate(-.7deg)}}
+@keyframes walkbob{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-3.2%) rotate(1.4deg)}}
+.motion-off .seat .fig{animation:none!important}
+.seat.off .fig svg.chr{filter:grayscale(1)!important}
+.seat .fzzz{top:-16%;right:-6%}
+</style>
+
 </head>
 <body>
 <!-- 네이버 지도 핀 아이콘 그라데이션(파랑→초록) — 문서에 한 번만 정의하고 카드마다 이 id를 씁니다 -->
@@ -2469,33 +2484,34 @@ var APP = {
   subtitle: '캡틴님 전용'
 };
 
+/* 2026-12-17 캡틴 지시 — 본부 사무실 7명 색을 빨·주·노·초·파·남·보로 (대장→여섯째 순) */
 var PEOPLE = [
   { id:'0', name:'대장', real:'', handle:'@no_0',
-    c:'#f4cd7c', cl:'#ffe9b8', cd:'#dcae57', rc:'#d9605a', rl:'#fceae8', shape:'blob',
+    c:'#e8493f', cl:'#ffb2a9', cd:'#bf3229', rc:'#d63b31', rl:'#fde9e6', shape:'blob',
     role:'총괄·블로그·브리핑', dutyShort:'루틴 총괄, 블로그 발행, 아침 브리핑, 공고·재수강 알림',
     duty:'매일 04:00에 진심스완 블로그(mioswan_) 노출·발행을 정비하고, 09:00에 날씨·일정·체험단 마감을 브리핑해요. 09:00·09:15에 고려대 영어캠프·성북구 화상영어 공고를 보고, 매달 9일 초안산 도자기·15일 월계 야구 재수강을 알려드려요.' },
   { id:'1', name:'첫째', real:'', handle:'@no_1',
-    c:'#8ed4b8', cl:'#c6f0de', cd:'#63b795', rc:'#e8843c', rl:'#fdf0e2', shape:'blob',
+    c:'#f2882c', cl:'#ffd0a0', cd:'#c86912', rc:'#e07c1e', rl:'#fdf0e0', shape:'blob',
     role:'인스타·클립·마감점검', dutyShort:'인스타 릴스·피드 하루 1~2편, 체험단 마감·리뷰 노출 점검',
     duty:'매일 05:00·12:00에 인스타(@jinsim.swan) 릴스·피드를 하루 1~2편 올리고 클립·스레드·유튜브를 점검해요. 체험단 마감일과 리뷰 URL·노출을 확인하고, 블로그 발행은 대장(@no_0)이 전담해요.' },
   { id:'2', name:'둘째', real:'', handle:'@no_2',
-    c:'#7cc9f0', cl:'#bde8fb', cd:'#54a9d6', rc:'#e6b43c', rl:'#fbf4dc', shape:'blob',
+    c:'#f2c839', cl:'#fdeaa0', cd:'#c9a011', rc:'#ddab12', rl:'#fdf8d9', shape:'blob',
     role:'빵꿀잼·설문·선착순', dutyShort:'빵꿀잼·트렌드노트 업로드, 쿠팡 수익 확인, 설문·선착순 응모',
     duty:'매일 05:00(04:40 제작)에 빵꿀잼·트렌드노트를 유튜브·인스타에 올리고 쿠팡파트너스 수익·성과를 확인해요. 공공 설문·퀴즈·SNS 이벤트에 하루 5회 응모하고, 선착순·고당첨 이벤트를 15분마다 감시해 즉시 응모해요.' },
   { id:'3', name:'셋째', real:'', handle:'@no_3',
-    c:'#c7d98a', cl:'#e8f2c2', cd:'#9fb35f', rc:'#5aa86b', rl:'#e6f3e8', shape:'blob',
+    c:'#5fc36a', cl:'#b2e8b8', cd:'#3d9a48', rc:'#45a851', rl:'#e8f7e9', shape:'blob',
     role:'캡틴 오피스·백업', dutyShort:'5분 대화방 확인, 시트 백업·배포, 주간 성과판, Explore 정리',
     duty:'5분마다 캡틴 오피스 대화방과 시트 오류를 확인해요. 공용 시트(체험단 현황)를 하루 2회(04:50·21:00) 백업·배포하고, 매주 월 06:00에 주간 수익·트래픽 성과판을 정리하며, 매일 02:28에 앱 Explore 제안 목록을 정리해요.' },
   { id:'4', name:'넷째', real:'', handle:'@no_4',
-    c:'#f6a99e', cl:'#ffd2cb', cd:'#dc827a', rc:'#4a86c8', rl:'#e6eefa', shape:'blob',
+    c:'#5aa8e8', cl:'#b6dcf9', cd:'#3781c4', rc:'#4390d6', rl:'#e7f2fc', shape:'blob',
     role:'체험단 신청·보고', dutyShort:'플랫폼 11곳 순회·0원 배송형 선신청, 컨펌 리스트 정리',
     duty:'매일 04:00에 체험단 플랫폼 11곳을 순회해 0원 배송형·기자단을 먼저 신청하고, 방문형·가족여행 컨펌 리스트를 정리해 선정·취소를 보고해요.' },
   { id:'5', name:'다섯째', real:'', handle:'@no_5',
-    c:'#d3c9ef', cl:'#eee8fb', cd:'#a999d6', rc:'#46508f', rl:'#e6e8f5', shape:'blob',
+    c:'#5a6cc0', cl:'#b0bceb', cd:'#3c4b96', rc:'#455aad', rl:'#eaecf9', shape:'blob',
     role:'롱폼·애니·백업', dutyShort:'유튜브 롱폼·가족 애니메이션 제작, 사용량 소진 시 백업',
     duty:'유튜브 롱폼(복구 대기)과 가족 애니메이션을 만들어요. 다른 피클의 사용량이 소진되면 보조배터리로 백업해 일을 이어 받아요.' },
   { id:'6', name:'여섯째', real:'', handle:'@no_6',
-    c:'#bfa9e3', cl:'#e3d8f7', cd:'#8f76c2', rc:'#8560b8', rl:'#efe7f9', shape:'blob',
+    c:'#a87de0', cl:'#d9c1f4', cd:'#8355bd', rc:'#9059c9', rl:'#f3eafb', shape:'blob',
     role:'체험단 정리·보고', dutyShort:'3시간마다 7회 전 플랫폼 체험단 정리·보고',
     duty:'매일 04·07·10·13·16·19·22시 3시간마다 전 체험단 플랫폼의 선정·진행·리뷰완료·식사 카드 가맹 내역을 정리해 캡틴께 보고하고, 셋째의 오피스 반영을 도와요.' }
 ];
@@ -2649,6 +2665,7 @@ function reportSheetLoad(force){
     /* 시트가 길어서(현재 170여 행) 최근 80행만 옮깁니다 — 목록에는 그중 최신 60건만 남아요 */
     reportMerge(reportFromSheet(rows.slice(-80)));
     renderReports();
+    if(typeof sceneDataChanged === 'function') sceneDataChanged();
   }, function(){
     REPORT_SHEET.busy = false;
     REPORT_SHEET.load = 'err';
@@ -2930,7 +2947,6 @@ var SCENE_ROLE = {
   '3': '캡틴 오피스', '4': '체험단 신청·예약', '5': '롱폼·애니·백업',
   '6': '슈까 블로그(carpe1717) · 체험단 선정·정리'
 };
-var SCENE_DONE_WINDOW = 30 * 60000;   /* 최근 30분 */
 var SCENE_DONE_RE = /완료|반영|확인|등재|배포|정리/;
 
 function sceneReportAt(s){
@@ -2938,33 +2954,156 @@ function sceneReportAt(s){
   if(!m) return null;
   return Date.UTC(+m[1], +m[2] - 1, +m[3], (+m[4] || 0) - 9, +m[5] || 0, 0);
 }
+/* ---------- 상태 판별 (2026-12-17 시안) ----------
+   공용 시트 '보고'·'채널'·'루틴' 탭을 실제로 읽어 지금 무엇을 하는지 나눕니다.
+   · rest : 사용량 소진, 또는 오늘 루틴을 마치고 다음 루틴까지 대기 → 휴게 라운지
+   · done : 최근 90분 안에 보고·업로드를 마침 → 대회의실 (○○ 완료 보고)
+   · work : 지금이 루틴 시간대이거나 수시·상시 진행 루틴이 있음 → 책상 (업무 중)
+   ※ '5분마다' 공통 감시는 7명 모두에게 늘 도는 배경이라 업무 시간대로 세지 않습니다. */
+var SCENE_DONE_WINDOW = 90 * 60000;   /* 최근 보고·업로드를 '방금 마침'으로 보는 창 */
+var SCENE_ROUTINE_MIN = 35;           /* 루틴 예정 시각부터 이만큼(분)은 '하는 중' */
+var SCENE_DAYS = ['일','월','화','수','목','금','토'];
+/* 채널 → 담당 피클 (루틴·역할 기준) */
+var SCENE_CHANNEL_OWNER = {
+  '진심스완_블로그': ['0'], '진심스완_인스타': ['1'], '진심스완_클립': ['1'], '진심스완_스레드': ['1'],
+  '빵꿀잼_유튜브': ['2'], '빵꿀잼_인스타': ['2'], '빵꿀잼_스레드': ['2'],
+  '트렌드노트_유튜브': ['2'], '트렌드노트_인스타': ['2'], '트렌드노트_스레드': ['2'],
+  '슈까_블로그': ['6']
+};
+var SCENE_INFO = {};   /* pid → { st, why, at, next } */
+
+function sceneKst(d){
+  d = d || new Date();
+  try{
+    var f = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(d);
+    var o = {}; f.forEach(function(x){ o[x.type] = x.value; });
+    if(o.hour === '24') o.hour = '00';
+    return { y:+o.year, m:+o.month, d:+o.day, hh:+o.hour, mm:+o.minute,
+             dow:new Date(Date.UTC(+o.year, +o.month - 1, +o.day)).getUTCDay() };
+  }catch(e){
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return { y:k.getUTCFullYear(), m:k.getUTCMonth() + 1, d:k.getUTCDate(), hh:k.getUTCHours(), mm:k.getUTCMinutes(), dow:k.getUTCDay() };
+  }
+}
+/* 보고 한 줄이 누구 일인지 — 올린 사람(피클 열) + 제목에 이름·핸들이 나오면 그 피클도 */
+function sceneReportPids(r){
+  var ids = {};
+  if(r && r.pid != null) ids[String(r.pid)] = 1;
+  var txt = String((r && (r.text || r.full)) || '');
+  PEOPLE.forEach(function(p){
+    if(txt.indexOf(p.name) >= 0 || (p.handle && txt.indexOf(p.handle) >= 0)) ids[String(p.id)] = 1;
+  });
+  return ids;
+}
 function sceneLatestReport(pid){
   var best = null;
   (state.reports || []).forEach(function(r){
-    if(!r || String(r.pid) !== String(pid)) return;
+    if(!r) return;
+    if(!sceneReportPids(r)[String(pid)]) return;
     var t = sceneReportAt(r.at);
     if(t === null) return;
+    if(t > Date.now() + 5 * 60000) return;   /* 시계보다 뒤의 행은 아직 일어나지 않은 일 */
     if(!best || t > best.t) best = { t:t, at:r.at, text:String(r.text || r.full || '') };
   });
   return best;
 }
-function sceneStateOf(pid){
+/* 채널 탭 — 오늘 올린 담당 채널 업로드 중 가장 늦은 시각 */
+function sceneLatestUpload(pid){
+  var best = null;
+  var today = kstDate();
+  Object.keys(UPLOAD.map || {}).forEach(function(k){
+    var owners = SCENE_CHANNEL_OWNER[k];
+    if(!owners || owners.indexOf(String(pid)) < 0) return;
+    var r = UPLOAD.map[k];
+    if(!r || String(r.date || '').slice(0, 10) !== today) return;
+    if(String(r.status || '').indexOf('완료') < 0) return;
+    var m = String(r.at || '').match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if(!m) return;
+    var now = sceneKst();
+    var t = Date.UTC(now.y, now.m - 1, now.d, (+m[1]) - 9, +m[2], +(m[3] || 0));
+    if(t > Date.now() + 5 * 60000) return;
+    if(!best || t > best.t) best = { t:t, text:k };
+  });
+  return best;
+}
+/* 루틴 주기 문자열 → 오늘의 예정 시각(자정부터 분) 목록 */
+function sceneRoutineSlots(per, now){
+  var out = [];
+  var wd = per.match(/매주\s*([월화수목금토일])/);
+  if(wd && SCENE_DAYS[now.dow] !== wd[1]) return out;
+  var doms = [];
+  per.replace(/매달\s*(\d{1,2})일/g, function(_, d){ doms.push(+d); return _; });
+  if(doms.length && doms.indexOf(now.d) < 0) return out;
+  var re = /(\d{1,2}):(\d{2})/g, m;
+  while((m = re.exec(per))){ if(+m[1] < 24 && +m[2] < 60) out.push((+m[1]) * 60 + (+m[2])); }
+  var lst = per.match(/\(([^()]*시)\)/);
+  if(lst){
+    lst[1].replace(/(\d{1,2})\s*시?/g, function(_, h){ if(+h < 24) out.push((+h) * 60); return _; });
+  }
+  return out;
+}
+function sceneRoutineState(pid, now, nowMin){
+  var out = { active:'', next:'' };
+  if(!routineRows) return out;
   var p = person(pid);
-  if(!p) return 'work';
-  if(usageOff(p)) return 'rest';
-  var list = taskList(pid) || [], left = 0;
-  for(var i=0;i<list.length;i++){ if(list[i].status !== 'done') left++; }
-  if(!left) return 'rest';
-  var r = sceneLatestReport(pid);
-  if(r && (Date.now() - r.t) <= SCENE_DONE_WINDOW && SCENE_DONE_RE.test(r.text)) return 'done';
-  return 'work';
+  if(!p) return out;
+  var later = [];
+  routineRows.forEach(function(r){
+    if(personOfSheet(r[0], r[4]) !== p) return;
+    if(routineStat(r[3]) !== 'doing') return;        /* 진행 중인 루틴만 */
+    var name = String(r[1] || ''), per = String(r[2] || '');
+    if(/5분마다/.test(per)) return;                   /* 공통 감시 — 늘 도는 배경 */
+    if(/수시|24시간|15분마다/.test(per)){ if(!out.active) out.active = name; return; }
+    sceneRoutineSlots(per, now).forEach(function(s){
+      if(nowMin >= s && nowMin < s + SCENE_ROUTINE_MIN){ if(!out.active) out.active = name; }
+      else if(s > nowMin) later.push(s);
+    });
+  });
+  if(later.length){
+    later.sort(function(a, b){ return a - b; });
+    out.next = pad(Math.floor(later[0] / 60)) + ':' + pad(later[0] % 60);
+  }
+  return out;
+}
+function sceneStateInfo(pid){
+  var p = person(pid);
+  var info = { st:'rest', why:'다음 루틴 대기', at:0, next:'' };
+  if(!p) return info;
+  if(usageOff(p)){ info.st = 'rest'; info.why = '사용량 소진'; return info; }
+  var nowMs = Date.now();
+  var now = sceneKst(nowMs), nowMin = now.hh * 60 + now.mm;
+  var rp = sceneLatestReport(pid), up = sceneLatestUpload(pid);
+  var done = null;
+  if(rp && nowMs - rp.t >= 0 && nowMs - rp.t <= SCENE_DONE_WINDOW && SCENE_DONE_RE.test(rp.text)) done = { t:rp.t, why:'보고' };
+  if(up && nowMs - up.t >= 0 && nowMs - up.t <= SCENE_DONE_WINDOW && (!done || up.t > done.t)) done = { t:up.t, why:'업로드' };
+  var rs = sceneRoutineState(pid, now, nowMin);
+  info.next = rs.next;
+  if(done){
+    info.st = 'done'; info.at = done.t;
+    info.why = kstHM(new Date(done.t)) + ' ' + done.why + ' 마침';
+    return info;
+  }
+  if(rs.active){ info.st = 'work'; info.why = rs.active; return info; }
+  if(!routineRows && !UPLOAD.ok){
+    /* 시트를 못 읽었을 때만 예전 방식(할 일 남음 → 업무 중)으로 대신합니다 */
+    var list = taskList(pid) || [], left = 0;
+    for(var i = 0; i < list.length; i++){ if(list[i].status !== 'done') left++; }
+    info.st = left ? 'work' : 'rest';
+    return info;
+  }
+  info.why = rs.next ? ('다음 루틴 ' + rs.next + ' 대기') : '다음 루틴 대기(내일)';
+  return info;
+}
+function sceneStateOf(pid){
+  var info = SCENE_INFO[String(pid)] = sceneStateInfo(pid);
+  return info.st;
 }
 function sceneBubbleText(pid, st){
-  st = st || sceneStateOf(pid);
+  var info = SCENE_INFO[String(pid)] || sceneStateInfo(pid);
+  st = st || info.st;
   if(st === 'rest') return '☕ 휴식 중';
   if(st === 'done'){
-    var r = sceneLatestReport(pid);
-    var t = r ? kstHM(new Date(r.t)) : '';
+    var t = info.at ? kstHM(new Date(info.at)) : '';
     return (t ? t + ' ' : '') + '완료';
   }
   return (SCENE_SHORT[pid] || '업무') + ' 중';
@@ -2975,52 +3114,139 @@ function sceneGestureOf(pid, st){
   if(st === 'done') return (n % 2) ? 'clap' : 'present';
   return 'typing';
 }
+/* 시트(보고·채널·루틴)가 새로 읽히면 장면 상태를 다시 계산해 바뀐 게 있으면 다시 그립니다 */
+function sceneDataChanged(){
+  if(usageSceneSig() !== USAGE.sceneSig){ renderScene(); renderSummary(); }
+}
 
-/* ---------- 미니 몸통 SVG + 제스처 4종 (타자 · 발표/포인터 · 박수 · 커피/쉼) ---------- */
-function sceneBodySVG(p, g){
+/* =========================================================================
+   시안 1 — 피클 앱 아이콘 젤리형
+   · 앱 아이콘 사진(2026-12-17)의 실루엣을 그대로 옮긴 말랑한 3D 블롭 몸통
+     (왼위·오른위·왼아래·오른아래가 볼록하고, 왼쪽 중간에 살짝 들어간 홈)
+   · 입·볼터치 없이 크고 동그란 세로 타원 검은 눈 2개 + 왼쪽 위 하얀 하이라이트 점 1개
+   · 작고 통통한 젤리 팔·다리(짧은 치비 손발)
+   · 색상: 기존 7명 고유 색(p.c/cl/cd)에서 밝은 젤리 하이라이트와 진한 아래 음영을 파생
+   ========================================================================= */
+var c1_seq = 0;
+function c1_hex(h){
+  h = String(h || '#cccccc').replace('#', '');
+  if(h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+}
+function c1_hsl(r, g, b){
+  r /= 255; g /= 255; b /= 255;
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = 0, h = 0;
+  if(mx !== mn){
+    var d = mx - mn;
+    s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h *= 60;
+  }
+  return [h, s * 100, l * 100];
+}
+function c1_css(h, s, l){
+  s = Math.max(0, Math.min(100, s)); l = Math.max(0, Math.min(100, l));
+  h = ((h % 360) + 360) % 360;
+  var c = (1 - Math.abs(2 * l / 100 - 1)) * s / 100, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l / 100 - c / 2;
+  var r = 0, g = 0, b = 0;
+  if(h < 60){ r = c; g = x; } else if(h < 120){ r = x; g = c; } else if(h < 180){ g = c; b = x; }
+  else if(h < 240){ g = x; b = c; } else if(h < 300){ r = x; b = c; } else { r = c; b = x; }
+  function hx(v){ var n = Math.round((v + m) * 255); return (n < 16 ? '0' : '') + n.toString(16); }
+  return '#' + hx(r) + hx(g) + hx(b);
+}
+/* 색조(hue)는 유지하고 밝기·채도만 조절 — 7명 고유 색을 지키면서 젤리 느낌을 냅니다 */
+function c1_tone(hex, dl, ds){
+  var rgb = c1_hex(hex), q = c1_hsl(rgb[0], rgb[1], rgb[2]);
+  return c1_css(q[0], q[1] + (ds || 0), q[2] + (dl || 0));
+}
+
+var C1_BLOB = 'M93.1 45.1Q93 50 93.1 54.9Q93.1 59.8 93.1 65.2Q93.1 70.5 93.1 77Q93.1 83.5 88.2 86.8Q83.2 90.2 76.7 90.1Q70.2 90.1 65.1 90.1Q60 90 55.6 90Q51.2 90 47 90Q42.8 90 38.4 90Q34 90 28.9 90.1Q23.8 90.1 17.3 90.1Q10.8 90.2 5.3 87.2Q-0.1 84.3 0.9 77.2Q1.9 70.1 5.4 64.1Q8.9 58.1 8.3 54.1Q7.7 50 5.2 45.3Q2.7 40.6 1.8 35Q0.9 29.5 2.1 23.8Q3.2 18.2 6.7 13.6Q10.1 9 15.2 6.5Q20.4 3.9 25.9 2.9Q31.4 1.9 36.7 2.6Q42.1 3.2 46.8 5.1Q51.5 6.9 56.8 5.4Q62 3.9 69 1.9Q76 -0.1 83.8 0.1Q91.7 0.4 92.4 8.4Q93.1 16.5 93.1 23Q93.1 29.5 93.1 34.8Q93.1 40.2 93.1 45.1Z';
+
+var C1_POSES = {
+  typing:  { l:[9.0,32.6, 8.2,38.0, 12.4,40.6], r:[31.0,32.6, 31.8,38.0, 27.6,40.6] },
+  present: { l:[9.0,32.6, 7.4,35.6, 7.6,37.4], r:[31.0,32.6, 35.4,29.0, 35.2,23.4] },
+  clap:    { l:[9.0,32.6, 8.6,36.2, 17.0,34.8], r:[31.0,32.6, 31.4,36.2, 23.0,34.8] },
+  coffee:  { l:[9.0,32.6, 7.4,35.8, 7.6,37.4], r:[31.0,32.6, 33.6,32.4, 31.6,32.6] },
+  rest:    { l:[9.0,32.6, 7.6,35.8, 7.8,37.8], r:[31.0,32.6, 32.4,35.8, 32.2,37.8] }
+};
+
+function c1_arm(col, pale, deep, a){
+  var d = 'M' + a[0] + ' ' + a[1] + ' Q' + a[2] + ' ' + a[3] + ' ' + a[4] + ' ' + a[5];
+  return '<path d="' + d + '" fill="none" stroke="' + deep + '" stroke-width="4.8" stroke-linecap="round" opacity=".8"/>'
+    + '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="3.5" stroke-linecap="round"/>';
+}
+
+function sceneCharSVG(p, g){
+  var uid = 'j' + (++c1_seq);
   var c = p.c, rc = p.rc || p.c;
-  var sleeve = c, pants = '#6d5945', skin = '#f7d9b6';
-  function hand(x, y, r){
-    return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 1.8) + '" fill="' + skin + '" stroke="rgba(120,80,40,.35)" stroke-width=".35"/>';
-  }
-  var arms = '';
+  var hi = c1_tone(c, 16, 6), lt = c1_tone(c, 9, 10), base = c1_tone(c, 0, 15);
+  var md = c1_tone(c, -9, 16), lo = c1_tone(c, -20, 18), deep = c1_tone(c, -34, 20);
+  var pale = c1_tone(c, 34, -36);          /* 손 — 몸통보다 밝은 크림색 벙어리장갑 */
+  var pose = C1_POSES[g] || C1_POSES.rest;
+
+  /* 발 — 몸통 아래로 살짝 나온 작고 통통한 두 발 */
+  var feet = ''
+    + '<ellipse cx="16.2" cy="40.0" rx="4.4" ry="3.2" fill="' + lo + '"/>'
+    + '<ellipse cx="23.8" cy="40.0" rx="4.4" ry="3.2" fill="' + lo + '"/>'
+    + '<ellipse cx="16.2" cy="40.0" rx="4.4" ry="3.2" fill="none" stroke="' + deep + '" stroke-width=".45" stroke-opacity=".4"/>'
+    + '<ellipse cx="23.8" cy="40.0" rx="4.4" ry="3.2" fill="none" stroke="' + deep + '" stroke-width=".45" stroke-opacity=".4"/>'
+    + '<ellipse cx="15.0" cy="38.8" rx="1.3" ry=".7" fill="' + hi + '" opacity=".6"/>'
+    + '<ellipse cx="22.6" cy="38.8" rx="1.3" ry=".7" fill="' + hi + '" opacity=".6"/>';
+
+  /* 앱 아이콘 실루엣 그대로 — 94×91 아이콘 좌표를 0.32배로 */
+  var blob = ''
+    + '<path d="' + C1_BLOB + '" fill="none" stroke="#fffdf8" stroke-width="3.0" stroke-linejoin="round" opacity=".6"/>'
+    + '<path d="' + C1_BLOB + '" fill="url(#' + uid + 'g)" stroke="' + deep + '" stroke-width="1.1" stroke-opacity=".38"/>'
+    + '<path d="' + C1_BLOB + '" fill="url(#' + uid + 's)"/>'
+    + '<ellipse cx="29" cy="13.5" rx="13.5" ry="5.4" transform="rotate(-15 29 13.5)" fill="#fff" opacity=".36"/>'
+    + '<ellipse cx="11.2" cy="17.5" rx="3.4" ry="2.2" transform="rotate(-58 11.2 17.5)" fill="#fff" opacity=".5"/>'
+    + '<ellipse cx="16.5" cy="80" rx="11" ry="4" transform="rotate(-8 16.5 80)" fill="' + hi + '" opacity=".28"/>';
+
+  /* 얼굴 — 입·볼터치 없음, 큰 세로 타원 눈 2개 + 왼쪽 위 흰 점 하나씩 */
+  var face = ''
+    + '<ellipse cx="35.2" cy="47.4" rx="8.7" ry="15.8" fill="url(#' + uid + 'e)"/>'
+    + '<ellipse cx="69.6" cy="46.4" rx="8.7" ry="15.8" fill="url(#' + uid + 'e)"/>'
+    + '<ellipse cx="32.2" cy="37.4" rx="2.9" ry="3.1" fill="#fff"/>'
+    + '<ellipse cx="66.6" cy="36.4" rx="2.9" ry="3.1" fill="#fff"/>';
+
+  var prop = '', arms = ''
+    + c1_arm(lt, pale, deep, pose.l) + c1_arm(lt, pale, deep, pose.r);
+
   if(g === 'typing'){
-    arms = '<path d="M9.6 5.2 Q5.4 8.6 7.2 11.8 L11.2 12.6" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'
-         + '<path d="M20.4 5.2 Q24.6 8.6 22.8 11.8 L18.8 12.6" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'
-         + hand(12.4, 12.9) + hand(17.6, 12.9)
-         + '<rect x="8.0" y="13.3" width="14.0" height="2.9" rx="1.1" fill="#fff8ea" stroke="#c4ad88" stroke-width=".55"/>'
-         + '<path d="M10.4 14.1 h1.2 M12.6 14.1 h1.2 M14.8 14.1 h1.2 M17 14.1 h1.2" stroke="#d8c6a8" stroke-width=".5" stroke-linecap="round"/>';
+    prop = '<rect x="11.2" y="40.6" width="17.6" height="5.8" rx="2.1" fill="#fff9ee" stroke="#c9b48f" stroke-width=".55"/>'
+      + '<path d="M13.6 42.6 h1.3 M16.0 42.6 h1.3 M18.4 42.6 h1.3 M20.8 42.6 h1.3 M23.2 42.6 h1.3 M25.6 42.6 h1.3" stroke="#d8c6a8" stroke-width=".75" stroke-linecap="round"/>'
+      + '<rect x="11.2" y="44.1" width="17.6" height="2.3" rx="1.15" fill="#efe2c9" opacity=".95"/>';
   } else if(g === 'present'){
-    arms = '<path d="M9.6 5.2 Q6.4 8.8 6.4 12.6" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
-         + '<path d="M20.4 5.2 Q24.4 2.6 25.6 -1.6" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
-         + hand(6.4, 12.9) + hand(25.7, -1.9)
-         + '<path d="M26.4 -2.2 L30.6 -7.0" stroke="#8a6a4f" stroke-width="1.2" stroke-linecap="round"/>';
+    prop = '<path d="M36.2 21.8 L39.0 11.6" stroke="#8a6a4f" stroke-width="1.25" stroke-linecap="round"/>'
+      + '<circle cx="39.1" cy="11.2" r="1.15" fill="#fff4d8" stroke="#c9a877" stroke-width=".5"/>';
   } else if(g === 'clap'){
-    arms = '<path d="M9.6 5.2 Q11 9.4 13.4 10.0" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
-         + '<path d="M20.4 5.2 Q19 9.4 16.6 10.0" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
-         + hand(14.0, 10.4, 1.9) + hand(16.0, 10.4, 1.9)
-         + '<path d="M12.4 7.4 l-1.6 -1.1 M17.6 7.4 l1.6 -1.1" stroke="#c9a877" stroke-width=".7" stroke-linecap="round"/>';
+    prop = '<path d="M12.6 22.6 l-1.9 -1.6 M11.9 19.2 l-1.7 -1.3 M27.4 22.6 l1.9 -1.6 M28.1 19.2 l1.7 -1.3" stroke="#e8b25c" stroke-width=".95" stroke-linecap="round"/>';
   } else if(g === 'coffee'){
-    arms = '<path d="M9.6 5.2 Q6.6 9.8 6.6 13.2" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
-         + '<path d="M20.4 5.2 Q24.8 8.8 25.0 5.0" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
-         + hand(6.6, 13.6) + hand(25.2, 4.4)
-         + '<rect x="23.3" y="0.2" width="3.8" height="4.0" rx="1.2" fill="#fffdf8" stroke="#b99c78" stroke-width=".55"/>'
-         + '<path d="M27.1 1.2 h0.9 a1 1 0 0 1 0 2 h-0.9" fill="none" stroke="#b99c78" stroke-width=".5"/>'
-         + '<path d="M24.9 -0.7 Q24.2 -1.9 25.0 -2.8 M26.2 -0.7 Q25.6 -1.8 26.3 -2.6" fill="none" stroke="#c9b395" stroke-width=".5" stroke-linecap="round"/>';
-  } else {
-    arms = '<path d="M9.6 5.2 Q6.8 9.8 6.6 13.2" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
-         + '<path d="M20.4 5.2 Q23.2 9.8 23.4 13.2" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
-         + hand(6.6, 13.6) + hand(23.4, 13.6);
+    prop = '<rect x="28.4" y="26.4" width="6.4" height="7.2" rx="2.0" fill="#fffdf8" stroke="#b99c78" stroke-width=".55"/>'
+      + '<path d="M34.8 28.1 h1.4 a1.8 1.8 0 0 1 0 3.6 h-1.4" fill="none" stroke="#b99c78" stroke-width=".55"/>'
+      + '<path d="M30.2 24.7 Q29.6 23.4 30.4 22.2 M32.4 24.7 Q31.8 23.4 32.6 22.2" fill="none" stroke="#c9b395" stroke-width=".6" stroke-linecap="round"/>'
+      + '<rect x="30.7" y="28.2" width="1.5" height="3.4" rx=".75" fill="' + rc + '" opacity=".75"/>';
   }
-  return '<svg viewBox="0 0 30 22" aria-hidden="true">'
-    + '<ellipse cx="15" cy="21.3" rx="9" ry="1.5" fill="rgba(80,50,20,.16)"/>'
-    + '<rect x="10.8" y="14" width="3.7" height="7.2" rx="1.6" fill="' + pants + '"/>'
-    + '<rect x="15.5" y="14" width="3.7" height="7.2" rx="1.6" fill="' + pants + '"/>'
-    + '<ellipse cx="12.4" cy="21.0" rx="2.4" ry="1.3" fill="#4b3a2a"/>'
-    + '<ellipse cx="17.6" cy="21.0" rx="2.4" ry="1.3" fill="#4b3a2a"/>'
-    + '<rect x="8.4" y="2.2" width="13.2" height="13.2" rx="4.4" fill="' + c + '" stroke="rgba(90,60,35,.28)" stroke-width=".55"/>'
-    + '<circle cx="15" cy="7.6" r="2" fill="' + rc + '" opacity=".9"/>'
-    + arms + '</svg>';
+
+  return '<svg class="chr" viewBox="0 0 40 56" aria-hidden="true">'
+    + '<defs>'
+    + '<radialGradient id="' + uid + 'g" cx="32%" cy="20%" r="86%">'
+    +   '<stop offset="0" stop-color="' + hi + '"/><stop offset=".30" stop-color="' + lt + '"/>'
+    +   '<stop offset=".58" stop-color="' + base + '"/><stop offset=".84" stop-color="' + lo + '"/>'
+    +   '<stop offset="1" stop-color="' + deep + '"/></radialGradient>'
+    + '<linearGradient id="' + uid + 's" x1="0" y1="0" x2=".35" y2="1">'
+    +   '<stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/>'
+    +   '<stop offset=".78" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".17"/></linearGradient>'
+    + '<linearGradient id="' + uid + 'e" x1="0" y1="0" x2="0" y2="1">'
+    +   '<stop offset="0" stop-color="#2c2024"/><stop offset=".55" stop-color="#1d1418"/><stop offset="1" stop-color="#150e12"/></linearGradient>'
+    + '</defs>'
+    + '<ellipse cx="20" cy="50.6" rx="10.8" ry="2.1" fill="rgba(70,45,20,.20)"/>'
+    + '<g transform="translate(0 3.0)">'
+    +   feet
+    +   '<g transform="translate(4.6 6.4) scale(0.32)">' + blob + face + '</g>'
+    +   arms + prop
+    + '</g>'
+    + '</svg>';
 }
 
 function critterHTML(p){
@@ -3028,22 +3254,12 @@ function critterHTML(p){
             : p.id === '3' ? 1.1 : p.id === '4' ? 1.6 : p.id === '5' ? .8 : 1.3;
   var st = SCENE_ST[p.id] || 'work';
   var g = sceneGestureOf(p.id, st);
+  var info = SCENE_INFO[String(p.id)] || {};
   return ''
     + '<span class="bub st-' + st + '">' + esc(SCENE_BUB[p.id] || sceneBubbleText(p.id, st)) + '</span>'
-    + '<span class="fig">'
-    +   '<span class="fhead">'
-    +     '<span class="cwrap" style="--delay:' + delay + 's">'
-    +       '<span class="cshadow"></span>'
-    +       '<span class="critter">'
-    +         '<span class="body sm blob" style="--c:' + p.c + ';--cl:' + p.cl + ';--cd:' + p.cd + '">'
-    +           '<span class="eye l"></span><span class="eye r"></span>'
-    +           '<span class="blush l"></span><span class="blush r"></span>'
-    +           '<span class="mouth"></span>'
-    +         '</span>'
-    +       '</span>'
-    +     '</span>'
-    +   '</span>'
-    +   '<span class="fbody">' + sceneBodySVG(p, g) + (g === 'rest' ? '<span class="fzzz">z z</span>' : '') + '</span>'
+    + '<span class="fig" style="--delay:' + delay + 's" title="' + esc(info.why || '') + '">'
+    +   sceneCharSVG(p, g)
+    +   (g === 'rest' ? '<span class="fzzz">z z</span>' : '')
     + '</span>'
     + '<span class="num" style="--c:' + p.c + ';--rc:' + (p.rc || p.c) + ';--rl:' + (p.rl || 'rgba(255,253,249,.94)') + '" title="' + esc(nameRoleText(p)) + '">' + p.name + '</span>'
 ;
@@ -3112,15 +3328,18 @@ function scenePlaceAll(){
 }
 
 /* =========================================================
-   사무실 산책 — 모션 ON일 때 한 번에 한 명만, 자기 상태 구역 안에서
-   아주 짧게 자리만 옮깁니다 (2026-12-17 캡틴 "너무 활발하게 움직이지 마").
-   · 쉬는 시간 6~12초 · 이동 2.4~3.8초 · 한 번에 1명 · 흔들림 아주 약하게
+   사무실 산책 — 모션 ON일 때 3초마다 한 명씩 자기 자리 주변에서
+   짧게 움직입니다 (2026-12-17 캡틴 "한 3초마다 움직이자").
+   · 쉬는 간격 3초 고정 · 한 번에 1명 · 짧은 거리
+   · 일하는 피클은 책상 자리에서, 완료·휴식 피클은 구역 안에서
    · 말풍선·이름표가 겹칠 자리면 움직이지 않습니다
    ========================================================= */
-var sceneWalk = { on:false, seats:{}, timers:{} };
+var SCENE_WALK_GAP = 3000;            /* 다음 사람이 움직이기까지 쉬는 간격(ms) */
+var sceneWalk = { on:false, seats:{}, timers:{}, busy:{} };
 function sceneWalkClear(){
   Object.keys(sceneWalk.timers).forEach(function(k){ clearTimeout(sceneWalk.timers[k]); });
   sceneWalk.timers = {};
+  sceneWalk.busy = {};
 }
 function sceneWalkPlace(pid, x, y, dur){
   var seat = sceneWalk.seats[pid];
@@ -3144,7 +3363,7 @@ function sceneWalkReset(){
     if(s){ seat.style.left = s.x + '%'; seat.style.top = s.y + '%'; }
   });
   sceneWalk.on = !!state.motion;
-  if(sceneWalk.on) sceneWalkKick(6000 + Math.random() * 5000);
+  if(sceneWalk.on) sceneWalkKick(SCENE_WALK_GAP);
 }
 function sceneWalkKick(ms){
   if(!sceneWalk.on || !state.motion) return;
@@ -3153,29 +3372,32 @@ function sceneWalkKick(ms){
 function sceneWalkTick(){
   if(!sceneWalk.on || !state.motion) return;
   var ids = Object.keys(sceneWalk.seats).filter(function(pid){
-    return SCENE_ST[pid] && SCENE_ST[pid] !== 'work' && SCENE_POS[pid];
+    return SCENE_ST[pid] && SCENE_POS[pid] && !sceneWalk.busy[pid];
   });
   /* 순서를 섞어 한 번에 한 명씩만 */
   for(var i = ids.length - 1; i > 0; i--){ var k = Math.floor(Math.random() * (i + 1)); var t = ids[i]; ids[i] = ids[k]; ids[k] = t; }
   for(var n = 0; n < ids.length; n++){
     var pid = ids[n], base = SCENE_POS[pid], st = SCENE_ST[pid];
-    var lim = ZONE_LIMIT[st] || [10, 90];
-    var dx = (Math.random() < .5 ? -1 : 1) * (1.2 + Math.random() * 2.2);
-    var dy = (Math.random() - .5) * 1.6;
+    var isWork = (st === 'work');
+    var lim = ZONE_LIMIT[st] || null;
+    var amp = isWork ? 1.1 : 2.0;
+    var dx = (Math.random() < .5 ? -1 : 1) * (amp * .55 + Math.random() * amp * .75);
+    var dy = isWork ? 0 : (Math.random() - .5) * 1.2;
     var tx = Math.round((base.x + dx) * 10) / 10, ty = Math.round((base.y + dy) * 10) / 10;
-    if(tx < lim[0] || tx > lim[1]) continue;
+    if(!isWork && lim && (tx < lim[0] || tx > lim[1])) continue;
+    if(isWork && (tx < 2 || tx > 98)) continue;
     var box = sceneBoxAt(tx, ty, st), bad = false;
     Object.keys(SCENE_POS).forEach(function(o){
       if(o === pid || bad) return;
       var op = SCENE_POS[o];
       if(!op) return;
-      /* 내가 지금 있는 자리는 빼고 비교 */
       if(sceneBoxHit(box, sceneBoxAt(op.x, op.y, SCENE_ST[o]))) bad = true;
     });
     if(bad) continue;
     var seat = sceneWalk.seats[pid];
     if(!seat) continue;
-    var dur = 2400 + Math.round(Math.random() * 1400);
+    var dur = Math.round(isWork ? (1300 + Math.random() * 600) : (1800 + Math.random() * 900));
+    sceneWalk.busy[pid] = 1;
     seat.classList.add('walking');
     sceneWalkPlace(pid, tx, ty, dur);
     SCENE_POS[pid] = { x: tx, y: ty };
@@ -3185,21 +3407,28 @@ function sceneWalkTick(){
       /* 잠시 뒤 제자리로 돌아옵니다 */
       var back = sceneWalk.seats[pid];
       sceneWalk.timers.b = setTimeout(function(){
-        if(!sceneWalk.on || !state.motion || !back) return;
+        if(!sceneWalk.on || !state.motion){ delete sceneWalk.busy[pid]; return; }
         var b = SCENE_BASE_POS[pid];
-        if(b){ back.style.transition = 'left 3.2s cubic-bezier(.37,0,.3,1), top 3.2s cubic-bezier(.37,0,.3,1)'; back.style.left = b.x + '%'; back.style.top = b.y + '%'; SCENE_POS[pid] = { x:b.x, y:b.y }; }
-      }, 6000 + Math.random() * 4000);
-      sceneWalkKick(6000 + Math.random() * 6000);
+        if(b){
+          if(back){
+            back.style.transition = 'left ' + dur + 'ms cubic-bezier(.37,0,.3,1), top ' + dur + 'ms cubic-bezier(.37,0,.3,1)';
+            back.style.left = b.x + '%'; back.style.top = b.y + '%';
+          }
+          SCENE_POS[pid] = { x:b.x, y:b.y };
+        }
+        sceneWalk.timers.r = setTimeout(function(){ delete sceneWalk.busy[pid]; }, dur + 60);
+      }, 2000 + Math.random() * 1200);
     }, dur + 80);
+    sceneWalkKick(SCENE_WALK_GAP);   /* 다음 사람은 3초 뒤에 */
     return;   /* 한 번에 한 명만 */
   }
-  sceneWalkKick(6000 + Math.random() * 6000);
+  sceneWalkKick(SCENE_WALK_GAP);
 }
 var SCENE_BASE_POS = {};
 function sceneWalkSet(on){
   if(on && !sceneWalk.on && Object.keys(sceneWalk.seats).length){
     sceneWalk.on = true;
-    sceneWalkKick(3000);
+    sceneWalkKick(SCENE_WALK_GAP);
   } else if(!on){
     sceneWalk.on = false;
     sceneWalkClear();
@@ -4040,6 +4269,7 @@ function uploadRead(){
     UPLOAD.ok = true;
     UPLOAD.at = new Date();
     renderChannels();
+    if(typeof sceneDataChanged === 'function') sceneDataChanged();
   }, function(){
     UPLOAD.busy = false;
     renderChannels();
@@ -4146,8 +4376,10 @@ function renderSummary(){
   var pend = pendingResults();
   var openPend = pend.filter(function(r){ return !r.checked; }).length;
 
+  var sc = { work:0, done:0, rest:0 };
+  PEOPLE.forEach(function(p){ var stt = sceneStateOf(p.id); sc[stt] = (sc[stt] || 0) + 1; });
   $('#sumrow').innerHTML =
-      '<span class="sp"><i class="dot"></i>' + PEOPLE.length + '명 근무 중</span>'
+      '<span class="sp" style="padding:0 9px" title="책상 업무 중 ' + sc.work + '명 · 대회의실 완료 보고 ' + sc.done + '명 · 휴게 라운지 휴식 ' + sc.rest + '명"><i class="dot"></i>업무' + sc.work + '·완료' + sc.done + '·휴식' + sc.rest + '</span>'
     + '<span class="sp">' + ICON.people + '남은 할 일 ' + (all.wait + all.doing) + '</span>'
     + '<span class="sp" id="clockPill">' + ICON.clock + nowLabel() + '</span>';
 
@@ -4910,6 +5142,7 @@ function loadRoutines(force){
   gvizLoad(ROUTINE_GID, '피클', function(rows){
     routineBusy = false;
     routineRows = rows;
+    if(typeof sceneDataChanged === 'function') sceneDataChanged();
     var m = document.getElementById('routineMeta');
     if(m) m.textContent = nowLabel() + ' 기준 · 시트에서 읽음';
     renderRoutines();
@@ -8171,6 +8404,7 @@ function boot(){
   chatInit();
   loadRoutines(true);
   setInterval(function(){ loadRoutines(true); }, 60000);
+  setInterval(function(){ var v = document.getElementById('view-home'); if(v && v.classList.contains('on')) sceneDataChanged(); }, 60000);
   /* 상태 알약의 시각은 1분마다 다시 맞춥니다 */
   setInterval(function(){
     var cp = document.getElementById('clockPill');
