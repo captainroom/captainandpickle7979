@@ -174,7 +174,7 @@ main{flex:1;padding:2px 16px 30px}
 .zone{position:absolute;border:0;border-radius:12px;z-index:1;pointer-events:none}
 .zlabel{
   position:absolute;display:inline-flex;align-items:center;gap:4px;z-index:3;pointer-events:none;
-  padding:3px 9px;border-radius:999px;white-space:nowrap;
+  padding:2px 8px;border-radius:999px;white-space:nowrap;
   background:rgba(255,253,248,.95);border:1px solid rgba(255,255,255,.9);
   color:#6d5540;font-size:8.5px;font-weight:800;letter-spacing:-.2px;
   box-shadow:0 3px 9px rgba(90,60,25,.20);
@@ -186,8 +186,8 @@ main{flex:1;padding:2px 16px 30px}
 .z3{left:50.5%;top:61.5%;width:46%;height:32%}
 .l2{left:23.5%;top:20.6%}
 /* 2026-12-17 캡틴 요청 — 대회의실·휴게 라운지 라벨을 그림 아랫쪽 같은 높이에 나란히 (왼쪽 / 오른쪽) */
-.l1{left:6.2%;top:88.5%}
-.l3{right:6.2%;left:auto;top:88.5%}
+.l1{left:6.2%;top:90%}
+.l3{right:6.2%;left:auto;top:90%}
 .l2{display:none}
 /* 탭할 수 있는 구역 — 대회의실·휴게 라운지 (본부 데스크 z2는 그대로 통과) */
 .zone.tap{pointer-events:auto;cursor:pointer;transition:background .16s}
@@ -200,11 +200,52 @@ main{flex:1;padding:2px 16px 30px}
 .hot{position:absolute;border:0;background:transparent;border-radius:12px;z-index:2;padding:0}
 .hot:focus-visible{outline:2px solid #e0a964;outline-offset:2px}
 .seat{position:absolute;transform:translate(-50%,-100%);z-index:4;border:0;background:none;padding:0;width:var(--w)}
-/* 2026-12-17 캡틴 요청 — 모션 ON일 때 피클이 사무실 안을 걸어 다닙니다 (left/top 이동 + 걷는 흔들림) */
-.seat{transition:left 1.6s ease-in-out,top 1.6s ease-in-out}
-.seat.walking .critter{animation:walkbob .46s ease-in-out infinite!important}
-@keyframes walkbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5%) rotate(2deg)}}
+/* 2026-12-17 캡틴 요청 — 모션 ON일 때 피클이 사무실 안을 걸어 다닙니다 (left/top 이동 + 걷는 흔들림)
+   · 캡틴 "너무 활발하게 움직이지 마. 어지러워" → 이동 2.4~3.8초 · 흔들림 아주 약하게 */
+.seat{transition:left 2.6s cubic-bezier(.37,0,.3,1),top 2.6s cubic-bezier(.37,0,.3,1)}
+.seat.walking .critter{animation:walkbob .9s ease-in-out infinite!important}
+@keyframes walkbob{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-1.5%) rotate(.8deg)}}
 .motion-off .seat.walking .critter{animation:none!important}
+/* ===== 2026-12-17 본부 B안 — 미니 몸통 + 머리 위 말풍선 + 이름 배지 (캡틴 확정) ===== */
+.seat{overflow:visible}
+.seat .fig{position:relative;display:block;width:100%}
+.seat .fhead{position:relative;display:block;width:86%;margin:0 auto;z-index:1}
+.seat .fhead .cwrap{width:100%}
+.seat .fbody{display:block;width:80%;margin:-9% auto 0;position:relative;z-index:2}
+.seat .fbody svg{display:block;width:100%;height:auto;overflow:visible}
+.seat .fzzz{position:absolute;right:-8%;top:-24%;font-size:7px;font-weight:900;color:#7d6a58;letter-spacing:.3px;z-index:5;pointer-events:none;text-shadow:0 1px 2px rgba(255,255,255,.85)}
+/* 말풍선 — 한 줄짜리 작은 흰 풍선(꼬리는 머리 위를 향함) */
+.seat .bub{
+  position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);
+  display:block;width:max-content;max-width:58px;
+  padding:2px 5px 3px;border-radius:9px;
+  background:#fffdf8;border:1px solid #e7d8c1;
+  box-shadow:0 2px 6px rgba(90,60,25,.22);
+  color:#4a3724;font-size:7px;font-weight:800;line-height:1.24;letter-spacing:-.02em;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  z-index:9;pointer-events:none;
+}
+.seat .bub.st-done{border-color:#cfe3cf;background:#fbfefb}
+.seat .bub.st-rest{border-color:#e6d8c6;background:#fffdf7}
+.seat .bub::before{content:'';position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#e7d8c1;border-bottom:0}
+.seat .bub::after{content:'';position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:#fffdf8;border-bottom:0;margin-top:-1px}
+.seat .bub.st-done::before{border-top-color:#cfe3cf}
+.seat .bub.st-done::after{border-top-color:#fbfefb}
+.seat .bub.st-rest::before{border-top-color:#e6d8c6}
+/* 사무실 그림 아래 — 7명 주된 업무 2열 카드 */
+.rolelist{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px;margin:9px 1px 0}
+.rolecard{
+  display:flex;align-items:center;gap:5px;width:100%;min-height:27px;padding:4px 7px 4px 8px;
+  border:1px solid #efe2cf;border-radius:10px;background:#fffdf8;
+  box-shadow:0 2px 6px rgba(122,88,54,.05);text-align:left;cursor:pointer;
+  font-family:inherit;-webkit-tap-highlight-color:transparent;
+}
+.rolecard:active{transform:scale(.985)}
+.rolecard i{width:7px;height:7px;border-radius:50%;background:var(--rc);flex:none}
+.rolecard b{font-size:10.5px;font-weight:900;color:var(--ink);letter-spacing:-.3px;white-space:nowrap;flex:none}
+.rolecard span{font-size:9.5px;font-weight:800;color:#7b6650;letter-spacing:-.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rolecard:last-child:nth-child(odd){grid-column:1 / -1}
+.zlabel .zst{font-style:normal;font-weight:800;font-size:8px;color:#a08562;letter-spacing:-.15px;margin-left:1px}
 .cwrap{position:relative;display:block;width:100%;aspect-ratio:1/1.06}
 .cshadow{
   position:absolute;left:50%;bottom:-1%;width:64%;height:11%;
@@ -289,11 +330,11 @@ main{flex:1;padding:2px 16px 30px}
   box-shadow:0 2px 6px rgba(100,70,35,.20);
 }
 .nametag.me{background:#fff5e3;color:#8a5a22;border:1px solid rgba(201,160,113,.55)}
-.scene-bar{position:absolute;right:8px;top:8px;z-index:6}
+.scene-bar{position:absolute;right:7px;top:2px;z-index:6}
 .motion-btn{
   border:1px solid rgba(255,255,255,.85);border-radius:999px;
   background:rgba(255,253,248,.9);color:#7a5a38;
-  font-size:10px;font-weight:800;padding:5px 10px;letter-spacing:-.2px;
+  font-size:9.5px;font-weight:800;padding:3px 8px;letter-spacing:-.2px;
   box-shadow:0 3px 9px rgba(100,70,35,.18);backdrop-filter:blur(4px);
 }
 .motion-btn::before{content:'\2726';margin-right:3px;color:#c99455}
@@ -494,33 +535,21 @@ main{flex:1;padding:2px 16px 30px}
 .tt{font-size:13.5px}
 .tchip{font-size:10.5px}
 .tsum{font-size:12px}
-/* 장면 글씨 · 얼굴 위 역할 라벨(조용한 흰 글씨) + 이름표 */
-.zlabel{font-size:10px}
+/* 장면 글씨 · 이름표(몸통 아래) — 2026-12-17 B안에서 얼굴 위 역할 라벨(.rlab)은 말풍선으로 대체 */
+.zlabel{font-size:9px}
 .motion-btn{font-size:11px}
 .seat .num{
-  top:auto;bottom:calc(100% + 3px);min-width:34px;max-width:96px;
-  padding:1px 5px;border-radius:8px;background:var(--rl,rgba(255,253,249,.94));
-  font-size:9.5px;font-weight:800;line-height:1.2;letter-spacing:-.2px;
+  top:auto;bottom:-11px;left:50%;transform:translateX(-50%);min-width:34px;max-width:96px;
+  padding:0 5px;border-radius:8px;background:var(--rl,rgba(255,253,249,.94));
+  font-size:8px;font-weight:800;line-height:1.15;letter-spacing:-.2px;
   text-align:center;white-space:nowrap;
   box-shadow:0 2px 6px rgba(100,70,35,.2);z-index:6;pointer-events:none;
 }
 .seat .num em{display:inline-block;font-size:8px;font-weight:700;color:#8b7663;margin-left:3px;font-style:normal}
-.seat .rlab{
-  position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 18px);
-  width:max-content;max-width:104px;font-size:10.5px;font-weight:500;line-height:1.22;letter-spacing:-.2px;
-  color:rgba(255,255,255,.95);text-align:center;white-space:normal;word-break:keep-all;
-  text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 5px rgba(0,0,0,.55);
-  z-index:7;pointer-events:none;
-}
-.seat[data-id="4"] .num,.seat[data-id="5"] .num,.seat[data-id="6"] .num{bottom:auto;top:calc(100% + 5px)}
-.seat[data-id="4"] .rlab,.seat[data-id="5"] .rlab,.seat[data-id="6"] .rlab{bottom:auto;top:calc(100% + 22px)}
 .seat.off .num{background:rgba(240,240,240,.96);border-color:#a9a9a9}
-.seat.off .rlab{color:rgba(236,236,236,.92)}
 @media (max-width:430px){
-  .seat .num{font-size:8.5px;max-width:66px;padding:1px 4px}
+  .seat .num{font-size:8px;max-width:66px;padding:0 4px}
   .seat .num em{font-size:7px;margin-left:2px}
-  .seat .rlab{font-size:9px;width:max-content;max-width:72px;line-height:1.15;bottom:calc(100% + 17px)}
-  .seat[data-id="4"] .rlab,.seat[data-id="5"] .rlab,.seat[data-id="6"] .rlab{top:calc(100% + 17px)}
 }
 .sh-head .who b .rn{font-size:.7em}
 .addrow button{min-height:36px}
@@ -1911,15 +1940,16 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
           <div class="zone z1 tap" data-act="zone" data-z="meet" role="button" tabindex="0" aria-label="대회의실 열기"></div>
           <div class="zone z2"></div>
           <div class="zone z3 tap" data-act="zone" data-z="lounge" role="button" tabindex="0" aria-label="휴게 라운지 열기"></div>
-          <span class="zlabel l1 tap" data-act="zone" data-z="meet" role="button" tabindex="0"><i></i>대회의실</span>
+          <span class="zlabel l1 tap" data-act="zone" data-z="meet" role="button" tabindex="0"><i></i>대회의실<em class="zst">· 완료 보고</em></span>
           <span class="zlabel l2"><i></i>본부 데스크</span>
-          <span class="zlabel l3 tap" data-act="zone" data-z="lounge" role="button" tabindex="0"><i></i>휴게 라운지</span>
+          <span class="zlabel l3 tap" data-act="zone" data-z="lounge" role="button" tabindex="0"><i></i>휴게 라운지<em class="zst">· 휴식 중</em></span>
           <div class="scene-bar">
             <button class="motion-btn" id="motionBtn" data-act="motion">모션 ON</button>
           </div>
         </div>
       </div>
-        <p class="hint">캐릭터나 책상을 누르면 그 피클의 자세한 화면이 열려요</p>
+        <div class="rolelist" id="roleList"></div>
+        <p class="hint">캐릭터·목록을 누르면 그 피클의 자세한 화면이 열려요</p>
       </div>
 
       <div class="tampane" id="hpane-routine" hidden>
@@ -2807,15 +2837,16 @@ function taskCountText(pid){
 /* =========================================================
    6) 오피스 씬 — 일곱 자리(0 대장·1 첫째·2 둘째·3 셋째·4 넷째·5 다섯째·6 여섯째)
    ========================================================= */
-/* 캐릭터가 앉는 자리(%) — 일곱 자리 모두 같은 크기 */
+/* 캐릭터가 앉는 자리(%) — 위 줄 4자리(0~3) · 아래 줄 3자리(4~6).
+   머리 위 말풍선이 위 줄과 겹치지 않도록 두 줄 간격을 넓혔습니다 (2026-12-17 B안). */
 var SEAT = {
-  '0': { x: 27.3, y: 39.0, w: 6.2 },
-  '1': { x: 45.6, y: 39.0, w: 6.2 },
-  '2': { x: 63.0, y: 39.2, w: 6.2 },
-  '3': { x: 80.0, y: 39.2, w: 6.2 },
-  '4': { x: 37.2, y: 55.6, w: 6.2 },
-  '5': { x: 57.0, y: 55.6, w: 6.2 },
-  '6': { x: 78.2, y: 55.6, w: 6.2 }
+  '0': { x: 27.3, y: 32.5, w: 6.0 },
+  '1': { x: 45.6, y: 32.5, w: 6.0 },
+  '2': { x: 63.0, y: 32.5, w: 6.0 },
+  '3': { x: 80.0, y: 32.5, w: 6.0 },
+  '4': { x: 37.2, y: 58.7, w: 6.0 },
+  '5': { x: 57.0, y: 58.7, w: 6.0 },
+  '6': { x: 78.2, y: 58.7, w: 6.0 }
 };
 /* 책상 탭 영역(%) — 일곱 책상 모두 같은 크기로 그려져 있음 */
 var DESK = {
@@ -2828,6 +2859,16 @@ var DESK = {
   '6': { x: 68.4, y: 43.2, w: 18.8, h: 13.2 }
 };
 
+/* 구역 자리(%) — 대회의실(왼쪽 아래) · 휴게 라운지(오른쪽 아래).
+   앞에서부터 비어 있는 자리를 씁니다. 뒤쪽 두 자리는 위 줄(책상 아래 줄)이 비었을 때만 씁니다. */
+var ZONE_SLOTS = {
+  done: [ { x: 14, y: 84.3 }, { x: 31, y: 84.3 }, { x: 45, y: 84.3 },
+          { x: 14, y: 59 }, { x: 31, y: 59 }, { x: 45, y: 59 } ],
+  rest: [ { x: 58, y: 84.3 }, { x: 75, y: 84.3 }, { x: 90, y: 84.3 },
+          { x: 58, y: 59 }, { x: 75, y: 59 }, { x: 90, y: 59 } ]
+};
+var ZONE_LIMIT = { done: [4, 47], rest: [51, 96] };   /* 구역 좌우 한계(%) */
+
 function moodOf(pid){
   /* 남은 할 일이 있으면 부지런히, 없으면 느긋하게 — 둘 다 움직입니다 */
   var list = taskList(pid) || [];
@@ -2838,61 +2879,207 @@ function moodOf(pid){
   return left > 0 ? 'work' : 'rest';
 }
 
-/* 그림 위 역할 라벨 — 390px에서 좌우로 겹치지 않게 두 줄로 나뭐 씁니다.
-   줄이 바뀔 때 가운뎃점(·)이 다음 줄 맨 앞에 홀로 떨어지지 않도록, 마지막 항목 앞에서 끊어요.
-   넷째 자리는 옆의 '대회의실' 안내와 부대끼지 않게 띄어쓰기에서 끊어 두 줄로 좁게 놓습니다. */
-function roleLabHTML(p){
-  var role = String((p && p.role) || '');
-  var seg = role.split('·');
-  var hangul = role.replace(/[^가-힣]/g, '').length;
-  var sp = role.indexOf(' ');
-  if(p && p.id === '4' && sp > 0){
-    return esc(role.slice(0, sp)) + '<br>' + esc(role.slice(sp + 1));
+/* ---------- 상태·말풍선 (2026-12-17 캡틴 확정 B안) ----------
+   · rest : 사용량 소진(usageOff) 이거나 남은 할 일이 0개 → 휴게 라운지
+   · done : 최근 30분 안에 완료·반영·확인 보고를 올림 → 대회의실(발표·박수)
+   · work : 그 외 (할 일이 남아 있음) → 책상(타자)            */
+var SCENE_SHORT = {
+  '0': '아침 브리핑', '1': '릴스 작업', '2': '설문 응모', '3': '시트 반영',
+  '4': '체험단 신청', '5': '애니 제작', '6': '체험단 정리'
+};
+var SCENE_ROLE = {
+  '0': '총괄·블로그·브리핑', '1': '인스타·클립·마감점검', '2': '빵꿀잼·트렌드노트·응모',
+  '3': '캡틴 오피스', '4': '체험단 신청·예약', '5': '롱폼·애니·백업',
+  '6': '슈까 블로그(carpe1717) · 체험단 선정·정리'
+};
+var SCENE_DONE_WINDOW = 30 * 60000;   /* 최근 30분 */
+var SCENE_DONE_RE = /완료|반영|확인|등재|배포|정리/;
+
+function sceneReportAt(s){
+  var m = String(s == null ? '' : s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  if(!m) return null;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], (+m[4] || 0) - 9, +m[5] || 0, 0);
+}
+function sceneLatestReport(pid){
+  var best = null;
+  (state.reports || []).forEach(function(r){
+    if(!r || String(r.pid) !== String(pid)) return;
+    var t = sceneReportAt(r.at);
+    if(t === null) return;
+    if(!best || t > best.t) best = { t:t, at:r.at, text:String(r.text || r.full || '') };
+  });
+  return best;
+}
+function sceneStateOf(pid){
+  var p = person(pid);
+  if(!p) return 'work';
+  if(usageOff(p)) return 'rest';
+  var list = taskList(pid) || [], left = 0;
+  for(var i=0;i<list.length;i++){ if(list[i].status !== 'done') left++; }
+  if(!left) return 'rest';
+  var r = sceneLatestReport(pid);
+  if(r && (Date.now() - r.t) <= SCENE_DONE_WINDOW && SCENE_DONE_RE.test(r.text)) return 'done';
+  return 'work';
+}
+function sceneBubbleText(pid, st){
+  st = st || sceneStateOf(pid);
+  if(st === 'rest') return '☕ 휴식 중';
+  if(st === 'done'){
+    var r = sceneLatestReport(pid);
+    var t = r ? kstHM(new Date(r.t)) : '';
+    return (t ? t + ' ' : '') + '완료';
   }
-  if(hangul >= 8 && seg.length >= 3){
-    return esc(seg.slice(0, -1).join('·')) + '<br>' + esc(seg[seg.length - 1]);
+  return (SCENE_SHORT[pid] || '업무') + ' 중';
+}
+function sceneGestureOf(pid, st){
+  var n = +pid || 0;
+  if(st === 'rest') return (n % 2) ? 'rest' : 'coffee';
+  if(st === 'done') return (n % 2) ? 'clap' : 'present';
+  return 'typing';
+}
+
+/* ---------- 미니 몸통 SVG + 제스처 4종 (타자 · 발표/포인터 · 박수 · 커피/쉼) ---------- */
+function sceneBodySVG(p, g){
+  var c = p.c, rc = p.rc || p.c;
+  var sleeve = c, pants = '#6d5945', skin = '#f7d9b6';
+  function hand(x, y, r){
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 1.8) + '" fill="' + skin + '" stroke="rgba(120,80,40,.35)" stroke-width=".35"/>';
   }
-  return esc(role).replace(/·/g, '·\u2060');
+  var arms = '';
+  if(g === 'typing'){
+    arms = '<path d="M9.6 5.2 Q5.4 8.6 7.2 11.8 L11.2 12.6" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'
+         + '<path d="M20.4 5.2 Q24.6 8.6 22.8 11.8 L18.8 12.6" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'
+         + hand(12.4, 12.9) + hand(17.6, 12.9)
+         + '<rect x="8.0" y="13.3" width="14.0" height="2.9" rx="1.1" fill="#fff8ea" stroke="#c4ad88" stroke-width=".55"/>'
+         + '<path d="M10.4 14.1 h1.2 M12.6 14.1 h1.2 M14.8 14.1 h1.2 M17 14.1 h1.2" stroke="#d8c6a8" stroke-width=".5" stroke-linecap="round"/>';
+  } else if(g === 'present'){
+    arms = '<path d="M9.6 5.2 Q6.4 8.8 6.4 12.6" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
+         + '<path d="M20.4 5.2 Q24.4 2.6 25.6 -1.6" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
+         + hand(6.4, 12.9) + hand(25.7, -1.9)
+         + '<path d="M26.4 -2.2 L30.6 -7.0" stroke="#8a6a4f" stroke-width="1.2" stroke-linecap="round"/>';
+  } else if(g === 'clap'){
+    arms = '<path d="M9.6 5.2 Q11 9.4 13.4 10.0" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
+         + '<path d="M20.4 5.2 Q19 9.4 16.6 10.0" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
+         + hand(14.0, 10.4, 1.9) + hand(16.0, 10.4, 1.9)
+         + '<path d="M12.4 7.4 l-1.6 -1.1 M17.6 7.4 l1.6 -1.1" stroke="#c9a877" stroke-width=".7" stroke-linecap="round"/>';
+  } else if(g === 'coffee'){
+    arms = '<path d="M9.6 5.2 Q6.6 9.8 6.6 13.2" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
+         + '<path d="M20.4 5.2 Q24.8 8.8 25.0 5.0" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
+         + hand(6.6, 13.6) + hand(25.2, 4.4)
+         + '<rect x="23.3" y="0.2" width="3.8" height="4.0" rx="1.2" fill="#fffdf8" stroke="#b99c78" stroke-width=".55"/>'
+         + '<path d="M27.1 1.2 h0.9 a1 1 0 0 1 0 2 h-0.9" fill="none" stroke="#b99c78" stroke-width=".5"/>'
+         + '<path d="M24.9 -0.7 Q24.2 -1.9 25.0 -2.8 M26.2 -0.7 Q25.6 -1.8 26.3 -2.6" fill="none" stroke="#c9b395" stroke-width=".5" stroke-linecap="round"/>';
+  } else {
+    arms = '<path d="M9.6 5.2 Q6.8 9.8 6.6 13.2" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
+         + '<path d="M20.4 5.2 Q23.2 9.8 23.4 13.2" fill="none" stroke="' + sleeve + '" stroke-width="3.4" stroke-linecap="round"/>'
+         + hand(6.6, 13.6) + hand(23.4, 13.6);
+  }
+  return '<svg viewBox="0 0 30 22" aria-hidden="true">'
+    + '<ellipse cx="15" cy="21.3" rx="9" ry="1.5" fill="rgba(80,50,20,.16)"/>'
+    + '<rect x="10.8" y="14" width="3.7" height="7.2" rx="1.6" fill="' + pants + '"/>'
+    + '<rect x="15.5" y="14" width="3.7" height="7.2" rx="1.6" fill="' + pants + '"/>'
+    + '<ellipse cx="12.4" cy="21.0" rx="2.4" ry="1.3" fill="#4b3a2a"/>'
+    + '<ellipse cx="17.6" cy="21.0" rx="2.4" ry="1.3" fill="#4b3a2a"/>'
+    + '<rect x="8.4" y="2.2" width="13.2" height="13.2" rx="4.4" fill="' + c + '" stroke="rgba(90,60,35,.28)" stroke-width=".55"/>'
+    + '<circle cx="15" cy="7.6" r="2" fill="' + rc + '" opacity=".9"/>'
+    + arms + '</svg>';
 }
 
 function critterHTML(p){
   var delay = p.id === '0' ? 0 : p.id === '1' ? .7 : p.id === '2' ? .25
             : p.id === '3' ? 1.1 : p.id === '4' ? 1.6 : p.id === '5' ? .8 : 1.3;
+  var st = SCENE_ST[p.id] || 'work';
+  var g = sceneGestureOf(p.id, st);
   return ''
-    + '<span class="rlab" style="--rc:' + (p.rc || p.c) + '">' + roleLabHTML(p) + '</span>'
-    + '<span class="num" style="--c:' + p.c + ';--rc:' + (p.rc || p.c) + ';--rl:' + (p.rl || 'rgba(255,253,249,.94)') + '" title="' + esc(nameRoleText(p)) + '">' + p.name + '</span>'
-    + '<span class="cwrap" style="--delay:' + delay + 's">'
-    +   '<span class="cshadow"></span>'
-    +   '<span class="critter">'
-    +     '<span class="body sm blob" style="--c:' + p.c + ';--cl:' + p.cl + ';--cd:' + p.cd + '">'
-    +       '<span class="eye l"></span><span class="eye r"></span>'
-    +       '<span class="blush l"></span><span class="blush r"></span>'
-    +       '<span class="mouth"></span>'
+    + '<span class="bub st-' + st + '">' + esc(SCENE_BUB[p.id] || sceneBubbleText(p.id, st)) + '</span>'
+    + '<span class="fig">'
+    +   '<span class="fhead">'
+    +     '<span class="cwrap" style="--delay:' + delay + 's">'
+    +       '<span class="cshadow"></span>'
+    +       '<span class="critter">'
+    +         '<span class="body sm blob" style="--c:' + p.c + ';--cl:' + p.cl + ';--cd:' + p.cd + '">'
+    +           '<span class="eye l"></span><span class="eye r"></span>'
+    +           '<span class="blush l"></span><span class="blush r"></span>'
+    +           '<span class="mouth"></span>'
+    +         '</span>'
+    +       '</span>'
     +     '</span>'
     +   '</span>'
+    +   '<span class="fbody">' + sceneBodySVG(p, g) + (g === 'rest' ? '<span class="fzzz">z z</span>' : '') + '</span>'
     + '</span>'
+    + '<span class="num" style="--c:' + p.c + ';--rc:' + (p.rc || p.c) + ';--rl:' + (p.rl || 'rgba(255,253,249,.94)') + '" title="' + esc(nameRoleText(p)) + '">' + p.name + '</span>'
 ;
 }
 
+/* ---------- 자리 배치 — 상태 구역 안에서 서로 겹치지 않는 자리를 고릅니다 ---------- */
+var SCENE_ST = {};    /* pid → work|done|rest */
+var SCENE_BUB = {};   /* pid → 말풍선 글자 */
+var SCENE_POS = {};   /* pid → {x,y} */
+/* 말풍선·몸통·이름표가 차지하는 크기(px) — 겹침 판정에 씁니다 */
+var SCENE_BOX = { bubW: 58, bubH: 15.7, figH: 29, badge: 11, gap: 2 };
+var SCENE_BUBW = { work: 58, done: 46, rest: 44 };   /* 상태별 말풍선 최대 폭(px) */
+
+function sceneSize(){
+  var el = document.getElementById('scene');
+  if(!el) return { w: 344, h: 229.3 };
+  var r = el.getBoundingClientRect();
+  return { w: r.width || 344, h: r.height || 229.3 };
+}
+function sceneBoxAt(x, y, st){
+  var s = sceneSize(), B = SCENE_BOX;
+  var bw = SCENE_BUBW[st] || B.bubW;
+  var cx = x / 100 * s.w, fy = y / 100 * s.h;
+  return { l: cx - bw / 2, r: cx + bw / 2, t: fy - B.figH - B.gap - B.bubH, b: fy + B.badge };
+}
+function sceneBoxHit(a, b){
+  return !(a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1);
+}
+function scenePlaceAll(){
+  var placed = [];        /* 이미 놓은 자리의 박스 */
+  var out = {};
+  /* 1) 책상(work) — 각자 제자리, 겹침 판정 없이 먼저 놓습니다 */
+  PEOPLE.forEach(function(p){
+    var st = SCENE_ST[p.id] = sceneStateOf(p.id);
+    SCENE_BUB[p.id] = sceneBubbleText(p.id, st);
+    if(st !== 'work') return;
+    var s = SEAT[p.id];
+    if(!s) return;
+    out[p.id] = { x: s.x, y: s.y };
+    placed.push(sceneBoxAt(s.x, s.y, 'work'));
+  });
+  /* 2) 대회의실·휴게 라운지 — 앞자리부터, 이미 놓인 자리와 겹치지 않는 곳으로 */
+  ['done', 'rest'].forEach(function(st){
+    var slots = ZONE_SLOTS[st] || [];
+    PEOPLE.forEach(function(p){
+      if(SCENE_ST[p.id] !== st) return;
+      var pick = null, fallback = null, fallbackHit = 1e9;
+      for(var i = 0; i < slots.length; i++){
+        var sl = slots[i];
+        if(sl.x < ZONE_LIMIT[st][0] || sl.x > ZONE_LIMIT[st][1]) continue;
+        var bx = sceneBoxAt(sl.x, sl.y, st);
+        var free = true, hit = 0;
+        for(var j = 0; j < placed.length; j++){
+          if(sceneBoxHit(bx, placed[j])){ free = false; hit++; }
+        }
+        if(free && !pick){ pick = sl; break; }
+        if(!pick && hit < fallbackHit){ fallbackHit = hit; fallback = sl; }
+      }
+      var use = pick || fallback || slots[0] || { x: 50, y: 80 };
+      out[p.id] = { x: use.x, y: use.y };
+      placed.push(sceneBoxAt(use.x, use.y, st));
+    });
+  });
+  SCENE_POS = out;
+  return out;
+}
+
 /* =========================================================
-   사무실 산책 — 모션 ON일 때 피클 캐릭터가 책상·통로·대회의실·휴게 라운지를
-   오가며 걷습니다 (2026-12-17 캡틴 요청).
-   · 이동은 .seat 의 left/top + CSS transition (도착하면 잠시 쉬었다 다음 곳으로)
-   · 모션 OFF면 타이머를 멈추고 제자리(SEAT)로 돌아갑니다
-   · 서로 겹치지 않게 다른 피클 위치와 가까운 지점은 피해서 고릅니다
+   사무실 산책 — 모션 ON일 때 한 번에 한 명만, 자기 상태 구역 안에서
+   아주 짧게 자리만 옮깁니다 (2026-12-17 캡틴 "너무 활발하게 움직이지 마").
+   · 쉬는 시간 6~12초 · 이동 2.4~3.8초 · 한 번에 1명 · 흔들림 아주 약하게
+   · 말풍선·이름표가 겹칠 자리면 움직이지 않습니다
    ========================================================= */
-var SCENE_WALK_POINTS = [
-  /* 본부 데스크 앞뒤 (위쪽 책상 줄) */
-  { x:30, y:37 }, { x:48, y:37 }, { x:66, y:37 }, { x:83, y:37 },
-  { x:32, y:56 }, { x:50, y:57 }, { x:68, y:57 }, { x:84, y:56 },
-  /* 통로 */
-  { x:16, y:60 }, { x:40, y:60 }, { x:60, y:60 }, { x:88, y:60 },
-  /* 대회의실 (아래 왼쪽 z1) */
-  { x:12, y:72 }, { x:20, y:82 }, { x:30, y:86 }, { x:40, y:80 }, { x:24, y:74 }, { x:44, y:70 },
-  /* 휴게 라운지 (아래 오른쪽 z3) */
-  { x:56, y:72 }, { x:64, y:82 }, { x:74, y:88 }, { x:84, y:80 }, { x:90, y:70 }, { x:70, y:70 }, { x:58, y:88 }
-];
-var sceneWalk = { on:false, seats:{}, pos:{}, timers:{} };
+var sceneWalk = { on:false, seats:{}, timers:{} };
 function sceneWalkClear(){
   Object.keys(sceneWalk.timers).forEach(function(k){ clearTimeout(sceneWalk.timers[k]); });
   sceneWalk.timers = {};
@@ -2903,12 +3090,10 @@ function sceneWalkPlace(pid, x, y, dur){
   if(dur) seat.style.transition = 'left ' + dur + 'ms cubic-bezier(.37,0,.3,1), top ' + dur + 'ms cubic-bezier(.37,0,.3,1)';
   seat.style.left = x + '%';
   seat.style.top = y + '%';
-  sceneWalk.pos[pid] = { x:x, y:y };
 }
 function sceneWalkReset(){
   sceneWalkClear();
   sceneWalk.seats = {};
-  sceneWalk.pos = {};
   var scene = document.getElementById('scene');
   if(!scene) return;
   Array.prototype.slice.call(scene.querySelectorAll('.seat')).forEach(function(seat){
@@ -2917,56 +3102,66 @@ function sceneWalkReset(){
     sceneWalk.seats[pid] = seat;
     seat.classList.remove('walking');
     seat.style.transition = '';
-    var s = SEAT[pid];
-    if(s){ seat.style.left = s.x + '%'; seat.style.top = s.y + '%'; sceneWalk.pos[pid] = { x:s.x, y:s.y }; }
+    var s = SCENE_POS[pid];
+    if(s){ seat.style.left = s.x + '%'; seat.style.top = s.y + '%'; }
   });
   sceneWalk.on = !!state.motion;
-  if(sceneWalk.on) sceneWalkScheduleAll();
+  if(sceneWalk.on) sceneWalkKick(6000 + Math.random() * 5000);
 }
-function sceneWalkPickTarget(pid){
-  var cur = sceneWalk.pos[pid] || { x:50, y:50 };
-  var others = Object.keys(sceneWalk.pos).filter(function(k){ return k !== pid; }).map(function(k){ return sceneWalk.pos[k]; });
-  var cands = SCENE_WALK_POINTS.filter(function(p){
-    var d = Math.abs(p.x - cur.x) + Math.abs(p.y - cur.y) * 1.4;
-    if(d < 14) return false;
-    for(var i=0;i<others.length;i++){
-      var o = others[i];
-      var dd = Math.abs(p.x - o.x) + Math.abs(p.y - o.y) * 1.4;
-      if(dd < 13) return false;
-    }
-    return p.x >= 10 && p.x <= 90 && p.y >= 33 && p.y <= 89;
-  });
-  if(!cands.length) cands = SCENE_WALK_POINTS;
-  return cands[Math.floor(Math.random() * cands.length)];
-}
-function sceneWalkStep(pid){
+function sceneWalkKick(ms){
   if(!sceneWalk.on || !state.motion) return;
-  var seat = sceneWalk.seats[pid];
-  if(!seat || !SEAT[pid]) return;
-  var cur = sceneWalk.pos[pid] || { x:SEAT[pid].x, y:SEAT[pid].y };
-  var t = sceneWalkPickTarget(pid);
-  var dx = t.x - cur.x, dy = (t.y - cur.y) * 1.35;
-  var dist = Math.sqrt(dx * dx + dy * dy);
-  var dur = Math.max(1100, Math.min(2800, Math.round(dist * 42)));
-  seat.classList.add('walking');
-  sceneWalkPlace(pid, t.x, t.y, dur);
-  sceneWalk.timers['m' + pid] = setTimeout(function(){
-    seat.classList.remove('walking');
-    if(!sceneWalk.on || !state.motion) return;
-    var wait = 700 + Math.floor(Math.random() * 2200);
-    sceneWalk.timers['w' + pid] = setTimeout(function(){ sceneWalkStep(pid); }, wait);
-  }, dur + 70);
+  sceneWalk.timers.t = setTimeout(sceneWalkTick, Math.max(800, ms));
 }
-function sceneWalkScheduleAll(){
-  Object.keys(sceneWalk.seats).forEach(function(pid, i){
-    var delay = 500 + i * 420 + Math.floor(Math.random() * 450);
-    sceneWalk.timers['s' + pid] = setTimeout(function(){ sceneWalkStep(pid); }, delay);
+function sceneWalkTick(){
+  if(!sceneWalk.on || !state.motion) return;
+  var ids = Object.keys(sceneWalk.seats).filter(function(pid){
+    return SCENE_ST[pid] && SCENE_ST[pid] !== 'work' && SCENE_POS[pid];
   });
+  /* 순서를 섞어 한 번에 한 명씩만 */
+  for(var i = ids.length - 1; i > 0; i--){ var k = Math.floor(Math.random() * (i + 1)); var t = ids[i]; ids[i] = ids[k]; ids[k] = t; }
+  for(var n = 0; n < ids.length; n++){
+    var pid = ids[n], base = SCENE_POS[pid], st = SCENE_ST[pid];
+    var lim = ZONE_LIMIT[st] || [10, 90];
+    var dx = (Math.random() < .5 ? -1 : 1) * (1.2 + Math.random() * 2.2);
+    var dy = (Math.random() - .5) * 1.6;
+    var tx = Math.round((base.x + dx) * 10) / 10, ty = Math.round((base.y + dy) * 10) / 10;
+    if(tx < lim[0] || tx > lim[1]) continue;
+    var box = sceneBoxAt(tx, ty, st), bad = false;
+    Object.keys(SCENE_POS).forEach(function(o){
+      if(o === pid || bad) return;
+      var op = SCENE_POS[o];
+      if(!op) return;
+      /* 내가 지금 있는 자리는 빼고 비교 */
+      if(sceneBoxHit(box, sceneBoxAt(op.x, op.y, SCENE_ST[o]))) bad = true;
+    });
+    if(bad) continue;
+    var seat = sceneWalk.seats[pid];
+    if(!seat) continue;
+    var dur = 2400 + Math.round(Math.random() * 1400);
+    seat.classList.add('walking');
+    sceneWalkPlace(pid, tx, ty, dur);
+    SCENE_POS[pid] = { x: tx, y: ty };
+    sceneWalk.timers.m = setTimeout(function(){
+      seat.classList.remove('walking');
+      if(!sceneWalk.on || !state.motion) return;
+      /* 잠시 뒤 제자리로 돌아옵니다 */
+      var back = sceneWalk.seats[pid];
+      sceneWalk.timers.b = setTimeout(function(){
+        if(!sceneWalk.on || !state.motion || !back) return;
+        var b = SCENE_BASE_POS[pid];
+        if(b){ back.style.transition = 'left 3.2s cubic-bezier(.37,0,.3,1), top 3.2s cubic-bezier(.37,0,.3,1)'; back.style.left = b.x + '%'; back.style.top = b.y + '%'; SCENE_POS[pid] = { x:b.x, y:b.y }; }
+      }, 6000 + Math.random() * 4000);
+      sceneWalkKick(6000 + Math.random() * 6000);
+    }, dur + 80);
+    return;   /* 한 번에 한 명만 */
+  }
+  sceneWalkKick(6000 + Math.random() * 6000);
 }
+var SCENE_BASE_POS = {};
 function sceneWalkSet(on){
   if(on && !sceneWalk.on && Object.keys(sceneWalk.seats).length){
     sceneWalk.on = true;
-    sceneWalkScheduleAll();
+    sceneWalkKick(3000);
   } else if(!on){
     sceneWalk.on = false;
     sceneWalkClear();
@@ -2975,8 +3170,8 @@ function sceneWalkSet(on){
       if(!seat) return;
       seat.classList.remove('walking');
       seat.style.transition = 'left .5s ease, top .5s ease';
-      var s = SEAT[pid];
-      if(s){ seat.style.left = s.x + '%'; seat.style.top = s.y + '%'; sceneWalk.pos[pid] = { x:s.x, y:s.y }; }
+      var s = SCENE_BASE_POS[pid] || SCENE_POS[pid];
+      if(s){ seat.style.left = s.x + '%'; seat.style.top = s.y + '%'; SCENE_POS[pid] = { x:s.x, y:s.y }; }
       setTimeout(function(){ if(!sceneWalk.on) seat.style.transition = ''; }, 650);
     });
   }
@@ -2987,6 +3182,10 @@ function renderScene(){
   var old = $$('.hot, .seat, .prop', scene);
   for(var i=0;i<old.length;i++){ old[i].parentNode.removeChild(old[i]); }
   scene.className = 'scene' + (state.motion ? '' : ' motion-off');
+
+  scenePlaceAll();                     /* 상태 → 구역 자리 (겹침 없이) */
+  SCENE_BASE_POS = {};
+  PEOPLE.forEach(function(p){ if(SCENE_POS[p.id]) SCENE_BASE_POS[p.id] = { x: SCENE_POS[p.id].x, y: SCENE_POS[p.id].y }; });
 
   PEOPLE.forEach(function(p){
     var d = DESK[p.id];
@@ -3004,16 +3203,16 @@ function renderScene(){
 
     }
 
-    var s = SEAT[p.id];
+    var s = SCENE_POS[p.id];
     if(s){
-      if(p.rc){
+      if(p.rc && SCENE_ST[p.id] === 'work'){
         var mat = document.createElement('span');
         mat.className = 'seatmat';
         mat.style.setProperty('--rc', p.rc);
         mat.style.left = s.x + '%';
         mat.style.top = (s.y + 0.6) + '%';
-        mat.style.width = (s.w * 2.1) + '%';
-        mat.style.height = (s.w * 0.72) + '%';
+        mat.style.width = (SEAT[p.id].w * 2.1) + '%';
+        mat.style.height = (SEAT[p.id].w * 0.72) + '%';
         scene.appendChild(mat);
       }
       var seat = document.createElement('button');
@@ -3022,15 +3221,27 @@ function renderScene(){
       seat.setAttribute('data-id', p.id);
       seat.setAttribute('aria-label', nameRoleText(p) + ' ' + p.handle + ' 열기');
       seat.setAttribute('data-pid', p.id);
+      seat.setAttribute('data-st', SCENE_ST[p.id]);
       seat.style.left = s.x + '%';
       seat.style.top = s.y + '%';
-      seat.style.setProperty('--w', s.w + '%');
+      seat.style.setProperty('--w', SEAT[p.id].w + '%');
       seat.innerHTML = critterHTML(p);
       scene.appendChild(seat);
     }
   });
   USAGE.sceneSig = usageSceneSig();
   sceneWalkReset();
+}
+
+/* 그림 아래 — 7명 주된 업무 2열 카드 (2026-12-17 B안) */
+function renderRoleList(){
+  var box = document.getElementById('roleList');
+  if(!box) return;
+  box.innerHTML = PEOPLE.map(function(p){
+    var r = SCENE_ROLE[p.id] || p.role || '';
+    return '<button class="rolecard" type="button" data-act="open" data-id="' + p.id + '" style="--rc:' + (p.rc || p.c) + '" aria-label="' + esc(p.name + ' ' + r) + ' 자세히 보기">'
+      + '<i></i><b>' + esc(p.name) + '</b><span>' + esc(r) + '</span></button>';
+  }).join('');
 }
 
 /* =========================================================
@@ -7481,7 +7692,8 @@ function usageStampSet(){
 
 function usageSceneSig(){
   return PEOPLE.map(function(p){
-    return p.id + ':' + (usageOff(p) ? '0' : '1') + ':' + moodOf(p.id);
+    var st = sceneStateOf(p.id);
+    return p.id + ':' + (usageOff(p) ? '0' : '1') + ':' + moodOf(p.id) + ':' + st + ':' + sceneBubbleText(p.id, st);
   }).join('|');
 }
 
@@ -7745,6 +7957,7 @@ function boot(){
   $('#motionBtn').classList.toggle('off', !state.motion);
 
   renderScene();
+  renderRoleList();
   renderChannels();
   renderChStat();
   uploadInit();
