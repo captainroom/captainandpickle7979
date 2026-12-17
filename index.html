@@ -1864,6 +1864,34 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-home .tamseg{margin:0 0 10px}
 #view-home .tampane .sec:first-child{margin-top:0}
 
+/* ===== 🔎 검색 노출 · 블로그 지수 (2026-12-17 · 시트 `채널지수` gviz) ===== */
+#view-ch .bidx{margin:13px 0 0}
+#view-ch .bidx-h{display:flex;align-items:center;gap:6px;margin:0 4px 7px}
+#view-ch .bidx-h b{font-size:12.5px;font-weight:900;color:var(--ink);letter-spacing:-.4px}
+#view-ch .bidx-badge{margin-left:auto;font-size:9.5px;font-weight:800;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:1px 8px;letter-spacing:-.2px;white-space:nowrap;text-decoration:none}
+#view-ch .bidx-card{padding:2px 12px 6px;display:block}
+#view-ch .bidx-r{padding:8px 0 7px}
+#view-ch .bidx-r+.bidx-r{border-top:1px dashed var(--line2)}
+#view-ch .bidx-t{display:flex;align-items:center;gap:5px;min-width:0}
+#view-ch .bidx-n{display:inline-flex;align-items:center;gap:4px;flex:none}
+#view-ch .bidx-dot{width:7px;height:7px;border-radius:50%;display:block}
+#view-ch .bidx-n b{font-size:12.5px;font-weight:900;letter-spacing:-.4px;color:var(--ink);white-space:nowrap}
+#view-ch .bidx-s{font-size:9px;font-weight:700;color:var(--sub);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#view-ch .bidx-v{margin-left:auto;flex:none;font-size:9.5px;font-weight:900;border-radius:999px;padding:2px 8px;letter-spacing:-.2px;white-space:nowrap}
+#view-ch .bidx-v.bad{color:#a05f2c;background:#fdf2e5;border:1px solid #f0ddc4}
+#view-ch .bidx-v.good{color:#2f7a55;background:#eaf5ee;border:1px solid #cde6d8}
+#view-ch .bidx-v.soso{color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1}
+#view-ch .bidx-big{display:block;margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-ch .bidx-k{font-size:17px;font-weight:900;letter-spacing:-.7px;line-height:1.2}
+#view-ch .bidx-ok{color:#2f7a55}
+#view-ch .bidx-miss{color:#a05f2c}
+#view-ch .bidx-cells{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:6px 0 0}
+#view-ch .bidx-c{flex:0 0 auto;display:inline-block;font-size:9.5px;font-weight:800;color:var(--ink2);background:#fbf6ee;border:1px solid var(--line);border-radius:7px;padding:2px 6px 3px;letter-spacing:-.3px;white-space:nowrap;line-height:1.35}
+#view-ch .bidx-ck{font-size:8.5px;font-weight:800;color:var(--sub);margin-right:2px}
+#view-ch .bidx-f{display:block;margin:5px 0 0;font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-ch .bidx-fsep{color:#d8c9b4;margin:0 4px}
+#view-ch .bidx-hint{margin:6px 4px 0;font-size:8.5px;line-height:1.45;font-weight:700;color:#b3a493;letter-spacing:-.15px}
+
 /* ===== 내 채널 서브탭 — 채널별 상세 (2026-12-17 캡틴 지시) ===== */
 #view-ch .chd-head{display:flex;align-items:baseline;gap:6px;margin:0 4px 8px}
 #view-ch .chd-head b{font-size:14.5px;font-weight:900;letter-spacing:-.5px;color:var(--ink);white-space:nowrap}
@@ -2338,6 +2366,8 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
           <div class="card channels" id="channels"></div>
           <p class="chsec-hint">눌러서 바로 열기 · ✓ 누르면 올린 시각 표시</p>
         </div>
+        <!-- 🔎 검색 노출 · 블로그 지수 — 시트 `채널지수` gviz 실시간 · 저장본 폴백 (2026-12-17) -->
+        <div class="bidx" id="bidxAll"></div>
         <!-- 📈 채널 현황 — 2026-12-16 캡틴 확정 A안 (한 카드에 3채널) -->
         <div class="chstat" id="chStat">
           <div class="chs-h"><b>📈 채널 현황</b><span class="chs-badge" id="chsWeek">지난주</span></div>
@@ -3712,6 +3742,126 @@ function chDetailInfo(id){
     ['구독자', '비공개 (유튜브 공개 페이지에 표시되지 않음)']
   ];
 }
+/* ---------- 🔎 검색 노출 · 블로그 지수 (2026-12-17) ----------
+   · 원본: 공용 시트 `채널지수` 탭(gviz 실시간) — 스케줄 액션이 웨어이즈포스트 조회값을 쌓습니다.
+   · 시트를 못 읽으면 아래 스냅샷(2026-12-17 17:20 실측)을 그대로 보여 줍니다. */
+var BLOG_IDX = {
+  gid: '944818932',
+  head: '확인시각',
+  load: '',        /* '', 'busy', 'ok', 'err' */
+  lastOk: 0,
+  rows: null,
+  snap: [
+    { at:'2026-12-17 17:20', name:'진심스완', handle:'mioswan_', verdict:'Bad',  shown:'0/50', miss:'50/50', level:'1', nb:'45', today:'11', avg:'10', total:'8891', range:'11/25~12/17 (5페이지)', pidx:'미측정', snap:1 },
+    { at:'2026-12-17 17:20', name:'슈까',     handle:'carpe1717', verdict:'Good', shown:'5/5',  miss:'-',     level:'1', nb:'1',  today:'5',  avg:'-',  total:'116',  range:'12/07~12/17',            pidx:'0.82~1.00', snap:1 }
+  ]
+};
+var BI_HANDLE = { swan:'mioswan_', shukka:'carpe1717' };
+var BI_EMOJI  = { mioswan_:'🦢', carpe1717:'🧁' };
+var BI_DOT    = { mioswan_:'#8ed4b8', carpe1717:'#bfa9e3' };
+
+function biNum(v){
+  var s = String(v == null ? '' : v).trim();
+  return /^\d{4,}$/.test(s) ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s;
+}
+function biFromRow(r){
+  if(!r || !r[2]) return null;
+  var h = String(r[2]).trim();
+  if(!h) return null;
+  return { at:String(r[0]||'').trim(), name:String(r[1]||'').trim() || h, handle:h,
+           verdict:String(r[3]||'').trim(), shown:String(r[4]||'').trim(), miss:String(r[5]||'').trim(),
+           level:String(r[6]||'').trim(), nb:String(r[7]||'').trim(), today:String(r[8]||'').trim(),
+           avg:String(r[9]||'').trim(), total:String(r[10]||'').trim(), range:String(r[11]||'').trim(),
+           pidx:String(r[12]||'').trim() };
+}
+function biList(handles){
+  var want = (handles && handles.length) ? handles : ['mioswan_','carpe1717'];
+  var map = {};
+  (BLOG_IDX.rows || []).forEach(function(r){
+    var cur = map[r.handle];
+    if(!cur || String(r.at) >= String(cur.at)) map[r.handle] = r;
+  });
+  return want.map(function(h){
+    if(map[h]) return map[h];
+    for(var i=0;i<BLOG_IDX.snap.length;i++) if(BLOG_IDX.snap[i].handle === h) return BLOG_IDX.snap[i];
+    return null;
+  }).filter(function(x){ return !!x; });
+}
+function biBadgeAt(list){
+  var at = '';
+  list.forEach(function(b){ if(String(b.at) > String(at)) at = b.at; });
+  if(!at) at = BLOG_IDX.snap[0].at;
+  var m = at.match(/^\d{4}-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
+  return m ? (m[1] + '/' + m[2] + ' ' + m[3]) : at;
+}
+function biRowHTML(b){
+  var h = b.handle, v = String(b.verdict || '').toLowerCase();
+  var cls = (v === 'good') ? 'good' : (v === 'bad' ? 'bad' : 'soso');
+  var big;
+  if(v === 'bad' && b.miss && b.miss !== '-'){
+    big = '<b class="bidx-k bidx-miss">누락 ' + chStatEsc(b.miss) + '</b>';
+  } else if(v === 'good'){
+    big = '<b class="bidx-k bidx-ok">✓ 노출 정상 (' + chStatEsc(b.shown || '-') + ')</b>';
+  } else {
+    big = '<b class="bidx-k">노출 ' + chStatEsc(b.shown || '-') + '</b>';
+  }
+  var cells = '';
+  if(b.level) cells += '<span class="bidx-c"><span class="bidx-ck">지수</span>Level ' + chStatEsc(b.level) + '</span>';
+  if(b.nb && b.nb !== '-') cells += '<span class="bidx-c"><span class="bidx-ck">이웃</span>' + chStatEsc(biNum(b.nb)) + '명</span>';
+  if(b.today && b.today !== '-') cells += '<span class="bidx-c"><span class="bidx-ck">오늘</span>' + chStatEsc(biNum(b.today)) + '명</span>';
+  if(b.total && b.total !== '-') cells += '<span class="bidx-c"><span class="bidx-ck">누적</span>' + chStatEsc(biNum(b.total)) + '명</span>';
+  var foot = [];
+  if(b.range) foot.push('조회 ' + b.range);
+  if(b.pidx) foot.push('글별 지수 ' + b.pidx);
+  return '<div class="bidx-r" data-bi="' + chStatEsc(h) + '">'
+    + '<div class="bidx-t"><span class="bidx-n"><i class="bidx-dot" style="background:' + chStatEsc(BI_DOT[h] || '#c9bce9') + '"></i><b>'
+    + chStatEsc((BI_EMOJI[h] ? BI_EMOJI[h] + ' ' : '') + (b.name || h)) + '</b></span>'
+    + '<span class="bidx-s">@' + chStatEsc(h) + ' · 블로그</span>'
+    + '<span class="bidx-v ' + cls + '">' + chStatEsc(b.verdict || '—') + '</span></div>'
+    + '<span class="bidx-big">' + big + '</span>'
+    + (cells ? '<div class="bidx-cells">' + cells + '</div>' : '')
+    + (foot.length ? '<span class="bidx-f">' + foot.map(chStatEsc).join('<span class="bidx-fsep">·</span>') + '</span>' : '')
+    + '</div>';
+}
+function biSectionHTML(handles){
+  var list = biList(handles);
+  if(!list.length) return '';
+  var badge = '웨어이즈포스트 · ' + biBadgeAt(list) + ' 조회 ↗';
+  return '<div class="bidx-h"><b>🔎 검색 노출 · 블로그 지수</b>'
+    + '<a class="bidx-badge" href="https://whereispost.com/" target="_blank" rel="noopener noreferrer">' + chStatEsc(badge) + '</a></div>'
+    + '<div class="card bidx-card">' + list.map(biRowHTML).join('') + '</div>'
+    + '<p class="bidx-hint">네이버 공식 지수가 아니라 외부 도구(웨어이즈포스트) 조회 시점 기준이에요 · 누락 = 당시 검색에서 안 보임(영구 제외 아님)</p>';
+}
+function biDetailSecHTML(id){
+  var h = BI_HANDLE[id];
+  if(!h) return '';
+  var inner = biSectionHTML([h]);
+  return inner ? ('<div class="chd-sec"><div class="bidx" style="margin:0">' + inner + '</div></div>') : '';
+}
+function renderBlogIdx(){
+  var el = document.getElementById('bidxAll');
+  if(!el) return;
+  el.innerHTML = biSectionHTML(null);
+  el.setAttribute('data-bi-src', BLOG_IDX.load === 'ok' ? 'live' : (BLOG_IDX.load === 'err' ? 'snap-fallback' : 'snap'));
+}
+function loadBlogIdx(force){
+  if(BLOG_IDX.load === 'busy') return;
+  var now = +new Date();
+  if(!force && BLOG_IDX.lastOk && (now - BLOG_IDX.lastOk) < 5*60*1000) return;
+  BLOG_IDX.load = 'busy';
+  gvizLoad(BLOG_IDX.gid, BLOG_IDX.head, function(rows){
+    var list = [];
+    rows.forEach(function(r){ var b = biFromRow(r); if(b) list.push(b); });
+    if(list.length){ BLOG_IDX.rows = list; BLOG_IDX.load = 'ok'; BLOG_IDX.lastOk = +new Date(); }
+    else { BLOG_IDX.load = 'err'; }
+    renderBlogIdx();
+    renderChDetail();
+  }, function(){
+    BLOG_IDX.load = 'err';
+    renderBlogIdx();
+  });
+}
+
 function renderChDetail(){
   var rows = chStatRows();
   CHANNEL_GROUPS.forEach(function(g){
@@ -3725,6 +3875,7 @@ function renderChDetail(){
     el.innerHTML = '<div class="chd-head"><b>' + chStatEsc(meta.emoji + ' ' + meta.name) + '</b><span>' + chStatEsc(meta.sub) + '</span></div>'
       + '<div class="card channels chd-links">' + channelGroupHTML(g) + '</div>'
       + '<p class="chsec-hint">눌러서 바로 열기 · ✓ 누르면 올린 시각 표시</p>'
+      + biDetailSecHTML(g.id)
       + (row ? '<div class="chd-sec"><div class="chs-h"><b>📈 채널 현황</b><span class="chs-badge">' + chStatEsc(chStatWeek()) + '</span></div>'
         + '<div class="card chs-card">' + chStatRowHTML(row) + '</div>'
         + '<p class="chs-hint">' + chStatHintHTML() + '</p></div>' : '')
@@ -3746,7 +3897,8 @@ function chSegGo(seg){
   });
   var v = document.getElementById('view-ch');
   if(v) v.setAttribute('data-seg', seg);
-  if(seg === 'all'){ renderChannels(); renderChStat(); } else { renderChDetail(); }
+  if(seg === 'all'){ renderChannels(); renderChStat(); renderBlogIdx(); } else { renderChDetail(); }
+  loadBlogIdx();
   window.scrollTo(0, 0);
 }
 
@@ -4785,7 +4937,7 @@ function switchTab(tab){
   if(tab === 'report'){ renderReports(); renderWeekly(); reportSheetLoad(false); }
   if(tab === 'tam'){ renderTam(); tamMapView(); tamFixTop(); }
   /* 2026-12-12 — 내 채널이 상단 탭이 되고 캘린더는 체험단 현황 안 네 번째 칸으로 */
-  if(tab === 'ch'){ renderChannels(); renderChStat(); tamFixTop(); }
+  if(tab === 'ch'){ renderChannels(); renderChStat(); renderBlogIdx(); loadBlogIdx(); tamFixTop(); }
   if(tab === 'cal'){ switchTab('tam'); tamSegGo('cal'); return; }
   if(tab === 'meal') renderMeal();
   if(tab === 'chat') chatTabOpen();
@@ -7988,6 +8140,8 @@ function boot(){
   renderRoleList();
   renderChannels();
   renderChStat();
+  renderBlogIdx();
+  loadBlogIdx();
   uploadInit();
   renderSummary();
   renderWork();
