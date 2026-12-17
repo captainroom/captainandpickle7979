@@ -2919,8 +2919,8 @@ var DESK = {
 var ZONE_SLOTS = {
   done: [ { x: 14, y: 84.3 }, { x: 31, y: 84.3 }, { x: 45, y: 84.3 },
           { x: 14, y: 59 }, { x: 31, y: 59 }, { x: 45, y: 59 } ],
-  rest: [ { x: 58, y: 84.3 }, { x: 75, y: 84.3 }, { x: 90, y: 84.3 },
-          { x: 58, y: 59 }, { x: 75, y: 59 }, { x: 90, y: 59 } ]
+  rest: [ { x: 60, y: 84.3 }, { x: 76, y: 84.3 }, { x: 91, y: 84.3 },
+          { x: 60, y: 59 }, { x: 76, y: 59 }, { x: 91, y: 59 } ]
 };
 var ZONE_LIMIT = { done: [4, 47], rest: [51, 96] };   /* 구역 좌우 한계(%) */
 
@@ -3289,9 +3289,46 @@ function sceneBoxAt(x, y, st){
 function sceneBoxHit(a, b){
   return !(a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1);
 }
+/* 2026-12-17 수정 — 캡틴 "본부에 5마리밖에 안 보여":
+   한 구역에 4명 이상 몰리면 앞줄 세 자리로는 모자라, 예전 폴백이 이미 쓴 자리를 다시 쓰면서
+   두 명이 같은 좌표에 겹쳐 한 명처럼 보였습니다(휴식 5명이면 2명이 완전히 가려짐).
+   이제 ① 자기 구역 빈자리 → ② 반대 구역 빈자리 → ③ 구역 안 겹치지 않는 새 좌표 순서로
+   잡고, 어떤 상태 조합에서도 같은 좌표를 두 번 쓰지 않습니다. */
+var SCENE_ZONE = {};   /* pid → 실제로 앉은 구역(done|rest) — 산책 범위 계산에 씁니다 */
+function sceneSlotKey(st, sl){ return st + ':' + sl.x + ':' + sl.y; }
+function sceneBoxFreeAt(x, y, st, placed){
+  var bx = sceneBoxAt(x, y, st);
+  for(var j = 0; j < placed.length; j++){ if(sceneBoxHit(bx, placed[j])) return null; }
+  return bx;
+}
+function sceneFindInZone(zone, boxSt, placed, used){
+  var slots = ZONE_SLOTS[zone] || [], lim = ZONE_LIMIT[zone] || [0, 100];
+  for(var i = 0; i < slots.length; i++){
+    var sl = slots[i];
+    if(sl.x < lim[0] || sl.x > lim[1]) continue;
+    var key = sceneSlotKey(zone, sl);
+    if(used[key]) continue;
+    var bx = sceneBoxFreeAt(sl.x, sl.y, boxSt, placed);
+    if(bx){ used[key] = 1; placed.push(bx); return { x: sl.x, y: sl.y }; }
+  }
+  return null;
+}
+function sceneFindFreeSpot(zone, boxSt, placed){
+  var lim = ZONE_LIMIT[zone] || [0, 100], ys = [84.3, 59];
+  for(var k = 0; k < ys.length; k++){
+    for(var x = lim[0]; x <= lim[1] + .001; x += 1.5){
+      var v = Math.round(x * 10) / 10;
+      var bx = sceneBoxFreeAt(v, ys[k], boxSt, placed);
+      if(bx){ placed.push(bx); return { x: v, y: ys[k] }; }
+    }
+  }
+  return null;
+}
 function scenePlaceAll(){
   var placed = [];        /* 이미 놓은 자리의 박스 */
+  var used = {};          /* 이미 쓴 자리 좌표 */
   var out = {};
+  SCENE_ZONE = {};
   /* 1) 책상(work) — 각자 제자리, 겹침 판정 없이 먼저 놓습니다 */
   PEOPLE.forEach(function(p){
     var st = SCENE_ST[p.id] = sceneStateOf(p.id);
@@ -3302,27 +3339,25 @@ function scenePlaceAll(){
     out[p.id] = { x: s.x, y: s.y };
     placed.push(sceneBoxAt(s.x, s.y, 'work'));
   });
-  /* 2) 대회의실·휴게 라운지 — 앞자리부터, 이미 놓인 자리와 겹치지 않는 곳으로 */
-  ['done', 'rest'].forEach(function(st){
-    var slots = ZONE_SLOTS[st] || [];
-    PEOPLE.forEach(function(p){
-      if(SCENE_ST[p.id] !== st) return;
-      var pick = null, fallback = null, fallbackHit = 1e9;
-      for(var i = 0; i < slots.length; i++){
-        var sl = slots[i];
-        if(sl.x < ZONE_LIMIT[st][0] || sl.x > ZONE_LIMIT[st][1]) continue;
-        var bx = sceneBoxAt(sl.x, sl.y, st);
-        var free = true, hit = 0;
-        for(var j = 0; j < placed.length; j++){
-          if(sceneBoxHit(bx, placed[j])){ free = false; hit++; }
-        }
-        if(free && !pick){ pick = sl; break; }
-        if(!pick && hit < fallbackHit){ fallbackHit = hit; fallback = sl; }
-      }
-      var use = pick || fallback || slots[0] || { x: 50, y: 80 };
-      out[p.id] = { x: use.x, y: use.y };
-      placed.push(sceneBoxAt(use.x, use.y, st));
-    });
+  /* 2) 대회의실·휴게 라운지 — 먼저 모두 자기 구역의 빈자리로 */
+  var others = PEOPLE.filter(function(p){ return SCENE_ST[p.id] !== 'work'; });
+  var pending = [];
+  others.forEach(function(p){
+    var st = SCENE_ST[p.id];
+    var pos = sceneFindInZone(st, st, placed, used);
+    if(pos){ SCENE_ZONE[p.id] = st; out[p.id] = pos; }
+    else pending.push(p);
+  });
+  /* 3) 자기 구역이 꽉 찬 사람 — 반대 구역 빈자리 → 구역 안 새 좌표 순서로 */
+  pending.forEach(function(p){
+    var st = SCENE_ST[p.id], alt = (st === 'done') ? 'rest' : 'done';
+    var zone = alt, pos = sceneFindInZone(alt, st, placed, used);
+    if(!pos){ zone = st; pos = sceneFindFreeSpot(st, st, placed); }
+    if(!pos){ zone = alt; pos = sceneFindFreeSpot(alt, st, placed); }
+    if(!pos){ zone = st; pos = sceneFindFreeSpot(st, st, placed); }
+    if(!pos){ pos = { x: 50, y: 84.3 }; }   /* 마지막 안전망(정상 조합에서는 닿지 않음) */
+    SCENE_ZONE[p.id] = zone;
+    out[p.id] = pos;
   });
   SCENE_POS = out;
   return out;
@@ -3380,7 +3415,7 @@ function sceneWalkTick(){
   for(var n = 0; n < ids.length; n++){
     var pid = ids[n], base = SCENE_POS[pid], st = SCENE_ST[pid];
     var isWork = (st === 'work');
-    var lim = ZONE_LIMIT[st] || null;
+    var lim = ZONE_LIMIT[SCENE_ZONE[pid] || st] || null;
     var amp = isWork ? 1.1 : 2.0;
     var dx = (Math.random() < .5 ? -1 : 1) * (amp * .55 + Math.random() * amp * .75);
     var dy = isWork ? 0 : (Math.random() - .5) * 1.2;
