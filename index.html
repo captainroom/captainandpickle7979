@@ -349,6 +349,7 @@ main{flex:1;padding:2px 16px 30px}
 .chg.g-swan .chg-h b::before{background:#8ed4b8}
 .chg.g-bbang .chg-h b::before{background:#f4a3a3}
 .chg.g-note .chg-h b::before{background:#f4cd7c}
+.chg.g-shukka .chg-h b::before{background:#bfa9e3}
 .chg-h span{font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.1px}
 .chrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
 .chan{
@@ -1858,6 +1859,8 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .chs-r{padding:8px 0 7px}
 #view-ch .chs-r+.chs-r{border-top:1px dashed var(--line2)}
 /* ===== 본부 서브탭 (사무실 · 루틴 · 피클별 할 일) — 체험단 현황 서브탭(.tamseg/.tampane)과 같은 결 ===== */
+#chSeg{gap:2px}
+#chSeg button{font-size:10.3px;letter-spacing:-.6px;gap:2px}
 #view-home .tamseg{margin:0 0 10px}
 #view-home .tampane .sec:first-child{margin-top:0}
 
@@ -2326,6 +2329,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
         <button data-act="ch-seg" data-s="swan" role="tab" aria-selected="false">🦢 진심스완</button>
         <button data-act="ch-seg" data-s="bbang" role="tab" aria-selected="false">🍯 빵꿀잼</button>
         <button data-act="ch-seg" data-s="note" role="tab" aria-selected="false">📈 트렌드노트</button>
+        <button data-act="ch-seg" data-s="shukka" role="tab" aria-selected="false">🧁 슈까</button>
       </div>
 
       <div class="tampane" id="cpane-all">
@@ -2380,6 +2384,10 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 
       <div class="tampane" id="cpane-note" hidden>
         <div id="chDetail-note"></div>
+      </div>
+
+      <div class="tampane" id="cpane-shukka" hidden>
+        <div id="chDetail-shukka"></div>
       </div>
     </section>
 
@@ -3465,6 +3473,7 @@ var CHANNELS = [
   { g:'bbang', label:'빵꿀잼 유튜브',   short:'유튜브', url:'https://www.youtube.com/@bbang_gguljaem',        c:'#f4a3a3' },
   { g:'bbang', label:'빵꿀잼 인스타',   short:'인스타', url:'https://www.instagram.com/bbang_gguljaem/',      c:'#f6a99e' },
   { g:'bbang', label:'빵꿀잼 스레드',   short:'스레드', url:'https://www.threads.com/@bbang_gguljaem',        c:'#c9bce9' },
+  { g:'shukka', label:'슈까 블로그',   short:'블로그', url:'https://blog.naver.com/carpe1717',              c:'#bfa9e3' },
   { g:'note',  label:'트렌드노트 유튜브', short:'유튜브', url:'https://www.youtube.com/@trend_note_kr',       c:'#f4a3a3' },
   { g:'note',  label:'트렌드노트 인스타', short:'인스타', url:'https://www.instagram.com/trend_note_kr_/',    c:'#f6a99e' },
   { g:'note',  label:'트렌드노트 스레드', short:'스레드', url:'https://www.threads.com/@trend_note_kr_',      c:'#c9bce9' }
@@ -3473,7 +3482,8 @@ var CHANNELS = [
 var CHANNEL_GROUPS = [
   { id:'swan',  name:'진심스완',  handle:'@jinsim_swan',    cls:'g-swan'  },
   { id:'bbang', name:'빵꿀잼',    handle:'@bbang_gguljaem', cls:'g-bbang' },
-  { id:'note',  name:'트렌드노트', handle:'@trend_note_kr_',  cls:'g-note'  }
+  { id:'note',  name:'트렌드노트', handle:'@trend_note_kr_',  cls:'g-note'  },
+  { id:'shukka', name:'슈까',     handle:'@carpe1717',       cls:'g-shukka' }
 ];
 
 var ICON = {
@@ -3548,6 +3558,7 @@ function renderChannels(){
 var CH_SNAP = {
   at: '2026-12-17',   /* 공개 페이지 실측일 (KST) */
   swan:  { total:'8,888', member:'45' },
+  shukka:{ total:'112', member:'1', posts:'4', today:'1', top:'12/08 수락산 이어도생선구이', bid:'super_carpediem', name:'슈까의 맛집,여행 블로그' },
   bbang: { views:'7,675', videos:'28', week:7, top:'12/14 겨울 침대패드 254회' },
   note:  { views:'452',   videos:'27', week:7, week7:'20', top:'다이소 수분크림 104회' }
 };
@@ -3570,7 +3581,7 @@ function chStatRows(){
   var cur = (blog.v === null || blog.v === undefined) ? null : Number(blog.v);
   var delta = (cur !== null && prevNum > 0) ? (cur - prevNum) : null;
   var pct = (delta !== null && prevNum > 0) ? (delta / prevNum) * 100 : null;
-  var s = CH_SNAP.swan || {}, b = CH_SNAP.bbang || {}, n = CH_SNAP.note || {};
+  var s = CH_SNAP.swan || {}, b = CH_SNAP.bbang || {}, n = CH_SNAP.note || {}, ku = CH_SNAP.shukka || {};
   function num(v){ return (v === null || v === undefined || v === '') ? null : v; }
   var noteMatch = String(blog.note || '').match(/([\d,]+)\s*회/);
   var reelsMatch = String(blog.extra || '').match(/릴스\s*([\d,]+)회/);
@@ -3593,7 +3604,12 @@ function chStatRows(){
       main:{ v:num(n.week7), u:'회', label:'최근 7편 조회', src:'공개' },
       delta:{ v:null, txt:'주간 집계 연동 전' },
       cells:[ {k:'누적', v:num(n.views), u:'회', today:1}, {k:'영상', v:num(n.videos), u:'편', today:1}, {k:'구독자', pend:1, txt:'비공개'} ],
-      foot:[ num(n.week) ? ('지난주 ' + n.week + '편') : null, n.top ? ('최고 ' + n.top) : null ] }
+      foot:[ num(n.week) ? ('지난주 ' + n.week + '편') : null, n.top ? ('최고 ' + n.top) : null ] },
+    { id:'shukka', name:'슈까', dot:'#bfa9e3', sub:'@carpe1717 · 블로그',
+      main:{ v:num(ku.total), u:'명', label:'누적 방문', src:'공개' },
+      delta:{ v:null, txt:'주간 집계 연동 전' },
+      cells:[ {k:'이웃', v:num(ku.member), u:'명', today:1}, {k:'글', v:num(ku.posts), u:'편', today:1}, {k:'오늘', v:num(ku.today), u:'명', today:1} ],
+      foot:[ ku.top ? ('최근 ' + ku.top) : null, ku.name || null ] }
   ];
 }
 function chStatEsc(v){
@@ -3642,7 +3658,8 @@ function renderChStat(){
 var CH_DETAIL_META = {
   swan:  { emoji:'🦢', name:'진심스완',   sub:'@mioswan_ · 블로그·인스타·클립·스레드' },
   bbang: { emoji:'🍯', name:'빵꿀잼',     sub:'@bbang_gguljaem · 유튜브·인스타·스레드' },
-  note:  { emoji:'📈', name:'트렌드노트', sub:'@trend_note_kr · 유튜브·인스타·스레드' }
+  note:  { emoji:'📈', name:'트렌드노트', sub:'@trend_note_kr · 유튜브·인스타·스레드' },
+  shukka:{ emoji:'🧁', name:'슈까',       sub:'@carpe1717 · 블로그 (담당 여섯째 @no_6)' }
 };
 function chDetailInfo(id){
   var P = WEEKLY_PANEL || {}, k = P.kpi || {};
@@ -3675,6 +3692,17 @@ function chDetailInfo(id){
       ['구독자', '비공개 (유튜브 공개 페이지에 표시되지 않음)']
     ];
   }
+  if(id === 'shukka'){
+    var kk = CH_SNAP.shukka || {};
+    return [
+      ['블로그', (kk.name || '슈까의 맛집,여행 블로그') + ' · blog.naver.com/carpe1717'],
+      ['담당', '여섯째 @no_6'],
+      ['공개 페이지', '누적 방문 ' + (kk.total || '—') + '명 · 이웃 ' + (kk.member || '—') + '명 · 전체 글 ' + (kk.posts || '—') + '편'
+        + ' · 오늘 ' + (kk.today || '—') + '명' + (snap ? ' (' + snap + ' 실측)' : '')],
+      ['최근 글', kk.top || '—'],
+      ['주간 성과', '주간 성과판 연동 전 (다음 성과판부터 집계)']
+    ];
+  }
   return [
     ['유튜브', '@trend_note_kr (밑줄 없음)'],
     ['인스타·스레드', '@trend_note_kr_'],
@@ -3705,14 +3733,14 @@ function renderChDetail(){
   });
 }
 function chSegGo(seg){
-  var valid = { all:1, swan:1, bbang:1, note:1 };
+  var valid = { all:1, swan:1, bbang:1, note:1, shukka:1 };
   if(!valid[seg]) seg = 'all';
   $$('#chSeg button').forEach(function(b){
     var on = b.getAttribute('data-s') === seg;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  ['all', 'swan', 'bbang', 'note'].forEach(function(k){
+  ['all', 'swan', 'bbang', 'note', 'shukka'].forEach(function(k){
     var p = document.getElementById('cpane-' + k);
     if(p) p.hidden = (k !== seg);
   });
@@ -3730,7 +3758,7 @@ function chSegGo(seg){
    · 날짜가 오늘(KST)이 아니면 자동으로 미체크
    ========================================================= */
 var UPLOAD = { gid:'', busy:false, map:{}, at:null, ok:false, pend:{}, stamp:{}, timer:null, seq:0 };
-var UPLOAD_TRACKED = { swan:1, bbang:1, note:1 };
+var UPLOAD_TRACKED = { swan:1, bbang:1, note:1, shukka:1 };
 
 function kstDate(d){
   var t = d || new Date();
