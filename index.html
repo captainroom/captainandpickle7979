@@ -4031,6 +4031,7 @@ function chDetailInfo(id){
   var s = CH_SNAP.swan || {}, b = CH_SNAP.bbang || {}, n = CH_SNAP.note || {};
   var snap = chSnapDate();
   if(id === 'swan'){
+    var wsnap = chSnapDate('swan');
     var noteM = String(blog.note || '').match(/조회\s*([\d,]+)회/);
     var reelsM = String(blog.extra || '').match(/릴스\s*([\d,]+)회/);
     return [
@@ -4042,7 +4043,10 @@ function chDetailInfo(id){
         + (reelsM ? ' · 인스타 릴스 ' + reelsM[1] + '회' : '')
         + ' (' + chStatWeek() + ' 성과판)'],
       ['최고 조회', (best.v != null ? wkNum(best.v) + (best.u || '회') : '—') + (best.note ? ' — ' + best.note : '')],
-      ['공개 페이지', '누적 방문 ' + (s.total || '—') + '명 · 이웃 ' + (s.member || '—') + '명' + (snap ? ' (' + snap + ' 실측)' : '')]
+      ['공개 페이지', '누적 방문 ' + (s.total || '—') + '명 · 이웃 ' + (s.member || '—') + '명'
+        + (s.posts ? ' · 전체 글 ' + s.posts + '편' : '') + (s.today ? ' · 오늘 ' + s.today + '명' : '')
+        + (wsnap ? ' (' + wsnap + ' 실측)' : '')],
+      ['최근 글', s.top || '—']
     ];
   }
   if(id === 'bbang'){
