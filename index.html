@@ -1905,6 +1905,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .chd-info .ir:last-child{padding-bottom:0}
 #view-ch .chd-info .ik{font-size:9.5px;font-weight:800;color:#96795a;letter-spacing:-.2px;padding-top:2px;white-space:nowrap}
 #view-ch .chd-info .iv{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.6;letter-spacing:-.3px;word-break:keep-all}
+#view-ch .chd-info .iv a.ts-link{color:#2f6f4d;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 #view-ch .chd-info-sec{margin-top:13px}
 </style>
 
@@ -2097,7 +2098,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
             <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·설문퀴즈)</option>
             <option value="3">3 셋째 (캡틴 오피스)</option>
             <option value="4">4 넷째 (체험단)</option>
-            <option value="5">5 다섯째 (유튜브 롱폼·애니메이션·백업)</option>
+            <option value="5">5 다섯째 (유튜브 롱폼·애니·티스토리·백업)</option>
             <option value="6">6 여섯째 (체험단 전수 정리·보고)</option>
           </select>
           <input type="text" id="repText" placeholder="끝난 결과만 한 줄로" maxlength="90">
@@ -2389,6 +2390,8 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
           <div class="card chs-card" id="chsList"></div>
           <p class="chs-hint" id="chsHint">성과판 = 지난주 실측 · 점선 = 미수집·비공개</p>
         </div>
+        <!-- 🧁 슈까 티스토리 — 2026-12-18 캡틴 지시로 새 티스토리 채널 등록 -->
+        <div id="tsAll"></div>
       </div>
 
       <div class="tampane" id="cpane-swan" hidden>
@@ -2508,8 +2511,8 @@ var PEOPLE = [
     duty:'매일 04:00에 체험단 플랫폼 11곳을 순회해 0원 배송형·기자단을 먼저 신청하고, 방문형·가족여행 컨펌 리스트를 정리해 선정·취소를 보고해요.' },
   { id:'5', name:'다섯째', real:'', handle:'@no_5',
     c:'#5a6cc0', cl:'#b0bceb', cd:'#3c4b96', rc:'#455aad', rl:'#eaecf9', shape:'blob',
-    role:'롱폼·애니·백업', dutyShort:'유튜브 롱폼·가족 애니메이션 제작, 사용량 소진 시 백업',
-    duty:'유튜브 롱폼(복구 대기)과 가족 애니메이션을 만들어요. 다른 피클의 사용량이 소진되면 보조배터리로 백업해 일을 이어 받아요.' },
+    role:'롱폼·애니·티스토리·백업', dutyShort:'슈까 티스토리 운영·발행(정부지원금·복지·학부모 혜택), 유튜브 롱폼·가족 애니 제작, 사용량 소진 시 백업',
+    duty:'슈까 티스토리(carpe1717.tistory.com)에 정부지원금·복지·학부모 혜택 글을 조사·작성·발행해요. 유튜브 롱폼(복구 대기)과 가족 애니메이션을 만들고, 다른 피클의 사용량이 소진되면 보조배터리로 백업해 일을 이어 받아요.' },
   { id:'6', name:'여섯째', real:'', handle:'@no_6',
     c:'#a87de0', cl:'#d9c1f4', cd:'#8355bd', rc:'#9059c9', rl:'#f3eafb', shape:'blob',
     role:'체험단 정리·보고', dutyShort:'3시간마다 7회 전 플랫폼 체험단 정리·보고',
@@ -2939,13 +2942,14 @@ function moodOf(pid){
    · done : 최근 30분 안에 완료·반영·확인 보고를 올림 → 대회의실(발표·박수)
    · work : 그 외 (할 일이 남아 있음) → 책상(타자)            */
 /* 2026-12-17 캡틴 지시 — 체험단 리스트업(선정·정리)은 여섯째 → 넷째로, 여섯째는 슈까 블로그 전담 */
+/* 2026-12-18 캡틴 지시 — 다섯째 역할에 '티스토리 운영·발행'(슈까 carpe1717.tistory.com) 추가 */
 var SCENE_SHORT = {
   '0': '아침 브리핑', '1': '릴스 작업', '2': '설문 응모', '3': '시트 반영',
-  '4': '체험단 신청', '5': '애니 제작', '6': '슈까 블로그'
+  '4': '체험단 신청', '5': '티스토리', '6': '슈까 블로그'
 };
 var SCENE_ROLE = {
   '0': '총괄·블로그·브리핑', '1': '인스타·클립·마감점검', '2': '빵꿀잼·트렌드노트·응모',
-  '3': '캡틴 오피스', '4': '체험단 신청·예약·선정·정리', '5': '롱폼·애니·백업',
+  '3': '캡틴 오피스', '4': '체험단 신청·예약·선정·정리', '5': '롱폼·애니·티스토리·백업',
   '6': '슈까 블로그(carpe1717)'
 };
 var SCENE_DONE_RE = /완료|반영|확인|등재|배포|정리/;
@@ -2969,7 +2973,7 @@ var SCENE_CHANNEL_OWNER = {
   '진심스완_블로그': ['0'], '진심스완_인스타': ['1'], '진심스완_클립': ['1'], '진심스완_스레드': ['1'],
   '빵꿀잼_유튜브': ['2'], '빵꿀잼_인스타': ['2'], '빵꿀잼_스레드': ['2'],
   '트렌드노트_유튜브': ['2'], '트렌드노트_인스타': ['2'], '트렌드노트_스레드': ['2'],
-  '슈까_블로그': ['6']
+  '슈까_블로그': ['6'], '슈까_티스토리': ['5']
 };
 var SCENE_INFO = {};   /* pid → { st, why, at, next } */
 
@@ -3769,6 +3773,8 @@ var CHANNELS = [
   { g:'bbang', label:'빵꿀잼 인스타',   short:'인스타', url:'https://www.instagram.com/bbang_gguljaem/',      c:'#f6a99e' },
   { g:'bbang', label:'빵꿀잼 스레드',   short:'스레드', url:'https://www.threads.com/@bbang_gguljaem',        c:'#c9bce9' },
   { g:'shukka', label:'슈까 블로그',   short:'블로그', url:'https://blog.naver.com/carpe1717',              c:'#bfa9e3' },
+  /* 2026-12-18 캡틴 지시 — 새 티스토리 채널 '슈까'(다섯째 담당) 등록 */
+  { g:'shukka', label:'슈까 티스토리', short:'티스토리', url:'https://carpe1717.tistory.com',              c:'#f0a35c' },
   { g:'note',  label:'트렌드노트 유튜브', short:'유튜브', url:'https://www.youtube.com/@trend_note_kr',       c:'#f4a3a3' },
   { g:'note',  label:'트렌드노트 인스타', short:'인스타', url:'https://www.instagram.com/trend_note_kr_/',    c:'#f6a99e' },
   { g:'note',  label:'트렌드노트 스레드', short:'스레드', url:'https://www.threads.com/@trend_note_kr_',      c:'#c9bce9' }
@@ -3900,7 +3906,7 @@ function chStatRows(){
       delta:{ v:null, txt:'주간 집계 연동 전' },
       cells:[ {k:'누적', v:num(n.views), u:'회', today:1}, {k:'영상', v:num(n.videos), u:'편', today:1}, {k:'구독자', pend:1, txt:'비공개'} ],
       foot:[ num(n.week) ? ('지난주 ' + n.week + '편') : null, n.top ? ('최고 ' + n.top) : null ] },
-    { id:'shukka', name:'슈까', dot:'#bfa9e3', sub:'@carpe1717 · 블로그',
+    { id:'shukka', name:'슈까', dot:'#bfa9e3', sub:'@carpe1717 · 네이버 블로그',
       main:{ v:num(ku.total), u:'명', label:'누적 방문', src:'공개' },
       delta:{ v:null, txt:'주간 집계 연동 전' },
       cells:[ {k:'이웃', v:num(ku.member), u:'명', today:1}, {k:'글', v:num(ku.posts), u:'편', today:1}, {k:'오늘', v:num(ku.today), u:'명', today:1} ],
@@ -3947,6 +3953,33 @@ function renderChStat(){
   if(w) w.textContent = chStatWeek();
   var h = document.getElementById('chsHint');
   if(h) h.innerHTML = chStatHintHTML();
+  /* 2026-12-18 — 전체 요약에도 슈까 티스토리 카드 */
+  var ts = document.getElementById('tsAll');
+  if(ts) ts.innerHTML = tistoryShukkaHTML();
+}
+
+/* ---------- 🧁 슈까 티스토리 (2026-12-18 캡틴 지시 — 다섯째 역할에 '티스토리 운영·발행' 추가) ----------
+   · 2026-12-18 18:50 KST 비로그인 실물 확인: https://carpe1717.tistory.com HTTP 200
+     · 제목 'carpe1717 님의 블로그'(기본값) · 전체 글 0편('아직 작성하신 글이 없어요') · 방문자 0명 · 공개 · RSS 200(글 0)
+   · 네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개인 새 티스토리 채널 (구글 애드센스 수익화) */
+var TISTORY_SHUKKA = {
+  name:'슈까 티스토리', url:'https://carpe1717.tistory.com',
+  topic:'정부지원금·복지·학부모 혜택 · 애드센스', owner:'다섯째 @no_5',
+  at:'2026-12-18 18:50', posts:'0', visitors:'0', title:'carpe1717 님의 블로그'
+};
+function tistoryShukkaHTML(){
+  var t = TISTORY_SHUKKA;
+  return '<div class="chd-sec ts-sec" data-ts="shukka">'
+    + '<div class="chs-h"><b>🧁 슈까 티스토리</b><span class="chs-badge">' + chStatEsc(t.at) + ' 실측</span></div>'
+    + '<div class="card chd-info ts-card">'
+    +   '<div class="ir"><span class="ik">주소</span><span class="iv"><a class="ts-link" href="' + t.url + '" target="_blank" rel="noopener noreferrer">carpe1717.tistory.com ↗</a></span></div>'
+    +   '<div class="ir"><span class="ik">주제</span><span class="iv">' + chStatEsc(t.topic) + '</span></div>'
+    +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + '</span></div>'
+    +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 전체 글 ' + chStatEsc(t.posts) + '편 · 방문자 ' + chStatEsc(t.visitors) + '명 · 제목 「' + chStatEsc(t.title) + '」(기본값) · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
+    +   '<div class="ir"><span class="ik">진행</span><span class="iv">개설 완료 · 수익형 상위 블로그·인기 글 100개 분석, 세팅·글쓰기 틀 설계 중</span></div>'
+    + '</div>'
+    + '<p class="chs-hint">네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개 채널 · 정부지원금·복지·학부모 혜택 총정리 · 구글 애드센스 수익화</p>'
+    + '</div>';
 }
 
 /* ---------- 내 채널 서브탭 — 채널별 상세 (2026-12-17 캡틴 지시) ---------- */
@@ -3954,7 +3987,7 @@ var CH_DETAIL_META = {
   swan:  { emoji:'🦢', name:'진심스완',   sub:'@mioswan_ · 블로그·인스타·클립·스레드' },
   bbang: { emoji:'🍯', name:'빵꿀잼',     sub:'@bbang_gguljaem · 유튜브·인스타·스레드' },
   note:  { emoji:'📈', name:'트렌드노트', sub:'@trend_note_kr · 유튜브·인스타·스레드' },
-  shukka:{ emoji:'🧁', name:'슈까',       sub:'@carpe1717 · 블로그 (담당 여섯째 @no_6)' }
+  shukka:{ emoji:'🧁', name:'슈까',       sub:'@carpe1717 · 네이버 블로그(여섯째) · 티스토리(다섯째)' }
 };
 function chDetailInfo(id){
   var P = WEEKLY_PANEL || {}, k = P.kpi || {};
@@ -3990,8 +4023,8 @@ function chDetailInfo(id){
   if(id === 'shukka'){
     var kk = CH_SNAP.shukka || {};
     return [
-      ['블로그', (kk.name || '슈까의 맛집,여행 블로그') + ' · blog.naver.com/carpe1717'],
-      ['담당', '여섯째 @no_6'],
+      ['네이버 블로그', (kk.name || '슈까의 맛집,여행 블로그') + ' · blog.naver.com/carpe1717'],
+      ['담당', '네이버 블로그 여섯째 @no_6 · 티스토리 다섯째 @no_5'],
       ['공개 페이지', '누적 방문 ' + (kk.total || '—') + '명 · 이웃 ' + (kk.member || '—') + '명 · 전체 글 ' + (kk.posts || '—') + '편'
         + ' · 오늘 ' + (kk.today || '—') + '명' + (snap ? ' (' + snap + ' 실측)' : '')],
       ['최근 글', kk.top || '—'],
@@ -4144,6 +4177,7 @@ function renderChDetail(){
       + (row ? '<div class="chd-sec"><div class="chs-h"><b>📈 채널 현황</b><span class="chs-badge">' + chStatEsc(chStatWeek()) + '</span></div>'
         + '<div class="card chs-card">' + chStatRowHTML(row) + '</div>'
         + '<p class="chs-hint">' + chStatHintHTML() + '</p></div>' : '')
+      + (g.id === 'shukka' ? tistoryShukkaHTML() : '')
       + '<div class="chd-sec"><div class="chs-h"><b>ℹ️ 채널 정보</b></div>'
       + '<div class="card chd-info">' + info + '</div></div>';
   });
