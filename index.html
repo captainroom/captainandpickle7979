@@ -3873,16 +3873,20 @@ function renderChannels(){
      - 유튜브 @bbang_gguljaem / @trend_note_kr (About 누적 조회·영상 수, 채널 RSS 최근 영상)
    · 없는 값은 지어내지 않습니다. 비어 있으면 점선 `집계 예정` / `—` 로 표시됩니다.
    · 유튜브 구독자 수는 두 채널 모두 공개 페이지에 표시되지 않아(비공개) `집계 예정` 으로 둡니다.
+   · 채널별 실측일: 각 항목에 `at`이 있으면 그 날짜를 우선 사용합니다(없으면 위 `at`).
+     - 슈까 네이버 블로그(shukka) 2026-12-18 19:59 비로그인 실측 https://blog.naver.com/super_carpediem :
+       전체 글 5→6편(최신 12/18 17:39:43 「겨울 몸살 링겔 수액 맞고 온 날, 푹신한 침대와 손 시림 목도리 썰」 일상글·내돈내산) · 이웃 1명 · 오늘 방문 18명 · 누적 방문 139명
    ========================================================= */
 var CH_SNAP = {
-  at: '2026-12-17',   /* 공개 페이지 실측일 (KST) */
+  at: '2026-12-17',   /* 공개 페이지 실측일 (KST) — 채널별 at이 없을 때의 기본값 */
   swan:  { total:'8,888', member:'45' },
-  shukka:{ total:'119', member:'1', posts:'5', today:'8', top:'12/17 중화역 연어에 반하다', bid:'super_carpediem', name:'슈까의 맛집,여행 블로그' },
+  shukka:{ total:'139', member:'1', posts:'6', today:'18', top:'12/18 겨울 몸살 링겔 수액', bid:'super_carpediem', name:'슈까의 맛집,여행 블로그', at:'2026-12-18' },
   bbang: { views:'7,675', videos:'28', week:7, top:'12/14 겨울 침대패드 254회' },
   note:  { views:'452',   videos:'27', week:7, week7:'20', top:'다이소 수분크림 104회' }
 };
-function chSnapDate(){
-  var mm = String(CH_SNAP.at || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+function chSnapDate(id){
+  var v = (id && CH_SNAP[id] && CH_SNAP[id].at) || CH_SNAP.at || '';
+  var mm = String(v).match(/^\d{4}-(\d{2})-(\d{2})$/);
   return mm ? ((+mm[1]) + '/' + (+mm[2])) : '';
 }
 function chStatWeek(){
@@ -3961,7 +3965,13 @@ function chStatRowHTML(c){
     + '</div>';
 }
 function chStatHintHTML(){
-  var atLbl = chSnapDate() ? (chSnapDate() + ' 공개 페이지') : '공개 페이지';
+  var base = chSnapDate();
+  var diff = [];
+  [['swan','진심스완'],['bbang','빵꿀잼'],['note','트렌드노트'],['shukka','슈까']].forEach(function(x){
+    var d = chSnapDate(x[0]);
+    if(d && d !== base) diff.push(x[1] + ' ' + d);
+  });
+  var atLbl = base ? (base + ' 공개 페이지' + (diff.length ? (' · ' + diff.join(' · ')) : '')) : '공개 페이지';
   return '성과판 = 지난주 실측 · <b class="chs-pdot"></b> = ' + atLbl + ' · 점선 = 미수집·비공개';
 }
 function renderChStat(){
@@ -4048,11 +4058,12 @@ function chDetailInfo(id){
   }
   if(id === 'shukka'){
     var kk = CH_SNAP.shukka || {};
+    var ksnap = chSnapDate('shukka');
     return [
       ['네이버 블로그', (kk.name || '슈까의 맛집,여행 블로그') + ' · blog.naver.com/carpe1717'],
       ['담당', '네이버 블로그 여섯째 @no_6 · 티스토리 다섯째 @no_5'],
       ['공개 페이지', '누적 방문 ' + (kk.total || '—') + '명 · 이웃 ' + (kk.member || '—') + '명 · 전체 글 ' + (kk.posts || '—') + '편'
-        + ' · 오늘 ' + (kk.today || '—') + '명' + (snap ? ' (' + snap + ' 실측)' : '')],
+        + ' · 오늘 ' + (kk.today || '—') + '명' + (ksnap ? ' (' + ksnap + ' 실측)' : '')],
       ['최근 글', kk.top || '—'],
       ['주간 성과', '주간 성과판 연동 전 (다음 성과판부터 집계)']
     ];
