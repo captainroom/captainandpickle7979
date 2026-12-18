@@ -1892,6 +1892,24 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .bidx-fsep{color:#d8c9b4;margin:0 4px}
 #view-ch .bidx-hint{margin:6px 4px 0;font-size:8.5px;line-height:1.45;font-weight:700;color:#b3a493;letter-spacing:-.15px}
 
+/* ===== 실제 검색 · 지도 리뷰 노출 (2026-12-18 저녁 실측 · 시안) ===== */
+#view-ch .bsc{margin:7px 0 0;padding:7px 0 0;border-top:1px dashed var(--line2)}
+#view-ch .bsc-sum{display:flex;align-items:baseline;flex-wrap:wrap;font-size:9.5px;font-weight:800;color:var(--ink2);letter-spacing:-.3px;line-height:1.45;white-space:nowrap}
+#view-ch .bsc-k{font-size:8.5px;font-weight:800;color:#96795a;letter-spacing:-.2px;margin-right:3px}
+#view-ch .bsc-m{font-size:9.5px;font-weight:900;line-height:1;margin:0 2px}
+#view-ch .bsc-m.ok{color:#2f7a55}
+#view-ch .bsc-m.no{color:#a05f2c}
+#view-ch .bsc-n{font-weight:900;color:var(--ink2)}
+#view-ch .bsc-sep{color:#cfc0ac;margin:0 3px}
+#view-ch .bsc-when{font-size:8.5px;font-weight:700;color:var(--sub);margin-left:2px;letter-spacing:-.2px}
+#view-ch .bsc-r{font-size:8.5px;font-weight:700;color:var(--sub);margin-left:1px;letter-spacing:-.2px}
+#view-ch .bsc-posts{margin:4px 0 0;display:grid;gap:1px}
+#view-ch .bsc-p{display:flex;align-items:baseline;min-width:0;font-size:9.5px;font-weight:700;color:var(--ink2);letter-spacing:-.3px;line-height:1.45;white-space:nowrap}
+#view-ch .bsc-d{flex:none;width:31px;font-size:9px;font-weight:800;color:var(--sub);letter-spacing:-.2px}
+#view-ch .bsc-t{flex:none;font-weight:800;color:var(--ink);margin-right:5px}
+#view-ch .bsc-st{margin-left:auto;flex:none}
+#view-ch .bidx-r-ts .bsc{margin-top:0;padding-top:0;border-top:0}
+
 /* ===== 내 채널 서브탭 — 채널별 상세 (2026-12-17 캡틴 지시) ===== */
 #view-ch .chd-head{display:flex;align-items:baseline;gap:6px;margin:0 4px 8px}
 #view-ch .chd-head b{font-size:14.5px;font-weight:900;letter-spacing:-.5px;color:var(--ink);white-space:nowrap}
@@ -4085,6 +4103,8 @@ function biList(handles){
   var map = {};
   (BLOG_IDX.rows || []).forEach(function(r){
     var cur = map[r.handle];
+    /* 시안 전용 — 일일 한도 초과 '미확인' 행은 건너뛰고 직전 실측값 유지 */
+    if(cur && String(r.verdict || '') === '미확인') return;
     if(!cur || String(r.at) >= String(cur.at)) map[r.handle] = r;
   });
   return want.map(function(h){
@@ -4099,6 +4119,55 @@ function biBadgeAt(list){
   if(!at) at = BLOG_IDX.snap[0].at;
   var m = at.match(/^\d{4}-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
   return m ? (m[1] + '/' + m[2] + ' ' + m[3]) : at;
+}
+/* ---------- 실제 검색 · 지도 리뷰 노출 (2026-12-18 저녁 비로그인 실측 · 시안) ----------
+   · 진심스완(mioswan_) 최근 4편: 네이버 블로그 검색·플레이스 블로그 리뷰 모두 미노출
+   · 슈까(carpe1717) 「연어에 반하다」: 검색 노출(모바일 7위·PC 1위) · 플레이스 최신순 1위
+   · 슈까 티스토리(carpe1717.tistory.com) 19:19 첫 글: 다음·구글·네이버 모두 미노출 */
+var SEARCH_CHECK = {
+  mioswan_: {
+    search:{ ok:0, n:4 }, map:{ ok:0, n:4 },
+    posts:[
+      { d:'12/18', t:'으뜸50안경', s:0, m:0 },
+      { d:'12/17', t:'연어에 반하다', s:0, m:0 },
+      { d:'12/16', t:'자매집', s:0, m:0 },
+      { d:'12/16', t:'이루다 스튜디오', s:0, m:0 }
+    ]
+  },
+  carpe1717: {
+    search:{ ok:1, n:1 }, map:{ ok:1, n:1 },
+    posts:[
+      { d:'12/17', t:'연어에 반하다', s:1, st:'모바일 7위·PC 1위', m:1, mt:'최신 1위' }
+    ]
+  }
+};
+var SEARCH_CHECK_TS = { when:'12/18 19:19', portals:[['다음',0],['구글',0],['네이버',0]] };
+function bscMark(ok){ return '<b class="bsc-m ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓' : '✗') + '</b>'; }
+function bscSumHTML(x){
+  return '<div class="bsc-sum"><span class="bsc-k">실제 검색</span>' + bscMark(x.search.ok > 0) + '<b class="bsc-n">' + x.search.ok + '/' + x.search.n + '</b>'
+    + '<span class="bsc-sep">·</span><span class="bsc-k">지도 리뷰</span>' + bscMark(x.map.ok > 0) + '<b class="bsc-n">' + x.map.ok + '/' + x.map.n + '</b></div>';
+}
+function bscPostHTML(p){
+  var s = '검색 ' + bscMark(p.s) + (p.st ? '<span class="bsc-r">(' + chStatEsc(p.st) + ')</span>' : '');
+  var m = '지도 ' + bscMark(p.m) + (p.mt ? '<span class="bsc-r">(' + chStatEsc(p.mt) + ')</span>' : '');
+  return '<div class="bsc-p"><span class="bsc-d">' + chStatEsc(p.d) + '</span><span class="bsc-t">' + chStatEsc(p.t) + '</span>'
+    + '<span class="bsc-st">' + s + '<span class="bsc-sep">·</span>' + m + '</span></div>';
+}
+function bscBlockHTML(handle){
+  var x = SEARCH_CHECK[handle];
+  if(!x) return '';
+  return '<div class="bsc">' + bscSumHTML(x) + '<div class="bsc-posts">' + x.posts.map(bscPostHTML).join('') + '</div></div>';
+}
+function bscTistoryRowHTML(handles){
+  if(handles && handles.length && handles.indexOf('carpe1717') < 0) return '';
+  var t = SEARCH_CHECK_TS;
+  var ps = t.portals.map(function(p){ return chStatEsc(p[0]) + bscMark(p[1]); }).join('<span class="bsc-sep">·</span>');
+  return '<div class="bidx-r bidx-r-ts" data-bi="carpe1717.tistory.com">'
+    + '<div class="bidx-t"><span class="bidx-n"><i class="bidx-dot" style="background:#bfa9e3"></i><b>🧁 슈까 티스토리</b></span>'
+    + '<span class="bidx-s">carpe1717.tistory.com · 티스토리</span></div>'
+    + '<div class="bsc"><div class="bsc-sum"><span class="bsc-k">검색 노출</span><span class="bsc-sep">·</span>' + ps
+    + '<span class="bsc-when">(' + chStatEsc(t.when) + ' 첫 글 기준)</span></div></div>'
+    + '</div>';
 }
 function biRowHTML(b){
   var h = b.handle, v = String(b.verdict || '').toLowerCase();
@@ -4127,6 +4196,7 @@ function biRowHTML(b){
     + '<span class="bidx-big">' + big + '</span>'
     + (cells ? '<div class="bidx-cells">' + cells + '</div>' : '')
     + (foot.length ? '<span class="bidx-f">' + foot.map(chStatEsc).join('<span class="bidx-fsep">·</span>') + '</span>' : '')
+    + bscBlockHTML(h)
     + '</div>';
 }
 function biSectionHTML(handles){
@@ -4135,8 +4205,8 @@ function biSectionHTML(handles){
   var badge = '웨어이즈포스트 · ' + biBadgeAt(list) + ' 조회 ↗';
   return '<div class="bidx-h"><b>🔎 검색 노출 · 블로그 지수</b>'
     + '<a class="bidx-badge" href="https://whereispost.com/" target="_blank" rel="noopener noreferrer">' + chStatEsc(badge) + '</a></div>'
-    + '<div class="card bidx-card">' + list.map(biRowHTML).join('') + '</div>'
-    + '<p class="bidx-hint">네이버 공식 지수가 아니라 외부 도구(웨어이즈포스트) 조회 시점 기준이에요 · 누락 = 당시 검색에서 안 보임(영구 제외 아님)</p>';
+    + '<div class="card bidx-card">' + list.map(biRowHTML).join('') + bscTistoryRowHTML(handles) + '</div>'
+    + '<p class="bidx-hint">네이버 공식 지수가 아니라 외부 도구(웨어이즈포스트) 조회 시점 기준이에요 · 누락 = 당시 검색에서 안 보임(영구 제외 아님) · 실제 검색·지도 = 12/18 저녁 네이버 비로그인 확인</p>';
 }
 function biDetailSecHTML(id){
   var h = BI_HANDLE[id];
