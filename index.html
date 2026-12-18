@@ -3959,13 +3959,20 @@ function renderChStat(){
 }
 
 /* ---------- 🧁 슈까 티스토리 (2026-12-18 캡틴 지시 — 다섯째 역할에 '티스토리 운영·발행' 추가) ----------
-   · 2026-12-18 18:50 KST 비로그인 실물 확인: https://carpe1717.tistory.com HTTP 200
-     · 제목 'carpe1717 님의 블로그'(기본값) · 전체 글 0편('아직 작성하신 글이 없어요') · 방문자 0명 · 공개 · RSS 200(글 0)
+   · 2026-12-18 19:26 KST 비로그인 실물 확인: https://carpe1717.tistory.com HTTP 200
+     · 제목 '슈까의 혜택정리' · 공개(ROLE guest) · Odyssey 스킨 · 카테고리 4 · 페이지 3 · 상단 메뉴 홈·태그·방명록·블로그 소개·개인정보처리방침·문의
+     · 전체 글 1편(첫 글 19:19:55 발행) · 방문자 Total 3(오늘 3·어제 0) · 구독자 0
+   · 첫 글 https://carpe1717.tistory.com/4 「2026년 에너지바우처 12월 31일 마감｜대상·세대별 금액·신청 방법 총정리」
+     · 19:19:55 발행(og:regDate 20261218071955) · 본문 4,987자(공백 제외 3,876자) · 표 2 · 이미지 1 · 공식 출처 링크 7 · 태그 7
+   · 매일 05:00 자동 발행 정기 루틴 등록 완료(다음 실행 2026-12-19 05:03 · 20편 달성 시 애드센스 신청 안내)
    · 네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개인 새 티스토리 채널 (구글 애드센스 수익화) */
 var TISTORY_SHUKKA = {
-  name:'슈까 티스토리', url:'https://carpe1717.tistory.com',
+  name:'슈까 티스토리', url:'https://carpe1717.tistory.com', post:'https://carpe1717.tistory.com/4',
   topic:'정부지원금·복지·학부모 혜택 · 애드센스', owner:'다섯째 @no_5',
-  at:'2026-12-18 18:50', posts:'0', visitors:'0', title:'carpe1717 님의 블로그'
+  at:'2026-12-18 19:26', posts:'1', visitors:'3', today:'3', title:'슈까의 혜택정리',
+  skin:'Odyssey', cats:'4', pages:'3',
+  first:'2026년 에너지바우처 12월 31일 마감｜대상·세대별 금액·신청 방법 총정리', firstAt:'19:19',
+  routine:'매일 05:00 정기 발행 루틴 등록 완료(다음 12/19 05:03 · 20편 달성 시 애드센스 신청)'
 };
 function tistoryShukkaHTML(){
   var t = TISTORY_SHUKKA;
@@ -3975,8 +3982,9 @@ function tistoryShukkaHTML(){
     +   '<div class="ir"><span class="ik">주소</span><span class="iv"><a class="ts-link" href="' + t.url + '" target="_blank" rel="noopener noreferrer">carpe1717.tistory.com ↗</a></span></div>'
     +   '<div class="ir"><span class="ik">주제</span><span class="iv">' + chStatEsc(t.topic) + '</span></div>'
     +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + '</span></div>'
-    +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 전체 글 ' + chStatEsc(t.posts) + '편 · 방문자 ' + chStatEsc(t.visitors) + '명 · 제목 「' + chStatEsc(t.title) + '」(기본값) · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
-    +   '<div class="ir"><span class="ik">진행</span><span class="iv">개설 완료 · 수익형 상위 블로그·인기 글 100개 분석, 세팅·글쓰기 틀 설계 중</span></div>'
+    +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 전체 글 ' + chStatEsc(t.posts) + '편(1편 발행 완료) · 방문자 ' + chStatEsc(t.visitors) + '명(오늘 ' + chStatEsc(t.today) + ') · 제목 「' + chStatEsc(t.title) + '」 · ' + chStatEsc(t.skin) + ' 스킨 · 카테고리 ' + chStatEsc(t.cats) + ' · 필수 페이지 ' + chStatEsc(t.pages) + '종(블로그 소개·개인정보처리방침·문의) · 상단 메뉴 홈·태그·방명록·블로그 소개·개인정보처리방침·문의 · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
+    +   '<div class="ir"><span class="ik">첫 글</span><span class="iv"><a class="ts-link" href="' + t.post + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(t.first) + ' ↗</a> · ' + chStatEsc(t.firstAt) + ' 발행 · 본문 4,987자(공백 제외 3,876자) · 표 2개 · 이미지 1장 · 공식 출처 링크 7개 · 태그 7개</span></div>'
+    +   '<div class="ir"><span class="ik">진행</span><span class="iv">세팅·첫 글 공개 발행 완료 · ' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
     + '<p class="chs-hint">네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개 채널 · 정부지원금·복지·학부모 혜택 총정리 · 구글 애드센스 수익화</p>'
     + '</div>';
