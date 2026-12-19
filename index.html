@@ -4053,24 +4053,27 @@ function renderChStat(){
 }
 
 /* ---------- 🧁 슈까 티스토리 (2026-12-18 캡틴 지시 — 다섯째 역할에 '티스토리 운영·발행' 추가) ----------
-   · 2026-12-19 09:52 KST 비로그인 실물 확인: https://carpe1717.tistory.com · https://carpe1717.tistory.com/5 HTTP 200
-     · 제목 '슈까의 혜택정리' · 공개(로그아웃 상태에서 본문·표·이미지 열림) · Odyssey 스킨 · 카테고리 4 · 필수 페이지 3
-     · 전체 글 2편(2편 12/19 09:46:36 · 1편 12/18 19:19:55 발행) · 방문자 Total 13(오늘 0·어제 13)
+   · 2026-12-20 05:22 KST 비로그인 실물 확인: https://carpe1717.tistory.com · https://carpe1717.tistory.com/6 HTTP 200
+     · 제목 '슈까의 혜택정리' · 공개(IS_LOGIN:false·ROLE:guest, 로그아웃 상태에서 본문·표·이미지 열림) · Odyssey 스킨 · 카테고리 4(지원금·수당 1·학부모·교육 1·복지·생활 0·신청 일정·마감 1) · 필수 페이지 3
+     · 전체 글 3편(3편 12/20 05:17:13 · 2편 12/19 09:46:36 · 1편 12/18 19:19:55 발행) · 방문자 Total 19(오늘 3·어제 3)
+   · 3편 https://carpe1717.tistory.com/6 「2027년 1월 지원금·세금 달력｜신청·지급 일정 총정리」
+     · 카테고리 신청 일정·마감 · 05:17:13 발행(og:regDate 20261220051713 · RSS Sun, 20 Dec 2026 05:17:13 +0900)
+     · 본문 8,642자(공백 제외 6,799자) · 표 6개 · 이미지 1장(image/png 115,902B) · h2/h3 15개 · 공식 출처 링크 14개(보건복지부·국세청·행정안전부·국가법령정보센터·정부24) · 태그 7개
+     · 구글 서치콘솔·Bing URL 제출 완료(다섯째 전달) · 네이버 서치어드바이저 수집 요청은 대장(@no_0) 측 전달
    · 2편 https://carpe1717.tistory.com/5 「2027 초등 입학준비금 신청일·사용처 총정리｜서울 20만 원·취학통지서 마감(12/20)」
-     · 카테고리 학부모·교육 · 09:46:36 발행(og:regDate 20261219094636 · RSS Sat, 19 Dec 2026 09:46:36 +0900)
-     · 본문 8,779자(공백 제외 6,861자) · 표 4개 · 이미지 1장 · h2/h3 21개 · 공식 출처 링크 9개(서울특별시교육청·교육부·제로페이·110.go.kr) · 태그 7개
+     · 카테고리 학부모·교육 · 12/19 09:46:36 발행 · 본문 8,779자(공백 제외 6,861자) · 표 4개 · 이미지 1장 · h2/h3 21개 · 공식 출처 링크 9개 · 태그 7개
    · 1편 https://carpe1717.tistory.com/4 「2026년 에너지바우처 12월 31일 마감｜대상·세대별 금액·신청 방법 총정리」
      · 12/18 19:19:55 발행 · 본문 4,987자(공백 제외 3,876자) · 표 2 · 이미지 1 · 공식 출처 링크 7 · 태그 7
-   · 매일 05:00 자동 발행 정기 루틴 등록 완료(20편 달성 시 애드센스 신청 안내)
+   · 매일 05:00 자동 발행 정기 루틴 등록 완료(누적 3편 / 목표 20편 · 20편 달성 시 애드센스 신청 안내)
    · 네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개인 새 티스토리 채널 (구글 애드센스 수익화) */
 var TISTORY_SHUKKA = {
   name:'슈까 티스토리', url:'https://carpe1717.tistory.com',
   topic:'정부지원금·복지·학부모 혜택 · 애드센스', owner:'다섯째 @no_5',
-  at:'2026-12-19 09:52', posts:'2', visitors:'13', today:'0', title:'슈까의 혜택정리',
+  at:'2026-12-20 05:22', posts:'3', goal:'20', visitors:'19', today:'3', title:'슈까의 혜택정리',
   skin:'Odyssey', cats:'4', pages:'3',
-  latest:{ url:'https://carpe1717.tistory.com/5', at:'09:46', cat:'학부모·교육',
-    title:'2027 초등 입학준비금 신청일·사용처 총정리｜서울 20만 원·취학통지서 마감(12/20)',
-    meta:'본문 8,779자(공백 제외 6,861자) · 표 4개 · 이미지 1장 · h2/h3 21개 · 공식 출처 링크 9개 · 태그 7개' },
+  latest:{ url:'https://carpe1717.tistory.com/6', at:'05:17', cat:'신청 일정·마감',
+    title:'2027년 1월 지원금·세금 달력｜신청·지급 일정 총정리',
+    meta:'본문 8,642자(공백 제외 6,799자) · 표 6개 · 이미지 1장 · h2/h3 15개 · 공식 출처 링크 14개 · 태그 7개' },
   first:{ url:'https://carpe1717.tistory.com/4', at:'19:19',
     title:'2026년 에너지바우처 12월 31일 마감｜대상·세대별 금액·신청 방법 총정리',
     meta:'본문 4,987자(공백 제외 3,876자) · 표 2개 · 이미지 1장 · 공식 출처 링크 7개 · 태그 7개' },
@@ -4084,10 +4087,10 @@ function tistoryShukkaHTML(){
     +   '<div class="ir"><span class="ik">주소</span><span class="iv"><a class="ts-link" href="' + t.url + '" target="_blank" rel="noopener noreferrer">carpe1717.tistory.com ↗</a></span></div>'
     +   '<div class="ir"><span class="ik">주제</span><span class="iv">' + chStatEsc(t.topic) + '</span></div>'
     +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + '</span></div>'
-    +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 전체 글 ' + chStatEsc(t.posts) + '편(2편 발행 완료) · 방문자 ' + chStatEsc(t.visitors) + '명(오늘 ' + chStatEsc(t.today) + ') · 제목 「' + chStatEsc(t.title) + '」 · ' + chStatEsc(t.skin) + ' 스킨 · 카테고리 ' + chStatEsc(t.cats) + ' · 필수 페이지 ' + chStatEsc(t.pages) + '종(블로그 소개·개인정보처리방침·문의) · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
+    +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 전체 글 ' + chStatEsc(t.posts) + '편(' + chStatEsc(t.posts) + '편 발행 완료 · 목표 ' + chStatEsc(t.goal) + '편) · 방문자 ' + chStatEsc(t.visitors) + '명(오늘 ' + chStatEsc(t.today) + ') · 제목 「' + chStatEsc(t.title) + '」 · ' + chStatEsc(t.skin) + ' 스킨 · 카테고리 ' + chStatEsc(t.cats) + ' · 필수 페이지 ' + chStatEsc(t.pages) + '종(블로그 소개·개인정보처리방침·문의) · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
     +   '<div class="ir"><span class="ik">최근 글</span><span class="iv"><a class="ts-link" href="' + lt.url + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(lt.title) + ' ↗</a> · ' + chStatEsc(lt.cat) + ' · ' + chStatEsc(lt.at) + ' 발행 · ' + chStatEsc(lt.meta) + '</span></div>'
     +   '<div class="ir"><span class="ik">첫 글</span><span class="iv"><a class="ts-link" href="' + fs.url + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(fs.title) + ' ↗</a> · ' + chStatEsc(fs.at) + ' 발행 · ' + chStatEsc(fs.meta) + '</span></div>'
-    +   '<div class="ir"><span class="ik">진행</span><span class="iv">세팅·2편 공개 발행 완료 · ' + chStatEsc(t.routine) + '</span></div>'
+    +   '<div class="ir"><span class="ik">진행</span><span class="iv">세팅·' + chStatEsc(t.posts) + '편 공개 발행 완료 · 누적 ' + chStatEsc(t.posts) + '/' + chStatEsc(t.goal) + '편 · ' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
     + '<p class="chs-hint">네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개 채널 · 정부지원금·복지·학부모 혜택 총정리 · 구글 애드센스 수익화</p>'
     + '</div>';
