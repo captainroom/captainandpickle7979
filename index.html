@@ -1944,6 +1944,14 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .ktv-tag{display:inline-block;font-style:normal;font-size:8.5px;font-weight:900;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:0 5px;margin-right:3px;letter-spacing:-.1px;vertical-align:1px}
 #view-ch .ktv-t{display:block;font-size:11px;font-weight:800;color:#2f6f4d;text-decoration:underline;text-underline-offset:2px;line-height:1.5;letter-spacing:-.3px;word-break:break-word}
 #view-ch .ktv-m{display:block;font-size:9px;font-weight:700;color:var(--sub);letter-spacing:-.2px;margin-top:1px}
+/* ===== 🧁 슈까 크몽 (전자책 1~10호) — 2026-12-20 캡틴 지시(다섯째 전달 · 무컨펌 즉시 반영) ===== */
+#view-ch .kmk{display:grid;grid-template-columns:32px minmax(0,1fr);gap:6px;align-items:start}
+#view-ch .kmk+.kmk{margin-top:5px;padding-top:5px;border-top:1px dashed var(--line2)}
+#view-ch .kmk-no{display:block;text-align:center;font-style:normal;font-size:8.5px;font-weight:900;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:0 2px;letter-spacing:-.1px;line-height:1.6;white-space:nowrap}
+#view-ch .kmk-b{display:block;min-width:0}
+#view-ch .kmk-t{display:block;font-size:10.5px;font-weight:800;color:var(--ink2);line-height:1.45;letter-spacing:-.3px;word-break:keep-all}
+#view-ch .kmk-id{display:block;font-size:8.5px;font-weight:700;color:var(--sub);letter-spacing:-.1px;line-height:1.35}
+#view-ch .km-st{font-weight:900;color:#8a6a3f}
 </style>
 
 <style id="draft1217-css">
@@ -2430,6 +2438,8 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
         </div>
         <!-- 🧁 슈까 티스토리 — 2026-12-18 캡틴 지시로 새 티스토리 채널 등록 -->
         <div id="tsAll"></div>
+        <!-- 🧁 슈까 크몽 전자책 1~10호 — 2026-12-20 캡틴 지시(다섯째 전달 · 무컨펌 즉시 반영) -->
+        <div id="kmAll"></div>
         <!-- 🎬 K-막장 (K-Tea Stories) — 2026-12-19 캡틴 지시(첫째 전달 · 무컨펌 즉시 반영) -->
         <div id="kteaAll"></div>
       </div>
@@ -3825,6 +3835,8 @@ var CHANNELS = [
   { g:'shukka', label:'슈까 블로그',   short:'블로그', url:'https://blog.naver.com/carpe1717',              c:'#bfa9e3' },
   /* 2026-12-18 캡틴 지시 — 새 티스토리 채널 '슈까'(다섯째 담당) 등록 */
   { g:'shukka', label:'슈까 티스토리', short:'티스토리', url:'https://carpe1717.tistory.com',              c:'#f0a35c' },
+  /* 2026-12-20 캡틴 지시(다섯째 전달 · 무컨펌 즉시 반영) — 슈까 크몽 전자책 채널 등록(nt:1 = 일일 업로드 체크 제외) */
+  { g:'shukka', label:'슈까 크몽',   short:'크몽',   url:'https://kmong.com/@슈까',                     c:'#f2c14e', nt:1 },
   { g:'note',  label:'트렌드노트 유튜브', short:'유튜브', url:'https://www.youtube.com/@trend_note_kr',       c:'#f4a3a3' },
   { g:'note',  label:'트렌드노트 인스타', short:'인스타', url:'https://www.instagram.com/trend_note_kr_/',    c:'#f6a99e' },
   { g:'note',  label:'트렌드노트 스레드', short:'스레드', url:'https://www.threads.com/@trend_note_kr_',      c:'#c9bce9' },
@@ -3853,10 +3865,11 @@ function channelGroupHTML(g){
     var list = CHANNELS.filter(function(c){ return c.g === g.id; });
     var chips = list.map(function(c){
       var key = uploadKey(g, c);
-      var on = track && uploadDone(key);
+      var tr = track && !c.nt;   /* nt:1 — 일일 업로드 체크·건수에서 제외(크몽 전자책은 매일 업로드 채널이 아님) */
+      var on = tr && uploadDone(key);
       var a = '<a class="chan' + (on ? ' done' : '') + '" href="' + c.url + '" target="_blank" rel="noopener noreferrer" title="' + esc(c.label) + '">'
         + '<i style="background:' + c.c + '"></i>' + esc(c.short) + '</a>';
-      if(!track) return a;
+      if(!tr) return a;
       var tm = on ? uploadTimeLabel(key) : '';
       return '<span class="chan-col">'
         + '<span class="chan-wrap' + (on ? ' on' : '') + '">'
@@ -4031,6 +4044,9 @@ function renderChStat(){
   /* 2026-12-18 — 전체 요약에도 슈까 티스토리 카드 */
   var ts = document.getElementById('tsAll');
   if(ts) ts.innerHTML = tistoryShukkaHTML();
+  /* 2026-12-20 — 전체 요약에도 슈까 크몽 전자책 카드 */
+  var km = document.getElementById('kmAll');
+  if(km) km.innerHTML = kmongShukkaHTML();
   /* 2026-12-19 — 전체 요약에도 K-막장(K-Tea Stories) 카드 */
   var kta = document.getElementById('kteaAll');
   if(kta) kta.innerHTML = kteaCardHTML();
@@ -4074,6 +4090,61 @@ function tistoryShukkaHTML(){
     +   '<div class="ir"><span class="ik">진행</span><span class="iv">세팅·2편 공개 발행 완료 · ' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
     + '<p class="chs-hint">네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개 채널 · 정부지원금·복지·학부모 혜택 총정리 · 구글 애드센스 수익화</p>'
+    + '</div>';
+}
+
+/* ---------- 🧁 슈까 크몽 전자책 1~10호 (2026-12-20 캡틴 지시 · 다섯째 전달 · 무컨펌 즉시 반영) ----------
+   · 2026-12-20 00:52 KST 비로그인 실물 확인: https://kmong.com/@슈까 HTTP 200
+     · 페이지 제목 '전문가 슈까 - 크몽' · 표시명 '슈까' · 프로필 URL kmong.com/@슈까 · 로그인·회원가입 노출(로그아웃 상태)
+     · 활동 정보 총 작업 수 0개 · 만족도 0% · 전문분야 마케팅(인플루언서·체험단)/문서·글쓰기(블로그·카드뉴스 원고·산업별 전문 글작성)
+     · 보유 기술 전자책(PDF) 제작 및 출판 등 · 소개 'PDF 전자책으로 펴내는 슈까' · 공개 상품 0건('승인 전' 10권은 프로필에 미노출)
+   · 2026-12-20 00:17~00:48 6~10호 5건 등록·심사 제출 완료 → 1~10호 전체(10권) '승인 전'
+     · 1호 #948161 체험단 선정 다음이 진짜다 - 취소 페널티 협찬표기
+     · 2호 #948268 초등 학부모 혜택 총정리 2027 - 아동수당 교육급여
+     · 3호 #948316 초1 초5 형제가 같이 웃는 서울 나들이 24코스
+     · 4호 #948906 예비 초1 입학 준비 - 가정통신문 늘봄 방과후 40쪽
+     · 5호 #948939 2027 연말정산 숨은 환급금 찾기 체크리스트 45쪽
+     · 6호 #948982 네이버 블로그 저품질 검색 누락 복구 가이드 41쪽
+     · 7호 #949004 초1 초5 형제가 같이 웃는 경기 인천 나들이 24코스
+     · 8호 #954223 2027 다자녀 한부모 맞벌이 감면 혜택 총정리 44쪽
+     · 9호 #954304 초1 초5 겨울방학 공공 무료 체험 예약 캘린더 43쪽
+     · 10호 #954346 정부24 모바일 신분증 생활 민원 30선 백서 39쪽
+   · 담당 다섯째(@no_5) */
+var KMONG_SHUKKA = {
+  name:'슈까 크몽', url:'https://kmong.com/@슈까', owner:'다섯째 @no_5', at:'2026-12-20 00:52',
+  status:'승인 전', count:'10',
+  books:[
+    { no:'1호',  id:'948161', title:'체험단 선정 다음이 진짜다 - 취소 페널티 협찬표기' },
+    { no:'2호',  id:'948268', title:'초등 학부모 혜택 총정리 2027 - 아동수당 교육급여' },
+    { no:'3호',  id:'948316', title:'초1 초5 형제가 같이 웃는 서울 나들이 24코스' },
+    { no:'4호',  id:'948906', title:'예비 초1 입학 준비 - 가정통신문 늘봄 방과후 40쪽' },
+    { no:'5호',  id:'948939', title:'2027 연말정산 숨은 환급금 찾기 체크리스트 45쪽' },
+    { no:'6호',  id:'948982', title:'네이버 블로그 저품질 검색 누락 복구 가이드 41쪽' },
+    { no:'7호',  id:'949004', title:'초1 초5 형제가 같이 웃는 경기 인천 나들이 24코스' },
+    { no:'8호',  id:'954223', title:'2027 다자녀 한부모 맞벌이 감면 혜택 총정리 44쪽' },
+    { no:'9호',  id:'954304', title:'초1 초5 겨울방학 공공 무료 체험 예약 캘린더 43쪽' },
+    { no:'10호', id:'954346', title:'정부24 모바일 신분증 생활 민원 30선 백서 39쪽' }
+  ]
+};
+function kmongBookHTML(b){
+  return '<span class="kmk">'
+    + '<em class="kmk-no">' + chStatEsc(b.no) + '</em>'
+    + '<span class="kmk-b"><span class="kmk-t">' + chStatEsc(b.title) + '</span>'
+    + '<span class="kmk-id">#' + chStatEsc(b.id) + ' · ' + chStatEsc(KMONG_SHUKKA.status) + '</span></span>'
+    + '</span>';
+}
+function kmongShukkaHTML(){
+  var t = KMONG_SHUKKA;
+  return '<div class="chd-sec km-sec" data-km="shukka">'
+    + '<div class="chs-h"><b>🧁 슈까 크몽</b><span class="chs-badge">' + chStatEsc(t.at) + ' 실측</span></div>'
+    + '<div class="card chd-info km-card">'
+    +   '<div class="ir"><span class="ik">주소</span><span class="iv"><a class="ts-link" href="' + t.url + '" target="_blank" rel="noopener noreferrer">kmong.com/@슈까 ↗</a> · 전문가 ‘슈까’ · 비로그인 공개 확인</span></div>'
+    +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + ' · 크몽 전자책(PDF) 출판</span></div>'
+    +   '<div class="ir"><span class="ik">전자책</span><span class="iv"><b class="km-st">' + chStatEsc(t.status) + ' ' + chStatEsc(t.count) + '권</b> · 1~10호 심사 제출 완료(6~10호 12/20 00:17~00:48 제출)</span></div>'
+    +   '<div class="ir"><span class="ik">목록</span><span class="iv">' + (t.books || []).map(kmongBookHTML).join('') + '</span></div>'
+    +   '<div class="ir"><span class="ik">공개 상태</span><span class="iv">프로필만 공개 · 승인 전 상품 0건 노출(심사 승인 후 공개) · 총 작업 수 0개 · ' + chStatEsc(t.at) + ' 실측</span></div>'
+    + '</div>'
+    + '<p class="chs-hint">크몽(kmong.com/@슈까) 프로필은 비로그인 공개 · 전자책 10권은 심사 승인 전이라 프로필에 미노출 · 담당 다섯째(@no_5)</p>'
     + '</div>';
 }
 
@@ -4136,7 +4207,7 @@ var CH_DETAIL_META = {
   swan:  { emoji:'🦢', name:'진심스완',   sub:'@mioswan_ · 블로그·인스타·클립·스레드' },
   bbang: { emoji:'🍯', name:'빵꿀잼',     sub:'@bbang_gguljaem · 유튜브·인스타·스레드' },
   note:  { emoji:'📈', name:'트렌드노트', sub:'@trend_note_kr · 유튜브·인스타·스레드' },
-  shukka:{ emoji:'🧁', name:'슈까',       sub:'@carpe1717 · 네이버 블로그(여섯째) · 티스토리(다섯째)' },
+  shukka:{ emoji:'🧁', name:'슈까',       sub:'@carpe1717 · 블로그(여섯째) · 티스토리·크몽(다섯째)' },
   ktea:  { emoji:'🎬', name:'K-막장',     sub:'K-Tea Stories · @k_tea_stories · 유튜브 쇼츠' }
 };
 function chDetailInfo(id){
@@ -4179,7 +4250,8 @@ function chDetailInfo(id){
     var ksnap = chSnapDate('shukka');
     return [
       ['네이버 블로그', (kk.name || '슈까의 맛집,여행 블로그') + ' · blog.naver.com/carpe1717'],
-      ['담당', '네이버 블로그 여섯째 @no_6 · 티스토리 다섯째 @no_5'],
+      ['크몽', 'kmong.com/@슈까 · 전자책 1~10호 \'승인 전\' 10권'],
+      ['담당', '네이버 블로그 여섯째 @no_6 · 티스토리·크몽 다섯째 @no_5'],
       ['공개 페이지', '누적 방문 ' + (kk.total || '—') + '명 · 이웃 ' + (kk.member || '—') + '명 · 전체 글 ' + (kk.posts || '—') + '편'
         + ' · 오늘 ' + (kk.today || '—') + '명' + (ksnap ? ' (' + ksnap + ' 실측)' : '')],
       ['최근 글', kk.top || '—'],
@@ -4386,7 +4458,7 @@ function renderChDetail(){
       + (row ? '<div class="chd-sec"><div class="chs-h"><b>📈 채널 현황</b><span class="chs-badge">' + chStatEsc(chStatWeek()) + '</span></div>'
         + '<div class="card chs-card">' + chStatRowHTML(row) + '</div>'
         + '<p class="chs-hint">' + chStatHintHTML() + '</p></div>' : '')
-      + (g.id === 'shukka' ? tistoryShukkaHTML() : '')
+      + (g.id === 'shukka' ? (tistoryShukkaHTML() + kmongShukkaHTML()) : '')
       + (g.id === 'ktea' ? kteaCardHTML()
         : ('<div class="chd-sec"><div class="chs-h"><b>ℹ️ 채널 정보</b></div>'
           + '<div class="card chd-info">' + info + '</div></div>'));
@@ -4442,7 +4514,7 @@ function uploadDone(key){
   return !!(r && r.date === kstDate() && String(r.status).indexOf('완료') >= 0);
 }
 function uploadCountOf(g){
-  var list = CHANNELS.filter(function(c){ return c.g === g.id; });
+  var list = CHANNELS.filter(function(c){ return c.g === g.id && !c.nt; });
   var done = 0;
   list.forEach(function(c){ if(uploadDone(uploadKey(g, c))) done++; });
   return { done:done, total:list.length };
