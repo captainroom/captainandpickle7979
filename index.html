@@ -5474,7 +5474,8 @@ function renderRoutines(){
   if(!box) return;
   if(!routineRows){ box.innerHTML = '<div class="empty">루틴을 불러오는 중이에요</div>'; return; }
   /* 2026-12-19 캡틴 팀 전체 운영 기준 — 시트 '루틴' 탭의 피클='전체' 행을 맨 위에 고정
-     2026-12-19 15:19 변경 반영 — 메인 폰 실시간 확인 방 대장(@no_0)·둘째(@no_2)·넷째(@no_4) / 서브폰 확인 방 첫째(@no_1)·셋째(@no_3)·다섯째(@no_5) · 보고·컨펌은 대장(@no_0) 또는 둘째(@no_2) 경유 · 대화창 직접 확인 요청도 먼저 대장(@no_0) 또는 둘째(@no_2)에게 */
+     2026-12-19 15:19 변경 반영 — 메인 폰 실시간 확인 방 대장(@no_0)·둘째(@no_2)·넷째(@no_4) / 서브폰 확인 방 첫째(@no_1)·셋째(@no_3)·다섯째(@no_5) · 보고·컨펌은 대장(@no_0) 또는 둘째(@no_2) 경유 · 대화창 직접 확인 요청도 먼저 대장(@no_0) 또는 둘째(@no_2)에게
+     2026-12-20 04:00 보완 반영 — 직접 컨펌이 꼭 필요한 건은 대장(@no_0) 측에 알리면 캡틴께 말씀드려 실시간은 아니더라도 서브폰으로 해당 대화창을 열어 직접 확인해 주심 (시트 루틴 36·39행 · 기준 시각 12/20 04:00) */
   var teamList = routineRows.filter(function(r){ return nameKey(r[0]) === '전체'; });
   var teamHtml = '';
   if(teamList.length){
@@ -5482,7 +5483,7 @@ function renderRoutines(){
     teamList.forEach(function(r){ var s = String(r[4] || ''); if(s > teamAt) teamAt = s; });
     var teamAtLabel = routineWhen(teamAt);
     teamHtml = '<div class="rg rg-team">'
-      + '<div class="rg-team-h"><b>📢 팀 전체 운영 기준</b><span class="rc">' + teamList.length + '건 · ' + (teamAtLabel ? teamAtLabel + ' 기준' : '12/19~') + '</span></div>'
+      + '<div class="rg-team-h"><b>📢 팀 전체 운영 기준</b><span class="rc">' + teamList.length + '건 · ' + (teamAtLabel ? teamAtLabel + ' 기준' : '12/20~') + '</span></div>'
       + teamList.map(routineRowHtml).join('')
       + '</div>';
   }
