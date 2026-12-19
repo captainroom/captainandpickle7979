@@ -350,6 +350,7 @@ main{flex:1;padding:2px 16px 30px}
 .chg.g-bbang .chg-h b::before{background:#f4a3a3}
 .chg.g-note .chg-h b::before{background:#f4cd7c}
 .chg.g-shukka .chg-h b::before{background:#bfa9e3}
+.chg.g-ktea .chg-h b::before{background:#d9a05b}
 .chg-h span{font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.1px}
 .chrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
 .chan{
@@ -1860,7 +1861,8 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .chs-r+.chs-r{border-top:1px dashed var(--line2)}
 /* ===== 본부 서브탭 (사무실 · 루틴 · 피클별 할 일) — 체험단 현황 서브탭(.tamseg/.tampane)과 같은 결 ===== */
 #chSeg{gap:2px}
-#chSeg button{font-size:10.3px;letter-spacing:-.6px;gap:2px}
+/* 2026-12-19 — 6칸(전체·진심스완·빵꿀잼·트렌드노트·슈까·K-막장)이 390px 한 줄에 들어가게 */
+#chSeg button{font-size:9.2px;letter-spacing:-.8px;gap:2px}
 #view-home .tamseg{margin:0 0 10px}
 #view-home .tampane .sec:first-child{margin-top:0}
 
@@ -1925,6 +1927,12 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .chd-info .iv{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.6;letter-spacing:-.3px;word-break:keep-all}
 #view-ch .chd-info .iv a.ts-link{color:#2f6f4d;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 #view-ch .chd-info-sec{margin-top:13px}
+/* ===== 🎬 K-막장 (K-Tea Stories) — 2026-12-19 캡틴 지시 · 최근 영상 목록 ===== */
+#view-ch .ktv{display:block}
+#view-ch .ktv+.ktv{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2)}
+#view-ch .ktv-d{display:block;font-size:9px;font-weight:800;color:#96795a;letter-spacing:-.2px}
+#view-ch .ktv-t{display:block;font-size:11px;font-weight:800;color:#2f6f4d;text-decoration:underline;text-underline-offset:2px;line-height:1.5;letter-spacing:-.3px;word-break:break-word}
+#view-ch .ktv-m{display:block;font-size:9px;font-weight:700;color:var(--sub);letter-spacing:-.2px;margin-top:1px}
 </style>
 
 <style id="draft1217-css">
@@ -2113,7 +2121,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
           <select id="repWho" aria-label="담당 피클">
             <option value="0">0 대장 (체험단·설문 총괄·블로그 전담)</option>
             <option value="1">1 첫째 (인스타·클립 제작)</option>
-            <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·설문퀴즈)</option>
+            <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·K-막장·설문퀴즈)</option>
             <option value="3">3 셋째 (캡틴 오피스)</option>
             <option value="4">4 넷째 (체험단)</option>
             <option value="5">5 다섯째 (유튜브 롱폼·애니·티스토리·백업)</option>
@@ -2392,6 +2400,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
         <button data-act="ch-seg" data-s="bbang" role="tab" aria-selected="false">🍯 빵꿀잼</button>
         <button data-act="ch-seg" data-s="note" role="tab" aria-selected="false">📈 트렌드노트</button>
         <button data-act="ch-seg" data-s="shukka" role="tab" aria-selected="false">🧁 슈까</button>
+        <button data-act="ch-seg" data-s="ktea" role="tab" aria-selected="false">🎬 K-막장</button>
       </div>
 
       <div class="tampane" id="cpane-all">
@@ -2410,6 +2419,8 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
         </div>
         <!-- 🧁 슈까 티스토리 — 2026-12-18 캡틴 지시로 새 티스토리 채널 등록 -->
         <div id="tsAll"></div>
+        <!-- 🎬 K-막장 (K-Tea Stories) — 2026-12-19 캡틴 지시(첫째 전달 · 무컨펌 즉시 반영) -->
+        <div id="kteaAll"></div>
       </div>
 
       <div class="tampane" id="cpane-swan" hidden>
@@ -2454,6 +2465,10 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 
       <div class="tampane" id="cpane-shukka" hidden>
         <div id="chDetail-shukka"></div>
+      </div>
+
+      <div class="tampane" id="cpane-ktea" hidden>
+        <div id="chDetail-ktea"></div>
       </div>
     </section>
 
@@ -2517,8 +2532,8 @@ var PEOPLE = [
     duty:'매일 05:00·12:00에 인스타(@jinsim.swan) 릴스·피드를 하루 1~2편 올리고 클립·스레드·유튜브를 점검해요. 체험단 마감일과 리뷰 URL·노출을 확인하고, 블로그 발행은 대장(@no_0)이 전담해요.' },
   { id:'2', name:'둘째', real:'', handle:'@no_2',
     c:'#f2c839', cl:'#fdeaa0', cd:'#c9a011', rc:'#ddab12', rl:'#fdf8d9', shape:'blob',
-    role:'빵꿀잼·설문·선착순', dutyShort:'빵꿀잼·트렌드노트 업로드, 쿠팡 수익 확인, 설문·선착순 응모',
-    duty:'매일 05:00(04:40 제작)에 빵꿀잼·트렌드노트를 유튜브·인스타에 올리고 쿠팡파트너스 수익·성과를 확인해요. 공공 설문·퀴즈·SNS 이벤트에 하루 5회 응모하고, 선착순·고당첨 이벤트를 15분마다 감시해 즉시 응모해요.' },
+    role:'빵꿀잼·K-막장·설문·선착순', dutyShort:'빵꿀잼·트렌드노트 업로드, K-막장(K-Tea Stories) 쇼츠 제작·업로드, 쿠팡 수익 확인, 설문·선착순 응모',
+    duty:'매일 05:00(04:40 제작)에 빵꿀잼·트렌드노트를 유튜브·인스타에 올리고 쿠팡파트너스 수익·성과를 확인해요. K-막장(K-Tea Stories · @k_tea_stories) 유튜브 쇼츠를 제작·업로드하고(정기 자동 루틴 등록 전 초기 단계), 공공 설문·퀴즈·SNS 이벤트에 하루 5회 응모하고, 선착순·고당첨 이벤트를 15분마다 감시해 즉시 응모해요.' },
   { id:'3', name:'셋째', real:'', handle:'@no_3',
     c:'#5fc36a', cl:'#b2e8b8', cd:'#3d9a48', rc:'#45a851', rl:'#e8f7e9', shape:'blob',
     role:'캡틴 오피스·백업', dutyShort:'5분 대화방 확인, 시트 백업·배포, 주간 성과판, Explore 정리',
@@ -2961,12 +2976,13 @@ function moodOf(pid){
    · work : 그 외 (할 일이 남아 있음) → 책상(타자)            */
 /* 2026-12-17 캡틴 지시 — 체험단 리스트업(선정·정리)은 여섯째 → 넷째로, 여섯째는 슈까 블로그 전담 */
 /* 2026-12-18 캡틴 지시 — 다섯째 역할에 '티스토리 운영·발행'(슈까 carpe1717.tistory.com) 추가 */
+/* 2026-12-19 캡틴 지시 — 둘째 역할에 'K-막장(K-Tea Stories)' 유튜브 쇼츠 추가 */
 var SCENE_SHORT = {
-  '0': '아침 브리핑', '1': '릴스 작업', '2': '설문 응모', '3': '시트 반영',
+  '0': '아침 브리핑', '1': '릴스 작업', '2': 'K-막장 쇼츠', '3': '시트 반영',
   '4': '체험단 신청', '5': '티스토리', '6': '슈까 블로그'
 };
 var SCENE_ROLE = {
-  '0': '총괄·블로그·브리핑', '1': '인스타·클립·마감점검', '2': '빵꿀잼·트렌드노트·응모',
+  '0': '총괄·블로그·브리핑', '1': '인스타·클립·마감점검', '2': '빵꿀잼·트렌드노트·K-막장',
   '3': '캡틴 오피스', '4': '체험단 신청·예약·선정·정리', '5': '롱폼·애니·티스토리·백업',
   '6': '슈까 블로그(carpe1717)'
 };
@@ -2991,7 +3007,8 @@ var SCENE_CHANNEL_OWNER = {
   '진심스완_블로그': ['0'], '진심스완_인스타': ['1'], '진심스완_클립': ['1'], '진심스완_스레드': ['1'],
   '빵꿀잼_유튜브': ['2'], '빵꿀잼_인스타': ['2'], '빵꿀잼_스레드': ['2'],
   '트렌드노트_유튜브': ['2'], '트렌드노트_인스타': ['2'], '트렌드노트_스레드': ['2'],
-  '슈까_블로그': ['6'], '슈까_티스토리': ['5']
+  '슈까_블로그': ['6'], '슈까_티스토리': ['5'],
+  'K-막장_유튜브': ['2']
 };
 var SCENE_INFO = {};   /* pid → { st, why, at, next } */
 
@@ -3795,14 +3812,17 @@ var CHANNELS = [
   { g:'shukka', label:'슈까 티스토리', short:'티스토리', url:'https://carpe1717.tistory.com',              c:'#f0a35c' },
   { g:'note',  label:'트렌드노트 유튜브', short:'유튜브', url:'https://www.youtube.com/@trend_note_kr',       c:'#f4a3a3' },
   { g:'note',  label:'트렌드노트 인스타', short:'인스타', url:'https://www.instagram.com/trend_note_kr_/',    c:'#f6a99e' },
-  { g:'note',  label:'트렌드노트 스레드', short:'스레드', url:'https://www.threads.com/@trend_note_kr_',      c:'#c9bce9' }
+  { g:'note',  label:'트렌드노트 스레드', short:'스레드', url:'https://www.threads.com/@trend_note_kr_',      c:'#c9bce9' },
+  /* 2026-12-19 캡틴 지시 — 둘째 신규 유튜브 채널 'K-막장'(K-Tea Stories) 등록 */
+  { g:'ktea', label:'K-막장 유튜브', short:'유튜브', url:'https://www.youtube.com/@k_tea_stories', c:'#d9a05b' }
 ];
 
 var CHANNEL_GROUPS = [
   { id:'swan',  name:'진심스완',  handle:'@jinsim_swan',    cls:'g-swan'  },
   { id:'bbang', name:'빵꿀잼',    handle:'@bbang_gguljaem', cls:'g-bbang' },
   { id:'note',  name:'트렌드노트', handle:'@trend_note_kr_',  cls:'g-note'  },
-  { id:'shukka', name:'슈까',     handle:'@carpe1717',       cls:'g-shukka' }
+  { id:'shukka', name:'슈까',     handle:'@carpe1717',       cls:'g-shukka' },
+  { id:'ktea',  name:'K-막장',   handle:'K-Tea Stories · @k_tea_stories', cls:'g-ktea' }
 ];
 
 var ICON = {
@@ -3882,7 +3902,11 @@ var CH_SNAP = {
   swan:  { total:'8,906', member:'45', posts:'93', today:'11', top:'12/18 회의정석 정석모둠회', at:'2026-12-18' },
   shukka:{ total:'139', member:'1', posts:'6', today:'18', top:'12/18 겨울 몸살 링겔 수액', bid:'super_carpediem', name:'슈까의 맛집,여행 블로그', at:'2026-12-18' },
   bbang: { views:'7,675', videos:'28', week:7, top:'12/14 겨울 침대패드 254회' },
-  note:  { views:'452',   videos:'27', week:7, week7:'20', top:'다이소 수분크림 104회' }
+  note:  { views:'452',   videos:'27', week:7, week7:'20', top:'다이소 수분크림 104회' },
+  /* K-막장(K-Tea Stories · @k_tea_stories) 2026-12-19 09:40 KST 비로그인 실측:
+     채널 youtube.com/@k_tea_stories · 채널 ID UCKCUyakf-mfI_I1hisPOarQ · 2026-12-18 개설(Joined Dec 18, 2026) · 영상 1편 · 구독자 수 공개 페이지 미표시
+     첫 쇼츠 https://www.youtube.com/shorts/bhI4miaLqmQ · 2026-12-19 04:07:02 KST 공개 발행 · 53.7초(YouTube 54초) · 영상 페이지 조회 33회 · 채널 목록 40회 · 좋아요 1 */
+  ktea:  { views:'33', videos:'1', like:'1', top:'12/19 Mother-in-Law Sold My Dead Grandma\'s Ring', at:'2026-12-19' }
 };
 function chSnapDate(id){
   var v = (id && CH_SNAP[id] && CH_SNAP[id].at) || CH_SNAP.at || '';
@@ -3904,7 +3928,7 @@ function chStatRows(){
   var cur = (blog.v === null || blog.v === undefined) ? null : Number(blog.v);
   var delta = (cur !== null && prevNum > 0) ? (cur - prevNum) : null;
   var pct = (delta !== null && prevNum > 0) ? (delta / prevNum) * 100 : null;
-  var s = CH_SNAP.swan || {}, b = CH_SNAP.bbang || {}, n = CH_SNAP.note || {}, ku = CH_SNAP.shukka || {};
+  var s = CH_SNAP.swan || {}, b = CH_SNAP.bbang || {}, n = CH_SNAP.note || {}, ku = CH_SNAP.shukka || {}, kt = CH_SNAP.ktea || {};
   function num(v){ return (v === null || v === undefined || v === '') ? null : v; }
   var noteMatch = String(blog.note || '').match(/([\d,]+)\s*회/);
   var reelsMatch = String(blog.extra || '').match(/릴스\s*([\d,]+)회/);
@@ -3932,7 +3956,12 @@ function chStatRows(){
       main:{ v:num(ku.total), u:'명', label:'누적 방문', src:'공개' },
       delta:{ v:null, txt:'주간 집계 연동 전' },
       cells:[ {k:'이웃', v:num(ku.member), u:'명', today:1}, {k:'글', v:num(ku.posts), u:'편', today:1}, {k:'오늘', v:num(ku.today), u:'명', today:1} ],
-      foot:[ ku.top ? ('최근 ' + ku.top) : null, ku.name || null ] }
+      foot:[ ku.top ? ('최근 ' + ku.top) : null, ku.name || null ] },
+    { id:'ktea', name:'K-막장', dot:'#d9a05b', sub:'K-Tea Stories · @k_tea_stories · 유튜브 쇼츠',
+      main:{ v:num(kt.views), u:'회', label:'누적 조회', src:'공개' },
+      delta:{ v:null, txt:'주간 집계 연동 전' },
+      cells:[ {k:'영상', v:num(kt.videos), u:'편', today:1}, {k:'좋아요', v:num(kt.like), u:'개', today:1}, {k:'구독자', pend:1, txt:'미표시'} ],
+      foot:[ kt.top ? ('최근 ' + kt.top) : null, '담당 둘째 @no_2' ] }
   ];
 }
 function chStatEsc(v){
@@ -3967,7 +3996,7 @@ function chStatRowHTML(c){
 function chStatHintHTML(){
   var base = chSnapDate();
   var diff = [];
-  [['swan','진심스완'],['bbang','빵꿀잼'],['note','트렌드노트'],['shukka','슈까']].forEach(function(x){
+  [['swan','진심스완'],['bbang','빵꿀잼'],['note','트렌드노트'],['shukka','슈까'],['ktea','K-막장']].forEach(function(x){
     var d = chSnapDate(x[0]);
     if(d && d !== base) diff.push(x[1] + ' ' + d);
   });
@@ -3984,6 +4013,9 @@ function renderChStat(){
   /* 2026-12-18 — 전체 요약에도 슈까 티스토리 카드 */
   var ts = document.getElementById('tsAll');
   if(ts) ts.innerHTML = tistoryShukkaHTML();
+  /* 2026-12-19 — 전체 요약에도 K-막장(K-Tea Stories) 카드 */
+  var kta = document.getElementById('kteaAll');
+  if(kta) kta.innerHTML = kteaCardHTML();
 }
 
 /* ---------- 🧁 슈까 티스토리 (2026-12-18 캡틴 지시 — 다섯째 역할에 '티스토리 운영·발행' 추가) ----------
@@ -4018,12 +4050,58 @@ function tistoryShukkaHTML(){
     + '</div>';
 }
 
+/* ---------- 🎬 K-막장 (K-Tea Stories) — 2026-12-19 캡틴 지시(첫째 전달 · 무컨펌 즉시 반영) ----------
+   · 2026-12-19 09:40 KST 비로그인 실물 확인: https://www.youtube.com/@k_tea_stories HTTP 200
+     · 채널명 'K-Tea Stories' · 핸들 @k_tea_stories · 채널 ID UCKCUyakf-mfI_I1hisPOarQ · 2026-12-18 개설(Joined Dec 18, 2026)
+     · 영상 1편 · 구독자 수 공개 페이지에 미표시 · 담당 둘째(@no_2)
+   · 첫 쇼츠 https://www.youtube.com/shorts/bhI4miaLqmQ 「My Mother-in-Law Sold My Dead Grandma's Ring — So I Took the Mic at Her Son's Wedding #shorts」
+     · 2026-12-19 04:07:02 KST 공개 발행(publishDate 2026-12-18T11:07:02-08:00 · RSS 2026-12-18T19:07:02Z) · 53.7초(YouTube 54초) · 비로그인 재생 OK(isUnlisted false)
+     · 영상 페이지 조회 33회 · 채널 목록 40회 · 좋아요 1
+   · 주제: 미국(US) 타겟 K-막장 영어 스토리 채널 — 네이트판('결혼/시집/친정' 등) 갈등 구조를 모티브로 저작권 문제없이 영어로 새로 각색,
+     AI 웹툰 일러스트 컷 + 미국식 영어 TTS 나레이션 + 영문 자막의 40~55초 페이스리스 쇼츠 (초반 숏폼 중심 → 추후 8~10분 롱폼 모음집 병행 예정)
+   · 업로드 루틴: 정기 자동 루틴 등록 전(초기 단계) · 화면 흔들림 보완·반전 강화 v2 영상 제작 중, 완성되는 대로 공개 업로드
+   ========================================================= */
+var KTEAM = {
+  name:'K-막장', en:'K-Tea Stories', handle:'@k_tea_stories', url:'https://www.youtube.com/@k_tea_stories',
+  cid:'UCKCUyakf-mfI_I1hisPOarQ', opened:'2026-12-18', owner:'둘째 @no_2', at:'2026-12-19 09:40',
+  topic:'미국(US) 타겟 K-막장 영어 스토리 쇼츠 · 네이트판 갈등 구조를 모티브로 영어 각색 · AI 웹툰 컷 + 영어 TTS + 영문 자막(40~55초) · 추후 8~10분 롱폼 병행 예정',
+  routine:'정기 자동 루틴 등록 전(초기 단계) · v2 영상 제작 중(화면 흔들림 보완·반전 강화) 완성되는 대로 공개 업로드',
+  videos:[
+    { date:'12/19', at:'2026-12-19 04:07', len:'53.7초', views:'33', listViews:'40', likes:'1',
+      title:"My Mother-in-Law Sold My Dead Grandma's Ring — So I Took the Mic at Her Son's Wedding #shorts",
+      url:'https://www.youtube.com/shorts/bhI4miaLqmQ' }
+  ]
+};
+function kteaVideoHTML(v){
+  return '<span class="ktv">'
+    + '<span class="ktv-d">' + chStatEsc(v.date) + ' ' + chStatEsc(String(v.at || '').slice(11, 16)) + '</span>'
+    + '<a class="ktv-t" href="' + chStatEsc(v.url) + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(v.title) + ' ↗</a>'
+    + '<span class="ktv-m">쇼츠 ' + chStatEsc(v.len) + ' · 영상 페이지 조회 ' + chStatEsc(v.views) + '회(채널 목록 ' + chStatEsc(v.listViews) + '회) · 좋아요 ' + chStatEsc(v.likes) + '</span>'
+    + '</span>';
+}
+function kteaCardHTML(){
+  var t = KTEAM, k = CH_SNAP.ktea || {}, v = (t.videos && t.videos[0]) || {};
+  return '<div class="chd-sec kt-sec" data-kt="ktea">'
+    + '<div class="chs-h"><b>🎬 K-막장 (K-Tea Stories)</b><span class="chs-badge">' + chStatEsc(t.at) + ' 실측</span></div>'
+    + '<div class="card chd-info kt-card">'
+    +   '<div class="ir"><span class="ik">주소</span><span class="iv"><a class="ts-link" href="' + t.url + '" target="_blank" rel="noopener noreferrer">youtube.com/@k_tea_stories ↗</a> · ' + chStatEsc(t.en) + ' · 채널 ID ' + chStatEsc(t.cid) + ' · ' + chStatEsc(t.opened) + ' 개설</span></div>'
+    +   '<div class="ir"><span class="ik">주제</span><span class="iv">' + chStatEsc(t.topic) + '</span></div>'
+    +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + '</span></div>'
+    +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 영상 ' + chStatEsc(k.videos || '—') + '편 · 첫 쇼츠 조회 ' + chStatEsc(v.views || '—') + '회(영상 페이지 · 채널 목록 ' + chStatEsc(v.listViews || '—') + '회) · 좋아요 ' + chStatEsc(v.likes || '—') + ' · 구독자 수 공개 페이지에 미표시 · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
+    +   '<div class="ir"><span class="ik">최근 영상</span><span class="iv">' + (t.videos || []).map(kteaVideoHTML).join('') + '</span></div>'
+    +   '<div class="ir"><span class="ik">진행</span><span class="iv">' + chStatEsc(t.routine) + '</span></div>'
+    + '</div>'
+    + '<p class="chs-hint">미국(US) 타겟 K-막장 영어 스토리 쇼츠 채널 · @k_tea_stories · 담당 둘째(@no_2)</p>'
+    + '</div>';
+}
+
 /* ---------- 내 채널 서브탭 — 채널별 상세 (2026-12-17 캡틴 지시) ---------- */
 var CH_DETAIL_META = {
   swan:  { emoji:'🦢', name:'진심스완',   sub:'@mioswan_ · 블로그·인스타·클립·스레드' },
   bbang: { emoji:'🍯', name:'빵꿀잼',     sub:'@bbang_gguljaem · 유튜브·인스타·스레드' },
   note:  { emoji:'📈', name:'트렌드노트', sub:'@trend_note_kr · 유튜브·인스타·스레드' },
-  shukka:{ emoji:'🧁', name:'슈까',       sub:'@carpe1717 · 네이버 블로그(여섯째) · 티스토리(다섯째)' }
+  shukka:{ emoji:'🧁', name:'슈까',       sub:'@carpe1717 · 네이버 블로그(여섯째) · 티스토리(다섯째)' },
+  ktea:  { emoji:'🎬', name:'K-막장',     sub:'K-Tea Stories · @k_tea_stories · 유튜브 쇼츠' }
 };
 function chDetailInfo(id){
   var P = WEEKLY_PANEL || {}, k = P.kpi || {};
@@ -4271,19 +4349,20 @@ function renderChDetail(){
         + '<div class="card chs-card">' + chStatRowHTML(row) + '</div>'
         + '<p class="chs-hint">' + chStatHintHTML() + '</p></div>' : '')
       + (g.id === 'shukka' ? tistoryShukkaHTML() : '')
-      + '<div class="chd-sec"><div class="chs-h"><b>ℹ️ 채널 정보</b></div>'
-      + '<div class="card chd-info">' + info + '</div></div>';
+      + (g.id === 'ktea' ? kteaCardHTML()
+        : ('<div class="chd-sec"><div class="chs-h"><b>ℹ️ 채널 정보</b></div>'
+          + '<div class="card chd-info">' + info + '</div></div>'));
   });
 }
 function chSegGo(seg){
-  var valid = { all:1, swan:1, bbang:1, note:1, shukka:1 };
+  var valid = { all:1, swan:1, bbang:1, note:1, shukka:1, ktea:1 };
   if(!valid[seg]) seg = 'all';
   $$('#chSeg button').forEach(function(b){
     var on = b.getAttribute('data-s') === seg;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  ['all', 'swan', 'bbang', 'note', 'shukka'].forEach(function(k){
+  ['all', 'swan', 'bbang', 'note', 'shukka', 'ktea'].forEach(function(k){
     var p = document.getElementById('cpane-' + k);
     if(p) p.hidden = (k !== seg);
   });
@@ -4302,7 +4381,7 @@ function chSegGo(seg){
    · 날짜가 오늘(KST)이 아니면 자동으로 미체크
    ========================================================= */
 var UPLOAD = { gid:'', busy:false, map:{}, at:null, ok:false, pend:{}, stamp:{}, timer:null, seq:0 };
-var UPLOAD_TRACKED = { swan:1, bbang:1, note:1, shukka:1 };
+var UPLOAD_TRACKED = { swan:1, bbang:1, note:1, shukka:1, ktea:1 };
 
 function kstDate(d){
   var t = d || new Date();
