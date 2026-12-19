@@ -578,6 +578,12 @@ main{flex:1;padding:2px 16px 30px}
 .rt-a{display:block;font-size:9px;color:var(--sub);font-weight:700;margin-top:2px;letter-spacing:-.1px}
 .rt-p{flex:none;font-size:9px;font-weight:800;color:#8a6a3f;background:#f7efe2;border-radius:999px;padding:2px 6px;white-space:nowrap;margin-top:1px}
 .rt-s{flex:none;font-size:9px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap;color:#6a5a45;margin-top:1px}
+/* ===== 팀 전체 운영 기준 (2026-12-19 공용 시트 '루틴' 탭 전체 행) ===== */
+.rg.rg-team{margin:2px 0 9px;padding:9px 11px 4px;border:1px solid #ecdfc9;border-radius:12px;background:#fdf8ee}
+.rg-team-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 0 3px}
+.rg-team-h b{font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:#7a5a2e}
+.rg-team-h .rc{margin-left:auto;font-size:9px;font-weight:800;color:#8a6a3f;background:#f5ebdc;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.rg-team .rt:last-child{border-bottom:0}
 .pcard{padding:16px 15px 13px;margin-bottom:12px;scroll-margin-top:130px}
 .pcard-h{display:flex;align-items:center;gap:9px;margin-bottom:5px}
 .pbadge{
@@ -5381,11 +5387,30 @@ function routineWhen(at){
   var m = String(at || '').match(/^\d{4}-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/);
   return m ? ((+m[1]) + '/' + (+m[2]) + ' ' + m[3] + ':' + m[4]) : String(at || '');
 }
+function routineRowHtml(r){
+  var k = routineStat(r[3]);
+  var st = STATUS[k] || STATUS.wait;
+  var sub = '마지막 갱신 ' + (routineWhen(r[4]) || '-') + (r[5] ? ' · ' + esc(r[5]) : '');
+  return '<div class="rt">'
+    + '<span class="rt-t">' + esc(r[1]) + '<span class="rt-a">' + sub + '</span></span>'
+    + (r[2] ? '<span class="rt-p">' + esc(r[2]) + '</span>' : '')
+    + '<span class="rt-s" style="background:' + st.bg + '">' + esc(st.label) + '</span>'
+    + '</div>';
+}
 function renderRoutines(){
   var box = $('#routineBox');
   if(!box) return;
   if(!routineRows){ box.innerHTML = '<div class="empty">루틴을 불러오는 중이에요</div>'; return; }
-  box.innerHTML = PEOPLE.map(function(p){
+  /* 2026-12-19 캡틴 팀 전체 운영 기준 — 시트 '루틴' 탭의 피클='전체' 행을 맨 위에 고정 */
+  var teamList = routineRows.filter(function(r){ return nameKey(r[0]) === '전체'; });
+  var teamHtml = '';
+  if(teamList.length){
+    teamHtml = '<div class="rg rg-team">'
+      + '<div class="rg-team-h"><b>📢 팀 전체 운영 기준</b><span class="rc">' + teamList.length + '건 · 12/19~</span></div>'
+      + teamList.map(routineRowHtml).join('')
+      + '</div>';
+  }
+  box.innerHTML = teamHtml + PEOPLE.map(function(p){
     var list = routineRows.filter(function(r){ return personOfSheet(r[0], r[4]) === p; });
     var done = 0;
     list.forEach(function(r){ if(routineStat(r[3]) === 'done') done++; });
@@ -5396,16 +5421,7 @@ function renderRoutines(){
       + '<span class="arw">' + (list.length ? (open ? '접기' : '펼치기') : '') + '</span></button>';
     var body = '';
     if(open && list.length){
-      body = list.map(function(r){
-        var k = routineStat(r[3]);
-        var st = STATUS[k] || STATUS.wait;
-        var sub = '마지막 갱신 ' + (routineWhen(r[4]) || '-') + (r[5] ? ' · ' + esc(r[5]) : '');
-        return '<div class="rt">'
-          + '<span class="rt-t">' + esc(r[1]) + '<span class="rt-a">' + sub + '</span></span>'
-          + (r[2] ? '<span class="rt-p">' + esc(r[2]) + '</span>' : '')
-          + '<span class="rt-s" style="background:' + st.bg + '">' + esc(st.label) + '</span>'
-          + '</div>';
-      }).join('');
+      body = list.map(routineRowHtml).join('');
     }
     return '<div class="rg">' + head + body + '</div>';
   }).join('');
