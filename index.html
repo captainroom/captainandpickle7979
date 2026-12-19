@@ -1931,6 +1931,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .ktv{display:block}
 #view-ch .ktv+.ktv{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2)}
 #view-ch .ktv-d{display:block;font-size:9px;font-weight:800;color:#96795a;letter-spacing:-.2px}
+#view-ch .ktv-tag{display:inline-block;font-style:normal;font-size:8.5px;font-weight:900;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:0 5px;margin-right:3px;letter-spacing:-.1px;vertical-align:1px}
 #view-ch .ktv-t{display:block;font-size:11px;font-weight:800;color:#2f6f4d;text-decoration:underline;text-underline-offset:2px;line-height:1.5;letter-spacing:-.3px;word-break:break-word}
 #view-ch .ktv-m{display:block;font-size:9px;font-weight:700;color:var(--sub);letter-spacing:-.2px;margin-top:1px}
 </style>
@@ -3903,10 +3904,12 @@ var CH_SNAP = {
   shukka:{ total:'139', member:'1', posts:'6', today:'18', top:'12/18 겨울 몸살 링겔 수액', bid:'super_carpediem', name:'슈까의 맛집,여행 블로그', at:'2026-12-18' },
   bbang: { views:'7,675', videos:'28', week:7, top:'12/14 겨울 침대패드 254회' },
   note:  { views:'452',   videos:'27', week:7, week7:'20', top:'다이소 수분크림 104회' },
-  /* K-막장(K-Tea Stories · @k_tea_stories) 2026-12-19 09:40 KST 비로그인 실측:
-     채널 youtube.com/@k_tea_stories · 채널 ID UCKCUyakf-mfI_I1hisPOarQ · 2026-12-18 개설(Joined Dec 18, 2026) · 영상 1편 · 구독자 수 공개 페이지 미표시
-     첫 쇼츠 https://www.youtube.com/shorts/bhI4miaLqmQ · 2026-12-19 04:07:02 KST 공개 발행 · 53.7초(YouTube 54초) · 영상 페이지 조회 33회 · 채널 목록 40회 · 좋아요 1 */
-  ktea:  { views:'33', videos:'1', like:'1', top:'12/19 Mother-in-Law Sold My Dead Grandma\'s Ring', at:'2026-12-19' }
+  /* K-막장(K-Tea Stories · @k_tea_stories) 2026-12-19 10:12 KST 비로그인 실측:
+     채널 youtube.com/@k_tea_stories · 채널 ID UCKCUyakf-mfI_I1hisPOarQ · 2026-12-18 개설(Joined Dec 18, 2026) · 공개 영상 2편 · 구독자 수 공개 페이지 미표시
+     EP01 v2 https://www.youtube.com/shorts/EhWuqO8oYQ8 · 2026-12-19 10:04:54 KST 공개 발행 · 53.96초(YouTube 54초) · 영상 페이지 조회 1회 · 채널 목록 1회 · 좋아요 0
+     EP01 v1 https://www.youtube.com/shorts/bhI4miaLqmQ · 2026-12-19 04:07:02 KST 공개 발행 · 53.7초(YouTube 54초) · 영상 페이지 조회 33회 · 채널 목록 40회 · 좋아요 1 · 공개 유지
+     영상 페이지 조회 합 34회(채널 목록 합 41회) · 좋아요 합 1 */
+  ktea:  { views:'34', videos:'2', like:'1', top:'12/19 EP01 v2 Then My Husband Stood Up', at:'2026-12-19' }
 };
 function chSnapDate(id){
   var v = (id && CH_SNAP[id] && CH_SNAP[id].at) || CH_SNAP.at || '';
@@ -4060,44 +4063,53 @@ function tistoryShukkaHTML(){
 }
 
 /* ---------- 🎬 K-막장 (K-Tea Stories) — 2026-12-19 캡틴 지시(첫째 전달 · 무컨펌 즉시 반영) ----------
-   · 2026-12-19 09:40 KST 비로그인 실물 확인: https://www.youtube.com/@k_tea_stories HTTP 200
-     · 채널명 'K-Tea Stories' · 핸들 @k_tea_stories · 채널 ID UCKCUyakf-mfI_I1hisPOarQ · 2026-12-18 개설(Joined Dec 18, 2026)
-     · 영상 1편 · 구독자 수 공개 페이지에 미표시 · 담당 둘째(@no_2)
-   · 첫 쇼츠 https://www.youtube.com/shorts/bhI4miaLqmQ 「My Mother-in-Law Sold My Dead Grandma's Ring — So I Took the Mic at Her Son's Wedding #shorts」
-     · 2026-12-19 04:07:02 KST 공개 발행(publishDate 2026-12-18T11:07:02-08:00 · RSS 2026-12-18T19:07:02Z) · 53.7초(YouTube 54초) · 비로그인 재생 OK(isUnlisted false)
+   · 2026-12-19 10:12 KST 비로그인 실물 확인: https://www.youtube.com/@k_tea_stories · RSS 모두 HTTP 200
+     · 채널명 'K-Tea Stories' · 핸들 @k_tea_stories · 채널 ID UCKCUyakf-mfI_I1hisPOarQ · Joined Dec 18, 2026
+     · 공개 영상 2편(About '2 videos') · 구독자 수 공개 페이지에 미표시 · 담당 둘째(@no_2)
+   · EP01 v2(최신) https://www.youtube.com/shorts/EhWuqO8oYQ8 「My Mother-in-Law Sold My Dead Grandma's Ring — Then My Husband Stood Up #shorts」
+     · 2026-12-19 10:04:54 KST 공개 발행(publishDate 2026-12-18T17:04:54-08:00 · RSS 2026-12-19T01:04:54Z) · 53.96초(YouTube 54초)
+     · 비로그인 재생 OK(playabilityStatus OK · isPrivate false · isShortsEligible true)
+     · 영상 페이지 조회 1회 · 채널 목록 1회 · 좋아요 0
+   · EP01 v1 https://www.youtube.com/shorts/bhI4miaLqmQ 「My Mother-in-Law Sold My Dead Grandma's Ring — So I Took the Mic at Her Son's Wedding #shorts」
+     · 2026-12-19 04:07:02 KST 공개 발행(publishDate 2026-12-18T11:07:02-08:00 · RSS 2026-12-18T19:07:02Z) · 53.7초(YouTube 54초) · 공개 유지
      · 영상 페이지 조회 33회 · 채널 목록 40회 · 좋아요 1
    · 주제: 미국(US) 타겟 K-막장 영어 스토리 채널 — 네이트판('결혼/시집/친정' 등) 갈등 구조를 모티브로 저작권 문제없이 영어로 새로 각색,
      AI 웹툰 일러스트 컷 + 미국식 영어 TTS 나레이션 + 영문 자막의 40~55초 페이스리스 쇼츠 (초반 숏폼 중심 → 추후 8~10분 롱폼 모음집 병행 예정)
-   · 업로드 루틴: 정기 자동 루틴 등록 전(초기 단계) · 화면 흔들림 보완·반전 강화 v2 영상 제작 중, 완성되는 대로 공개 업로드
+   · 업로드 루틴: 정기 자동 루틴 등록 전(초기 단계) · EP01 v2 공개 업로드 완료(10:04)
    ========================================================= */
 var KTEAM = {
   name:'K-막장', en:'K-Tea Stories', handle:'@k_tea_stories', url:'https://www.youtube.com/@k_tea_stories',
-  cid:'UCKCUyakf-mfI_I1hisPOarQ', opened:'2026-12-18', owner:'둘째 @no_2', at:'2026-12-19 09:40',
+  cid:'UCKCUyakf-mfI_I1hisPOarQ', opened:'2026-12-18', owner:'둘째 @no_2', at:'2026-12-19 10:12',
   topic:'미국(US) 타겟 K-막장 영어 스토리 쇼츠 · 네이트판 갈등 구조를 모티브로 영어 각색 · AI 웹툰 컷 + 영어 TTS + 영문 자막(40~55초) · 추후 8~10분 롱폼 병행 예정',
-  routine:'정기 자동 루틴 등록 전(초기 단계) · v2 영상 제작 중(화면 흔들림 보완·반전 강화) 완성되는 대로 공개 업로드',
+  routine:'정기 자동 루틴 등록 전(초기 단계) · EP01 v2(Then My Husband Stood Up) 공개 업로드 완료(10:04)',
   videos:[
-    { date:'12/19', at:'2026-12-19 04:07', len:'53.7초', views:'33', listViews:'40', likes:'1',
+    { tag:'EP01 v2', date:'12/19', at:'2026-12-19 10:04', len:'53.96초', views:'1', listViews:'1', likes:'0',
+      title:"My Mother-in-Law Sold My Dead Grandma's Ring — Then My Husband Stood Up #shorts",
+      url:'https://www.youtube.com/shorts/EhWuqO8oYQ8' },
+    { tag:'EP01 v1', date:'12/19', at:'2026-12-19 04:07', len:'53.7초', views:'33', listViews:'40', likes:'1',
       title:"My Mother-in-Law Sold My Dead Grandma's Ring — So I Took the Mic at Her Son's Wedding #shorts",
       url:'https://www.youtube.com/shorts/bhI4miaLqmQ' }
   ]
 };
 function kteaVideoHTML(v){
   return '<span class="ktv">'
-    + '<span class="ktv-d">' + chStatEsc(v.date) + ' ' + chStatEsc(String(v.at || '').slice(11, 16)) + '</span>'
+    + '<span class="ktv-d">' + (v.tag ? '<em class="ktv-tag">' + chStatEsc(v.tag) + '</em> ' : '') + chStatEsc(v.date) + ' ' + chStatEsc(String(v.at || '').slice(11, 16)) + '</span>'
     + '<a class="ktv-t" href="' + chStatEsc(v.url) + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(v.title) + ' ↗</a>'
     + '<span class="ktv-m">쇼츠 ' + chStatEsc(v.len) + ' · 영상 페이지 조회 ' + chStatEsc(v.views) + '회(채널 목록 ' + chStatEsc(v.listViews) + '회) · 좋아요 ' + chStatEsc(v.likes) + '</span>'
     + '</span>';
 }
 function kteaCardHTML(){
-  var t = KTEAM, k = CH_SNAP.ktea || {}, v = (t.videos && t.videos[0]) || {};
+  var t = KTEAM, k = CH_SNAP.ktea || {}, vs = (t.videos || []);
+  var lv = 0; vs.forEach(function(x){ lv += (+x.listViews || 0); });
+  var brief = vs.map(function(x){ return x.tag + ' ' + String(x.at || '').slice(11, 16); }).join(' · ');
   return '<div class="chd-sec kt-sec" data-kt="ktea">'
     + '<div class="chs-h"><b>🎬 K-막장 (K-Tea Stories)</b><span class="chs-badge">' + chStatEsc(t.at) + ' 실측</span></div>'
     + '<div class="card chd-info kt-card">'
     +   '<div class="ir"><span class="ik">주소</span><span class="iv"><a class="ts-link" href="' + t.url + '" target="_blank" rel="noopener noreferrer">youtube.com/@k_tea_stories ↗</a> · ' + chStatEsc(t.en) + ' · 채널 ID ' + chStatEsc(t.cid) + ' · ' + chStatEsc(t.opened) + ' 개설</span></div>'
     +   '<div class="ir"><span class="ik">주제</span><span class="iv">' + chStatEsc(t.topic) + '</span></div>'
     +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + '</span></div>'
-    +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 영상 ' + chStatEsc(k.videos || '—') + '편 · 첫 쇼츠 조회 ' + chStatEsc(v.views || '—') + '회(영상 페이지 · 채널 목록 ' + chStatEsc(v.listViews || '—') + '회) · 좋아요 ' + chStatEsc(v.likes || '—') + ' · 구독자 수 공개 페이지에 미표시 · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
-    +   '<div class="ir"><span class="ik">최근 영상</span><span class="iv">' + (t.videos || []).map(kteaVideoHTML).join('') + '</span></div>'
+    +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 영상 ' + chStatEsc(k.videos || '—') + '편(' + chStatEsc(brief) + ') · 누적 조회 ' + chStatEsc(k.views || '—') + '회(영상 페이지 합 · 채널 목록 ' + chStatEsc(lv) + '회) · 좋아요 ' + chStatEsc(k.like || '—') + ' · 구독자 수 공개 페이지에 미표시 · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
+    +   '<div class="ir"><span class="ik">최근 영상</span><span class="iv">' + vs.map(kteaVideoHTML).join('') + '</span></div>'
     +   '<div class="ir"><span class="ik">진행</span><span class="iv">' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
     + '<p class="chs-hint">미국(US) 타겟 K-막장 영어 스토리 쇼츠 채널 · @k_tea_stories · 담당 둘째(@no_2)</p>'
