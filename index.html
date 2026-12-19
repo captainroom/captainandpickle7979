@@ -234,16 +234,20 @@ main{flex:1;padding:2px 16px 30px}
 .seat .bub.st-rest::before{border-top-color:#e6d8c6}
 /* 사무실 그림 아래 — 7명 주된 업무 2열 카드 */
 .rolelist{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px;margin:9px 1px 0}
+/* 2026-12-19 캡틴 지시 — 7피클 역할 편성(호칭 + 담당)이 길어져 이름 줄 아래에 담당을 두 줄까지 접어 보여 줍니다 */
 .rolecard{
-  display:flex;align-items:center;gap:5px;width:100%;min-height:27px;padding:4px 7px 4px 8px;
+  display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:5px;row-gap:1px;
+  width:100%;min-height:27px;padding:5px 7px 5px 8px;
   border:1px solid #efe2cf;border-radius:10px;background:#fffdf8;
   box-shadow:0 2px 6px rgba(122,88,54,.05);text-align:left;cursor:pointer;
   font-family:inherit;-webkit-tap-highlight-color:transparent;
 }
 .rolecard:active{transform:scale(.985)}
-.rolecard i{width:7px;height:7px;border-radius:50%;background:var(--rc);flex:none}
-.rolecard b{font-size:10.5px;font-weight:900;color:var(--ink);letter-spacing:-.3px;white-space:nowrap;flex:none}
-.rolecard span{font-size:9.5px;font-weight:800;color:#7b6650;letter-spacing:-.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rolecard i{grid-column:1;grid-row:1;width:7px;height:7px;border-radius:50%;background:var(--rc);flex:none}
+.rolecard b{grid-column:2;grid-row:1;font-size:10.5px;font-weight:900;color:var(--ink);letter-spacing:-.3px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rolecard b em{font-style:normal;font-weight:800;font-size:9px;color:#8d7355;letter-spacing:-.2px;margin-left:1px}
+.rolecard > span{grid-column:2;grid-row:2;font-size:9.5px;font-weight:800;color:#7b6650;letter-spacing:-.25px;line-height:1.28;white-space:normal;word-break:keep-all;overflow-wrap:break-word;min-width:0}
+.rolecard > span .nw{white-space:nowrap}
 .rolecard:last-child:nth-child(odd){grid-column:1 / -1}
 .zlabel .zst{font-style:normal;font-weight:800;font-size:8px;color:#a08562;letter-spacing:-.15px;margin-left:1px}
 .cwrap{position:relative;display:block;width:100%;aspect-ratio:1/1.06}
@@ -2982,11 +2986,14 @@ var SCENE_SHORT = {
   '0': '아침 브리핑', '1': '릴스 작업', '2': 'K-막장 쇼츠', '3': '시트 반영',
   '4': '체험단 신청', '5': '티스토리', '6': '슈까 블로그'
 };
+/* 2026-12-19 캡틴 지시 — 본부 사무실 아래 7피클 역할 편성(호칭·담당) 무컨펌 즉시 반영
+   대장(선주) 미오스완 블로그 · 첫째(원준) 인스타 · 둘째(하윤) 설문조사, 빵꿀잼, 트렌드노트, K-Tea Stories
+   셋째(아빠) 캡틴오피스 · 넷째(마리아할머니) 체험단 · 다섯째(아버님) 티스토리, 크몽 · 여섯째(오빠투넘버) 슈까블로그 */
 var SCENE_ROLE = {
-  '0': '총괄·블로그·브리핑', '1': '인스타·클립·마감점검', '2': '빵꿀잼·트렌드노트·K-막장',
-  '3': '캡틴 오피스', '4': '체험단 신청·예약·선정·정리', '5': '롱폼·애니·티스토리·백업',
-  '6': '슈까 블로그(carpe1717)'
+  '0': '미오스완 블로그', '1': '인스타', '2': '설문조사, 빵꿀잼, 트렌드노트, K-Tea Stories',
+  '3': '캡틴오피스', '4': '체험단', '5': '티스토리, 크몽', '6': '슈까블로그'
 };
+var SCENE_CALL = { '0': '선주', '1': '원준', '2': '하윤', '3': '아빠', '4': '마리아할머니', '5': '아버님', '6': '오빠투넘버' };
 var SCENE_DONE_RE = /완료|반영|확인|등재|배포|정리/;
 
 function sceneReportAt(s){
@@ -3576,14 +3583,15 @@ function renderScene(){
   sceneWalkReset();
 }
 
-/* 그림 아래 — 7명 주된 업무 2열 카드 (2026-12-17 B안) */
+/* 그림 아래 — 7명 역할 편성 2열 카드 (2026-12-17 B안 · 2026-12-19 호칭(괄호) + 담당) */
 function renderRoleList(){
   var box = document.getElementById('roleList');
   if(!box) return;
   box.innerHTML = PEOPLE.map(function(p){
     var r = SCENE_ROLE[p.id] || p.role || '';
-    return '<button class="rolecard" type="button" data-act="open" data-id="' + p.id + '" style="--rc:' + (p.rc || p.c) + '" aria-label="' + esc(p.name + ' ' + r) + ' 자세히 보기">'
-      + '<i></i><b>' + esc(p.name) + '</b><span>' + esc(r) + '</span></button>';
+    var c = SCENE_CALL[p.id] || '';
+    return '<button class="rolecard" type="button" data-act="open" data-id="' + p.id + '" style="--rc:' + (p.rc || p.c) + '" aria-label="' + esc(p.name + (c ? '(' + c + ')' : '') + ' ' + r) + ' 자세히 보기">'
+      + '<i></i><b>' + esc(p.name) + (c ? '<em>(' + esc(c) + ')</em>' : '') + '</b><span>' + esc(r).replace(/K-Tea Stories/g, '<span class="nw">K-Tea Stories</span>') + '</span></button>';
   }).join('');
 }
 
