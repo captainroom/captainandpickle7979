@@ -584,6 +584,9 @@ main{flex:1;padding:2px 16px 30px}
 .rg-team-h b{font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:#7a5a2e}
 .rg-team-h .rc{margin-left:auto;font-size:9px;font-weight:800;color:#8a6a3f;background:#f5ebdc;border-radius:999px;padding:2px 7px;white-space:nowrap}
 .rg-team .rt:last-child{border-bottom:0}
+.rg-team-sub{display:flex;align-items:center;gap:6px;margin:8px 0 1px;padding:8px 0 0;border-top:1px dashed #e6d5ba}
+.rg-team-sub b{font-size:11px;font-weight:900;letter-spacing:-.2px;color:#7a5a2e}
+.rg-team-sub .rc{margin-left:auto;font-size:9px;font-weight:800;color:#8a6a3f;background:#f5ebdc;border-radius:999px;padding:2px 7px;white-space:nowrap}
 .pcard{padding:16px 15px 13px;margin-bottom:12px;scroll-margin-top:130px}
 .pcard-h{display:flex;align-items:center;gap:9px;margin-bottom:5px}
 .pbadge{
@@ -5479,16 +5482,27 @@ function renderRoutines(){
   if(!routineRows){ box.innerHTML = '<div class="empty">루틴을 불러오는 중이에요</div>'; return; }
   /* 2026-12-19 캡틴 팀 전체 운영 기준 — 시트 '루틴' 탭의 피클='전체' 행을 맨 위에 고정
      2026-12-19 15:19 변경 반영 — 메인 폰 실시간 확인 방 대장(@no_0)·둘째(@no_2)·넷째(@no_4) / 서브폰 확인 방 첫째(@no_1)·셋째(@no_3)·다섯째(@no_5) · 보고·컨펌은 대장(@no_0) 또는 둘째(@no_2) 경유 · 대화창 직접 확인 요청도 먼저 대장(@no_0) 또는 둘째(@no_2)에게
-     2026-12-20 04:00 보완 반영 — 직접 컨펌이 꼭 필요한 건은 대장(@no_0) 측에 알리면 캡틴께 말씀드려 실시간은 아니더라도 서브폰으로 해당 대화창을 열어 직접 확인해 주심 (시트 루틴 36·39행 · 기준 시각 12/20 04:00) */
+     2026-12-20 04:00 보완 반영 — 직접 컨펌이 꼭 필요한 건은 대장(@no_0) 측에 알리면 캡틴께 말씀드려 실시간은 아니더라도 서브폰으로 해당 대화창을 열어 직접 확인해 주심 (시트 루틴 36·39행 · 기준 시각 12/20 04:00)
+     2026-12-20 11:26 콘텐츠 작성 기준 3건 추가 — ① 영수증 ② 매장 연락처(네이버 플레이스 공식 번호) ③ 단점 금지 (시트 루틴 40~42행 · 첫째(@no_1) 전달) → 같은 카드 안에 '✍️ 콘텐츠 작성 기준' 소제목으로 구분 */
   var teamList = routineRows.filter(function(r){ return nameKey(r[0]) === '전체'; });
   var teamHtml = '';
   if(teamList.length){
     var teamAt = '';
     teamList.forEach(function(r){ var s = String(r[4] || ''); if(s > teamAt) teamAt = s; });
     var teamAtLabel = routineWhen(teamAt);
+    var isContentStd = function(r){ return String(r[1] || '').indexOf('콘텐츠 작성 기준') === 0; };
+    var contentCount = teamList.filter(isContentStd).length;
+    var teamRowsHtml = '', contentHeadDone = false;
+    teamList.forEach(function(r){
+      if(isContentStd(r) && !contentHeadDone){
+        contentHeadDone = true;
+        teamRowsHtml += '<div class="rg-team-sub"><b>✍️ 콘텐츠 작성 기준</b><span class="rc">' + contentCount + '건</span></div>';
+      }
+      teamRowsHtml += routineRowHtml(r);
+    });
     teamHtml = '<div class="rg rg-team">'
       + '<div class="rg-team-h"><b>📢 팀 전체 운영 기준</b><span class="rc">' + teamList.length + '건 · ' + (teamAtLabel ? teamAtLabel + ' 기준' : '12/20~') + '</span></div>'
-      + teamList.map(routineRowHtml).join('')
+      + teamRowsHtml
       + '</div>';
   }
   box.innerHTML = teamHtml + PEOPLE.map(function(p){
