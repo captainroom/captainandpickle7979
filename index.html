@@ -2113,9 +2113,9 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
     <section class="view" id="view-report">
       <!-- 주간 수익·트래픽 성과판 — 맨 위 고정. 값은 스크립트의 WEEKLY_PANEL 하나만 고치면 바뀝니다. -->
       <div class="sec wksec" id="wkPanel">
-        <div class="sec-h"><h2>📊 주간 수익·트래픽 성과판</h2><span id="wkWeek">2026-12-07 ~ 12-13</span></div>
+        <div class="sec-h"><h2>📊 주간 수익·트래픽 성과판</h2><span id="wkWeek">2026-12-14 ~ 12-20</span></div>
         <div class="card wkcard">
-          <div class="wk-h"><b>4대 핵심 지표</b><span class="wkw" id="wkTag">2주차</span></div>
+          <div class="wk-h"><b>4대 핵심 지표</b><span class="wkw" id="wkTag">3주차</span></div>
           <div class="wk-grid" id="wkGrid"></div>
           <div class="wk-note">
             <b>매주 월요일 오전 6시 자동 집계</b> · 첫 집계 <em>2026-12-07(월)</em>
@@ -4882,18 +4882,19 @@ function renderReports(){
    · 없는 수치는 지어내지 않습니다. v가 null이면 '집계 대기'로 보입니다.
    ========================================================= */
 var WEEKLY_PANEL = {
-  week: '2026-12-07 ~ 12-13',   /* 이번 주(월~일) */
-  tag: '2주차',                  /* 우측 배지 */
+  week: '2026-12-14 ~ 12-20',   /* 이번 주(월~일) */
+  tag: '3주차',                  /* 우측 배지 */
   firstAt: '2026-12-07',         /* 첫 집계일 */
-  aggregatedAt: '2026-12-14 06:20', /* 집계 시각 */
+  aggregatedAt: '2026-12-21 06:20', /* 집계 시각 */
   history: [                     /* [{ w:'11/30~12/06', txt:'방문 1,234 · 수익 3,200원' }] */
+    { w:'12/07~12/13', txt:'방문 87 · 조회 155 · 쿠팡 0클릭 · 절감 523,000원' },
     { w:'11/30~12/06', txt:'방문 180 · 조회 289 · 쿠팡 6클릭 · 절감 328,000원' }
   ],
   kpi: {
-    blog:    { label:'블로그 방문자',  dot:'#e8843c', v:87,     u:'명', note:'진심스완 순방문 · 조회 155회',   extra:'인스타 릴스 1,402회', delta:-93 },
-    coupang: { label:'쿠팡 클릭·수익', dot:'#e6b43c', v:0,      u:'회', note:'파트너스 클릭 · 구매 0건 ₩0',     extra:'빵꿀잼 쇼츠 1,438 · 응모 277', delta:-6 },
-    best:    { label:'최고 조회수',    dot:'#4a86c8', v:13,     u:'회', note:'수유동맛집 산마루쉼터 블로그',      extra:'릴스 158회 · 쇼츠 384회', delta:0 },
-    tam:     { label:'체험단 누적 절감', dot:'#5aa86b', v:523000, u:'원', note:'',                               extra:'이번 주 24건 중 금액 확인 16건', delta:195000 }
+    blog:    { label:'블로그 방문자',  dot:'#e8843c', v:87,     u:'명', note:'진심스완 순방문 · 조회 171회',   extra:'인스타 릴스 1,259회', delta:0 },
+    coupang: { label:'쿠팡 클릭·수익', dot:'#e6b43c', v:0,      u:'회', note:'12/14~18 0클릭 ₩0 · 19~20 차단 미확인', extra:'빵꿀잼 쇼츠 1,031 · 응모 665', delta:0 },
+    best:    { label:'최고 조회수',    dot:'#4a86c8', v:10,     u:'회', note:'수노래방 미아점 블로그',      extra:'릴스 131회 · 쇼츠 252회', delta:-3 },
+    tam:     { label:'체험단 누적 절감', dot:'#5aa86b', v:739000, u:'원', note:'',                               extra:'이번 주 21건 완료 · 전건 합산', delta:216000 }
   }
 };
 function wkNum(n){
