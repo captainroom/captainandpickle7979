@@ -355,6 +355,7 @@ main{flex:1;padding:2px 16px 30px}
 .chg.g-note .chg-h b::before{background:#f4cd7c}
 .chg.g-shukka .chg-h b::before{background:#bfa9e3}
 .chg.g-ktea .chg-h b::before{background:#d9a05b}
+.chg.g-oegye .chg-h b::before{background:#7fb6e0}
 .chg-h span{font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:-.1px}
 .chrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
 .chan{
@@ -1873,9 +1874,9 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .chs-r{padding:8px 0 7px}
 #view-ch .chs-r+.chs-r{border-top:1px dashed var(--line2)}
 /* ===== 본부 서브탭 (사무실 · 루틴 · 피클별 할 일) — 체험단 현황 서브탭(.tamseg/.tampane)과 같은 결 ===== */
-#chSeg{gap:2px}
-/* 2026-12-19 — 6칸(전체·진심스완·빵꿀잼·트렌드노트·슈까·K-막장)이 390px 한 줄에 들어가게 */
-#chSeg button{font-size:9.2px;letter-spacing:-.8px;gap:2px}
+#chSeg{gap:1px}
+/* 2026-12-21 — 7칸(전체·진심스완·빵꿀잼·트렌드노트·슈까·K-막장·외계맘)이 390px 한 줄에 들어가게 */
+#chSeg button{font-size:8.4px;letter-spacing:-1.05px;gap:1px}
 #view-home .tamseg{margin:0 0 10px}
 #view-home .tampane .sec:first-child{margin-top:0}
 
@@ -2146,7 +2147,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
             <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·K-막장·설문퀴즈)</option>
             <option value="3">3 셋째 (캡틴 오피스)</option>
             <option value="4">4 넷째 (체험단)</option>
-            <option value="5">5 다섯째 (유튜브 롱폼·애니·티스토리·백업)</option>
+            <option value="5">5 다섯째 (유튜브 롱폼·애니·티스토리·외계맘·백업)</option>
             <option value="6">6 여섯째 (체험단 전수 정리·보고)</option>
           </select>
           <input type="text" id="repText" placeholder="끝난 결과만 한 줄로" maxlength="90">
@@ -2423,6 +2424,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
         <button data-act="ch-seg" data-s="note" role="tab" aria-selected="false">📈 트렌드노트</button>
         <button data-act="ch-seg" data-s="shukka" role="tab" aria-selected="false">🧁 슈까</button>
         <button data-act="ch-seg" data-s="ktea" role="tab" aria-selected="false">🎬 K-막장</button>
+        <button data-act="ch-seg" data-s="oegye" role="tab" aria-selected="false">👽 외계맘</button>
       </div>
 
       <div class="tampane" id="cpane-all">
@@ -2445,6 +2447,8 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
         <div id="kmAll"></div>
         <!-- 🎬 K-막장 (K-Tea Stories) — 2026-12-19 캡틴 지시(첫째 전달 · 무컨펌 즉시 반영) -->
         <div id="kteaAll"></div>
+        <!-- 👽 외계맘의 비학군지 생존기 — 2026-12-21 다섯째(@no_5) 비서 전달 · 무컨펌 즉시 반영 -->
+        <div id="oegyeAll"></div>
       </div>
 
       <div class="tampane" id="cpane-swan" hidden>
@@ -2493,6 +2497,10 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 
       <div class="tampane" id="cpane-ktea" hidden>
         <div id="chDetail-ktea"></div>
+      </div>
+
+      <div class="tampane" id="cpane-oegye" hidden>
+        <div id="chDetail-oegye"></div>
       </div>
     </section>
 
@@ -2568,8 +2576,8 @@ var PEOPLE = [
     duty:'매일 04:00에 체험단 플랫폼 11곳을 순회해 0원 배송형·기자단을 먼저 신청하고, 방문형·가족여행 컨펌 리스트를 정리해 선정·취소를 보고해요.' },
   { id:'5', name:'다섯째', real:'', handle:'@no_5',
     c:'#5a6cc0', cl:'#b0bceb', cd:'#3c4b96', rc:'#455aad', rl:'#eaecf9', shape:'blob',
-    role:'롱폼·애니·티스토리·백업', dutyShort:'슈까 티스토리 운영·발행(정부지원금·복지·학부모 혜택), 유튜브 롱폼·가족 애니 제작, 사용량 소진 시 백업',
-    duty:'슈까 티스토리(carpe1717.tistory.com)에 정부지원금·복지·학부모 혜택 글을 조사·작성·발행해요. 유튜브 롱폼(복구 대기)과 가족 애니메이션을 만들고, 다른 피클의 사용량이 소진되면 보조배터리로 백업해 일을 이어 받아요.' },
+    role:'롱폼·애니·티스토리·외계맘·백업', dutyShort:'슈까 티스토리 운영·발행(정부지원금·복지·학부모 혜택), 외계맘의 비학군지 생존기(@oegyemom) 유튜브·인스타 운영, 유튜브 롱폼·가족 애니 제작, 사용량 소진 시 백업',
+    duty:'슈까 티스토리(carpe1717.tistory.com)에 정부지원금·복지·학부모 혜택 글을 조사·작성·발행해요. 외계맘의 비학군지 생존기(@oegyemom) 유튜브·인스타그램을 운영하고, 유튜브 롱폼(복구 대기)과 가족 애니메이션을 만들며, 다른 피클의 사용량이 소진되면 보조배터리로 백업해 일을 이어 받아요.' },
   { id:'6', name:'여섯째', real:'', handle:'@no_6',
     c:'#a87de0', cl:'#d9c1f4', cd:'#8355bd', rc:'#9059c9', rl:'#f3eafb', shape:'blob',
     role:'체험단 정리·보고', dutyShort:'3시간마다 7회 전 플랫폼 체험단 정리·보고',
@@ -3001,6 +3009,7 @@ function moodOf(pid){
 /* 2026-12-17 캡틴 지시 — 체험단 리스트업(선정·정리)은 여섯째 → 넷째로, 여섯째는 슈까 블로그 전담 */
 /* 2026-12-18 캡틴 지시 — 다섯째 역할에 '티스토리 운영·발행'(슈까 carpe1717.tistory.com) 추가 */
 /* 2026-12-19 캡틴 지시 — 둘째 역할에 'K-막장(K-Tea Stories)' 유튜브 쇼츠 추가 */
+/* 2026-12-21 다섯째(@no_5) 비서 전달 — 다섯째 역할에 '외계맘의 비학군지 생존기'(@oegyemom 유튜브·인스타) 추가 */
 var SCENE_SHORT = {
   '0': '아침 브리핑', '1': '릴스 작업', '2': 'K-막장 쇼츠', '3': '시트 반영',
   '4': '체험단 신청', '5': '티스토리', '6': '슈까 블로그'
@@ -3010,7 +3019,7 @@ var SCENE_SHORT = {
    셋째(아빠) 캡틴오피스 · 넷째(마리아할머니) 체험단 · 다섯째(아버님) 티스토리, 크몽 · 여섯째(오빠투넘버) 슈까블로그 */
 var SCENE_ROLE = {
   '0': '미오스완 블로그', '1': '인스타', '2': '설문조사, 빵꿀잼, 트렌드노트, K-Tea Stories',
-  '3': '캡틴오피스', '4': '체험단', '5': '티스토리, 크몽', '6': '슈까블로그'
+  '3': '캡틴오피스', '4': '체험단', '5': '티스토리, 크몽, 외계맘', '6': '슈까블로그'
 };
 var SCENE_CALL = { '0': '선주', '1': '원준', '2': '하윤', '3': '아빠', '4': '마리아할머니', '5': '아버님', '6': '오빠투넘버' };
 var SCENE_DONE_RE = /완료|반영|확인|등재|배포|정리/;
@@ -3035,7 +3044,8 @@ var SCENE_CHANNEL_OWNER = {
   '빵꿀잼_유튜브': ['2'], '빵꿀잼_인스타': ['2'], '빵꿀잼_스레드': ['2'],
   '트렌드노트_유튜브': ['2'], '트렌드노트_인스타': ['2'], '트렌드노트_스레드': ['2'],
   '슈까_블로그': ['6'], '슈까_티스토리': ['5'],
-  'K-막장_유튜브': ['2']
+  'K-막장_유튜브': ['2'],
+  '외계맘_유튜브': ['5'], '외계맘_인스타': ['5']
 };
 var SCENE_INFO = {};   /* pid → { st, why, at, next } */
 
@@ -3844,7 +3854,10 @@ var CHANNELS = [
   { g:'note',  label:'트렌드노트 인스타', short:'인스타', url:'https://www.instagram.com/trend_note_kr_/',    c:'#f6a99e' },
   { g:'note',  label:'트렌드노트 스레드', short:'스레드', url:'https://www.threads.com/@trend_note_kr_',      c:'#c9bce9' },
   /* 2026-12-19 캡틴 지시 — 둘째 신규 유튜브 채널 'K-막장'(K-Tea Stories) 등록 */
-  { g:'ktea', label:'K-막장 유튜브', short:'유튜브', url:'https://www.youtube.com/@k_tea_stories', c:'#d9a05b' }
+  { g:'ktea', label:'K-막장 유튜브', short:'유튜브', url:'https://www.youtube.com/@k_tea_stories', c:'#d9a05b' },
+  /* 2026-12-21 다섯째(@no_5) 비서 전달 · 무컨펌 즉시 반영 — '외계맘의 비학군지 생존기' 유튜브(핸들 @oegyemam_study→@oegyemom 변경) + 인스타(@oegyemom 신규 개설) 등록 */
+  { g:'oegye', label:'외계맘 유튜브', short:'유튜브', url:'https://www.youtube.com/@oegyemom', c:'#f4a3a3' },
+  { g:'oegye', label:'외계맘 인스타', short:'인스타', url:'https://www.instagram.com/oegyemom/', c:'#f6a99e' }
 ];
 
 var CHANNEL_GROUPS = [
@@ -3852,7 +3865,8 @@ var CHANNEL_GROUPS = [
   { id:'bbang', name:'빵꿀잼',    handle:'@bbang_gguljaem', cls:'g-bbang' },
   { id:'note',  name:'트렌드노트', handle:'@trend_note_kr_',  cls:'g-note'  },
   { id:'shukka', name:'슈까',     handle:'@carpe1717',       cls:'g-shukka' },
-  { id:'ktea',  name:'K-막장',   handle:'K-Tea Stories · @k_tea_stories', cls:'g-ktea' }
+  { id:'ktea',  name:'K-막장',   handle:'K-Tea Stories · @k_tea_stories', cls:'g-ktea' },
+  { id:'oegye', name:'외계맘',   handle:'외계맘의 비학군지 생존기 · @oegyemom', cls:'g-oegye' }
 ];
 
 var ICON = {
@@ -3940,7 +3954,12 @@ var CH_SNAP = {
      EP01 v2 https://www.youtube.com/shorts/EhWuqO8oYQ8 · 2026-12-19 10:04:54 KST 공개 발행 · 53.96초(YouTube 54초) · 영상 페이지 조회 1회 · 채널 목록 1회 · 좋아요 0
      EP01 v1 https://www.youtube.com/shorts/bhI4miaLqmQ · 2026-12-19 04:07:02 KST 공개 발행 · 53.7초(YouTube 54초) · 영상 페이지 조회 33회 · 채널 목록 40회 · 좋아요 1 · 공개 유지
      영상 페이지 조회 합 34회(채널 목록 합 41회) · 좋아요 합 1 */
-  ktea:  { views:'34', videos:'2', like:'1', top:'12/19 EP01 v2 Then My Husband Stood Up', at:'2026-12-19' }
+  ktea:  { views:'34', videos:'2', like:'1', top:'12/19 EP01 v2 Then My Husband Stood Up', at:'2026-12-19' },
+  /* 외계맘의 비학군지 생존기(@oegyemom) 2026-12-21 14:38~14:45 KST 비로그인 실측:
+     유튜브 https://www.youtube.com/@oegyemom · 채널 ID UCyPQa1QkZLTxq1ZihK5GlWw · 2026-12-20 23:33:14 KST 개설(RSS 2026-12-20T14:33:14Z)
+     · 동영상 1편 · 구독자 수 공개 페이지 미표시 · 첫 영상 https://youtu.be/wFhzTTxVPiw · 2026-12-21 00:02:32 KST 공개(RSS 2026-12-20T15:02:32Z) · 35:31 · 영상 페이지 조회 8회(채널 목록 6회)
+     인스타그램 https://www.instagram.com/oegyemom/ · 이름 '외계맘의 비학군지 생존기' · 게시물 0 · 팔로워 0 · 팔로잉 0 · 공개 프로필 */
+  oegye: { views:'8', videos:'1', ig:'0', top:'12/21 생각하는 황소 중2 기하', at:'2026-12-21' }
 };
 function chSnapDate(id){
   var v = (id && CH_SNAP[id] && CH_SNAP[id].at) || CH_SNAP.at || '';
@@ -3962,7 +3981,7 @@ function chStatRows(){
   var cur = (blog.v === null || blog.v === undefined) ? null : Number(blog.v);
   var delta = (cur !== null && prevNum > 0) ? (cur - prevNum) : null;
   var pct = (delta !== null && prevNum > 0) ? (delta / prevNum) * 100 : null;
-  var s = CH_SNAP.swan || {}, b = CH_SNAP.bbang || {}, n = CH_SNAP.note || {}, ku = CH_SNAP.shukka || {}, kt = CH_SNAP.ktea || {};
+  var s = CH_SNAP.swan || {}, b = CH_SNAP.bbang || {}, n = CH_SNAP.note || {}, ku = CH_SNAP.shukka || {}, kt = CH_SNAP.ktea || {}, og = CH_SNAP.oegye || {};
   function num(v){ return (v === null || v === undefined || v === '') ? null : v; }
   var noteMatch = String(blog.note || '').match(/([\d,]+)\s*회/);
   var reelsMatch = String(blog.extra || '').match(/릴스\s*([\d,]+)회/);
@@ -3995,7 +4014,12 @@ function chStatRows(){
       main:{ v:num(kt.views), u:'회', label:'누적 조회', src:'공개' },
       delta:{ v:null, txt:'주간 집계 연동 전' },
       cells:[ {k:'영상', v:num(kt.videos), u:'편', today:1}, {k:'좋아요', v:num(kt.like), u:'개', today:1}, {k:'구독자', pend:1, txt:'미표시'} ],
-      foot:[ kt.top ? ('최근 ' + kt.top) : null, '담당 둘째 @no_2' ] }
+      foot:[ kt.top ? ('최근 ' + kt.top) : null, '담당 둘째 @no_2' ] },
+    { id:'oegye', name:'외계맘', dot:'#7fb6e0', sub:'외계맘의 비학군지 생존기 · @oegyemom · 유튜브·인스타',
+      main:{ v:num(og.views), u:'회', label:'누적 조회', src:'공개' },
+      delta:{ v:null, txt:'주간 집계 연동 전' },
+      cells:[ {k:'영상', v:num(og.videos), u:'편', today:1}, {k:'인스타', v:num(og.ig), u:'개', today:1}, {k:'구독자', pend:1, txt:'미표시'} ],
+      foot:[ og.top ? ('최근 ' + og.top) : null, '담당 다섯째 @no_5' ] }
   ];
 }
 function chStatEsc(v){
@@ -4030,7 +4054,7 @@ function chStatRowHTML(c){
 function chStatHintHTML(){
   var base = chSnapDate();
   var diff = [];
-  [['swan','진심스완'],['bbang','빵꿀잼'],['note','트렌드노트'],['shukka','슈까'],['ktea','K-막장']].forEach(function(x){
+  [['swan','진심스완'],['bbang','빵꿀잼'],['note','트렌드노트'],['shukka','슈까'],['ktea','K-막장'],['oegye','외계맘']].forEach(function(x){
     var d = chSnapDate(x[0]);
     if(d && d !== base) diff.push(x[1] + ' ' + d);
   });
@@ -4053,6 +4077,9 @@ function renderChStat(){
   /* 2026-12-19 — 전체 요약에도 K-막장(K-Tea Stories) 카드 */
   var kta = document.getElementById('kteaAll');
   if(kta) kta.innerHTML = kteaCardHTML();
+  /* 2026-12-21 — 전체 요약에도 외계맘의 비학군지 생존기 카드 */
+  var oga = document.getElementById('oegyeAll');
+  if(oga) oga.innerHTML = oegyeCardHTML();
 }
 
 /* ---------- 🧁 슈까 티스토리 (2026-12-18 캡틴 지시 — 다섯째 역할에 '티스토리 운영·발행' 추가) ----------
@@ -4211,13 +4238,68 @@ function kteaCardHTML(){
     + '</div>';
 }
 
+/* ---------- 👽 외계맘의 비학군지 생존기 — 2026-12-21 다섯째(@no_5) 비서 전달 · 무컨펌 즉시 반영 ----------
+   · 2026-12-21 14:38~14:45 KST 비로그인 실물 확인
+     · 유튜브 https://www.youtube.com/@oegyemom HTTP 200 · 채널명 '외계맘의 비학군지 생존기' · 핸들 @oegyemom
+       · 옛 핸들 @oegyemam_study → 같은 채널로 열림(vanityChannelUrl http://www.youtube.com/@oegyemom) = @oegyemom으로 변경 확인
+       · 채널 ID UCyPQa1QkZLTxq1ZihK5GlWw · 2026-12-20 23:33:14 KST 개설(RSS published 2026-12-20T14:33:14Z)
+       · 채널 소개 '비학군지 첫째·둘째의 진짜 공부 기록 & 엄마표 공부법' · 동영상 1개 · 구독자 수 공개 페이지 미표시
+     · 첫 영상 https://youtu.be/wFhzTTxVPiw 「생각하는 황소 중2 기하 | 외심과 내심의 활용 설명 복습」
+       · 2026-12-21 00:02:32 KST 공개 발행(RSS 2026-12-20T15:02:32Z · oEmbed HTTP 200) · 35:31(2,131초) · 영상 페이지 조회 8회(채널 목록 6회)
+       · 중2 기하 '외심과 내심의 활용' 단원을 칠판에 그려 설명한 복습 영상 · 문제집 원문 미포함 · 챕터 7개(00:00~29:28)
+     · 인스타그램 https://www.instagram.com/oegyemom/ · 이름 '외계맘의 비학군지 생존기' · @oegyemom · 공개 프로필(비로그인 열람)
+       · 바이오 '비학군지 첫째·둘째의 진짜 공부 기록 & 엄마표 공부법 / 유튜브 ▶ https://www.youtube.com/@oegyemom'
+       · 게시물 0 · 팔로워 0 · 팔로잉 0 · 프로필 사진 래서판다
+     · 스레드 @oegyemom — 가입 직전 사람 확인(CAPTCHA) 대기 중 · 아직 미개설(개설 공유 시 추가)
+   · 담당 다섯째(@no_5) */
+var OEGYEMAM = {
+  name:'외계맘의 비학군지 생존기', at:'2026-12-21 14:42', owner:'다섯째 @no_5',
+  yt:{ url:'https://www.youtube.com/@oegyemom', cid:'UCyPQa1QkZLTxq1ZihK5GlWw', opened:'2026-12-20 23:33',
+       old:'@oegyemam_study' },
+  ig:{ url:'https://www.instagram.com/oegyemom/', handle:'@oegyemom', posts:'0', followers:'0', following:'0',
+       bio:'비학군지 첫째·둘째의 진짜 공부 기록 & 엄마표 공부법 · 유튜브 ▶ https://www.youtube.com/@oegyemom' },
+  topic:'비학군지 첫째·둘째의 진짜 공부 기록 & 엄마표 공부법 · 중2 기하(생각하는 황소) 칠판 설명 복습 영상',
+  videos:[
+    { date:'12/21', at:'2026-12-21 00:02', len:'35:31', views:'8', listViews:'6',
+      title:'생각하는 황소 중2 기하 | 외심과 내심의 활용 설명 복습',
+      url:'https://youtu.be/wFhzTTxVPiw' }
+  ],
+  threads:'스레드 @oegyemom — 가입 직전 사람 확인(CAPTCHA) 대기 중이라 아직 미개설 · 완료되면 추가'
+};
+function oegyeVideoHTML(v){
+  return '<span class="ktv">'
+    + '<span class="ktv-d">' + chStatEsc(v.date) + ' ' + chStatEsc(String(v.at || '').slice(11, 16)) + '</span>'
+    + '<a class="ktv-t" href="' + chStatEsc(v.url) + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(v.title) + ' ↗</a>'
+    + '<span class="ktv-m">영상 ' + chStatEsc(v.len) + ' · 영상 페이지 조회 ' + chStatEsc(v.views) + '회(채널 목록 ' + chStatEsc(v.listViews) + '회) · 비로그인 공개 확인</span>'
+    + '</span>';
+}
+function oegyeCardHTML(){
+  var t = OEGYEMAM, k = CH_SNAP.oegye || {}, vs = (t.videos || []);
+  var ig = t.ig || {};
+  return '<div class="chd-sec og-sec" data-og="oegye">'
+    + '<div class="chs-h"><b>👽 외계맘의 비학군지 생존기</b><span class="chs-badge">' + chStatEsc(t.at) + ' 실측</span></div>'
+    + '<div class="card chd-info og-card">'
+    +   '<div class="ir"><span class="ik">유튜브</span><span class="iv"><a class="ts-link" href="' + chStatEsc(t.yt.url) + '" target="_blank" rel="noopener noreferrer">youtube.com/@oegyemom ↗</a> · 채널 ID ' + chStatEsc(t.yt.cid) + ' · ' + chStatEsc(t.yt.opened) + ' 개설 · 핸들 변경 ' + chStatEsc(t.yt.old) + ' → @oegyemom</span></div>'
+    +   '<div class="ir"><span class="ik">인스타</span><span class="iv"><a class="ts-link" href="' + chStatEsc(ig.url) + '" target="_blank" rel="noopener noreferrer">instagram.com/oegyemom ↗</a> · @oegyemom · 신규 개설</span></div>'
+    +   '<div class="ir"><span class="ik">소개</span><span class="iv">' + chStatEsc(t.topic) + '</span></div>'
+    +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + '</span></div>'
+    +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">유튜브 공개 · 영상 ' + chStatEsc(k.videos || '—') + '편 · 첫 영상 조회 ' + chStatEsc(k.views || '—') + '회(채널 목록 ' + chStatEsc((vs[0] || {}).listViews || '—') + '회) · 구독자 수 공개 페이지에 미표시 · 인스타 공개 · 게시물 ' + chStatEsc(ig.posts || '0') + ' · 팔로워 ' + chStatEsc(ig.followers || '0') + ' · 팔로잉 ' + chStatEsc(ig.following || '0') + ' · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
+    +   '<div class="ir"><span class="ik">최근 영상</span><span class="iv">' + vs.map(oegyeVideoHTML).join('') + '</span></div>'
+    +   '<div class="ir"><span class="ik">인스타 소개</span><span class="iv">' + chStatEsc(ig.bio || '—') + '</span></div>'
+    +   '<div class="ir"><span class="ik">스레드</span><span class="iv">' + chStatEsc(t.threads) + '</span></div>'
+    + '</div>'
+    + '<p class="chs-hint">외계맘의 비학군지 생존기 · 유튜브 @oegyemom + 인스타그램 @oegyemom · 담당 다섯째(@no_5)</p>'
+    + '</div>';
+}
+
 /* ---------- 내 채널 서브탭 — 채널별 상세 (2026-12-17 캡틴 지시) ---------- */
 var CH_DETAIL_META = {
   swan:  { emoji:'🦢', name:'진심스완',   sub:'@mioswan_ · 블로그·인스타·클립·스레드' },
   bbang: { emoji:'🍯', name:'빵꿀잼',     sub:'@bbang_gguljaem · 유튜브·인스타·스레드' },
   note:  { emoji:'📈', name:'트렌드노트', sub:'@trend_note_kr · 유튜브·인스타·스레드' },
   shukka:{ emoji:'🧁', name:'슈까',       sub:'@carpe1717 · 블로그(여섯째) · 티스토리·크몽(다섯째)' },
-  ktea:  { emoji:'🎬', name:'K-막장',     sub:'K-Tea Stories · @k_tea_stories · 유튜브 쇼츠' }
+  ktea:  { emoji:'🎬', name:'K-막장',     sub:'K-Tea Stories · @k_tea_stories · 유튜브 쇼츠' },
+  oegye: { emoji:'👽', name:'외계맘의 비학군지 생존기', sub:'@oegyemom · 유튜브·인스타(신규) · 다섯째 담당' }
 };
 function chDetailInfo(id){
   var P = WEEKLY_PANEL || {}, k = P.kpi || {};
@@ -4265,6 +4347,19 @@ function chDetailInfo(id){
         + ' · 오늘 ' + (kk.today || '—') + '명' + (ksnap ? ' (' + ksnap + ' 실측)' : '')],
       ['최근 글', kk.top || '—'],
       ['주간 성과', '주간 성과판 연동 전 (다음 성과판부터 집계)']
+    ];
+  }
+  if(id === 'oegye'){
+    var og = CH_SNAP.oegye || {};
+    var ogsnap = chSnapDate('oegye');
+    return [
+      ['유튜브', '외계맘의 비학군지 생존기 · @oegyemom · youtube.com/@oegyemom (옛 @oegyemam_study → @oegyemom)'],
+      ['인스타그램', '@oegyemom · instagram.com/oegyemom · 신규 개설 · 게시물 ' + (og.ig || '0') + '개'],
+      ['스레드', '@oegyemom · 가입 대기(사람 확인) — 아직 미개설'],
+      ['담당', '다섯째 @no_5'],
+      ['공개 페이지', '유튜브 영상 ' + (og.videos || '—') + '편 · 조회 ' + (og.views || '—') + '회 · 인스타 게시물 ' + (og.ig || '0') + '개 · 팔로워 0 · 팔로잉 0' + (ogsnap ? ' (' + ogsnap + ' 실측)' : '')],
+      ['최근 영상', og.top || '—'],
+      ['구독자', '공개 페이지에 미표시']
     ];
   }
   return [
@@ -4469,19 +4564,20 @@ function renderChDetail(){
         + '<p class="chs-hint">' + chStatHintHTML() + '</p></div>' : '')
       + (g.id === 'shukka' ? (tistoryShukkaHTML() + kmongShukkaHTML()) : '')
       + (g.id === 'ktea' ? kteaCardHTML()
-        : ('<div class="chd-sec"><div class="chs-h"><b>ℹ️ 채널 정보</b></div>'
-          + '<div class="card chd-info">' + info + '</div></div>'));
+        : (g.id === 'oegye' ? oegyeCardHTML()
+          : ('<div class="chd-sec"><div class="chs-h"><b>ℹ️ 채널 정보</b></div>'
+            + '<div class="card chd-info">' + info + '</div></div>')));
   });
 }
 function chSegGo(seg){
-  var valid = { all:1, swan:1, bbang:1, note:1, shukka:1, ktea:1 };
+  var valid = { all:1, swan:1, bbang:1, note:1, shukka:1, ktea:1, oegye:1 };
   if(!valid[seg]) seg = 'all';
   $$('#chSeg button').forEach(function(b){
     var on = b.getAttribute('data-s') === seg;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  ['all', 'swan', 'bbang', 'note', 'shukka', 'ktea'].forEach(function(k){
+  ['all', 'swan', 'bbang', 'note', 'shukka', 'ktea', 'oegye'].forEach(function(k){
     var p = document.getElementById('cpane-' + k);
     if(p) p.hidden = (k !== seg);
   });
@@ -4500,7 +4596,7 @@ function chSegGo(seg){
    · 날짜가 오늘(KST)이 아니면 자동으로 미체크
    ========================================================= */
 var UPLOAD = { gid:'', busy:false, map:{}, at:null, ok:false, pend:{}, stamp:{}, timer:null, seq:0 };
-var UPLOAD_TRACKED = { swan:1, bbang:1, note:1, shukka:1, ktea:1 };
+var UPLOAD_TRACKED = { swan:1, bbang:1, note:1, shukka:1, ktea:1, oegye:1 };
 
 function kstDate(d){
   var t = d || new Date();
