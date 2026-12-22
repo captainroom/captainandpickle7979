@@ -399,6 +399,12 @@ main{flex:1;padding:2px 16px 30px}
   color:#3f8f68;background:#eaf6ef;border:1px solid #cfe9db;border-radius:999px;padding:2px 8px;white-space:nowrap;
 }
 .chg-h .today.none{color:#a08b73;background:#f7f1e7;border-color:#e9dcc9}
+/* 2026-12-23 — 주블리 인스타 연령 제한 게이트 등 특이사항 `점검 필요` 칩(자극적이지 않은 회색·노랑) */
+.chan-warn{
+  display:inline-flex;align-items:center;flex:none;font-size:9px;font-weight:800;letter-spacing:-.1px;
+  color:#8a7a5c;background:#f7f1e7;border:1px solid #e6d8bd;border-radius:999px;padding:3px 8px;white-space:nowrap;
+}
+#view-ch .chsec .chan-warn{font-size:8.5px;padding:2px 6px}
 
 /* ============ 첫 화면(체험단 현황) 맨 위 '내 채널' (2026-11-29) ============ */
 #view-ch .chsec{margin:0 0 15px;padding-bottom:14px;border-bottom:1px dashed var(--line2)}
@@ -3842,6 +3848,9 @@ var CHANNELS = [
   /* 진심스완 인스타는 2026-12-05부터 새 계정 @jinsim.swan (옛 @jinsim_swan 복구 불가). 클립·스레드는 기존 @jinsim_swan 유지 */
   { g:'swan',  label:'진심스완 인스타', short:'인스타', url:'https://www.instagram.com/jinsim.swan/',          c:'#f6a99e' },
   { g:'swan',  label:'진심스완 스레드', short:'스레드', url:'https://www.threads.com/@jinsim_swan',           c:'#c9bce9' },
+  /* 2026-12-23 대장(@no_0) 비서 요청(캡틴 12/19 무컨펌 즉시 진행 지시) — 리뷰노트 고정 계정 @joobly_kim 인스타 카드 추가.
+     시트 `채널` 탭의 `주블리_인스타` 행과 맞추도록 up:키를 쓰고, 매일 업로드 채널이 아니라 nt:1(일일 업로드 체크·분모 제외) */
+  { g:'swan',  label:'주블리 인스타', short:'주블리', up:'주블리_인스타', url:'https://www.instagram.com/joobly_kim/', c:'#f6a99e', nt:1 },
   { g:'bbang', label:'빵꿀잼 유튜브',   short:'유튜브', url:'https://www.youtube.com/@bbang_gguljaem',        c:'#f4a3a3' },
   { g:'bbang', label:'빵꿀잼 인스타',   short:'인스타', url:'https://www.instagram.com/bbang_gguljaem/',      c:'#f6a99e' },
   { g:'bbang', label:'빵꿀잼 스레드',   short:'스레드', url:'https://www.threads.com/@bbang_gguljaem',        c:'#c9bce9' },
@@ -3877,16 +3886,30 @@ var ICON = {
   lounge:'<svg viewBox="0 0 24 24"><path d="M5 9.2h11v6.2a4.3 4.3 0 0 1-4.3 4.3H9.3A4.3 4.3 0 0 1 5 15.4z"/><path d="M16 10.8h1.7a2.3 2.3 0 0 1 0 4.6H16"/><path d="M8.4 3.8c.9.9.9 1.6 0 2.5M12 3.8c.9.9.9 1.6 0 2.5"/></svg>'
 };
 
+/* 2026-12-23 — 주블리 인스타(@joobly_kim) 카드 특이사항 칩.
+   최신 `채널` 탭 메모(주블리_인스타)에 '연령 제한'이 보이면 자극적이지 않은 회색/노랑 `점검 필요` 칩으로 알립니다. */
+function jooblyGateInfo(){
+  var r = UPLOAD.map && UPLOAD.map['주블리_인스타'];
+  var memo = r ? String(r.memo || '') : '';
+  return /연령\s*제한/.test(memo) ? { date:String(r.date || ''), memo:memo } : null;
+}
+function chanWarnHTML(c){
+  if(!c || c.up !== '주블리_인스타') return '';
+  var gi = jooblyGateInfo();
+  if(!gi) return '';
+  return '<span class="chan-warn" title="비로그인 확인 시 인스타 `연령 제한 콘텐츠` 로그인 게이트(로그인 상태 정상 노출 · 삭제·재업로드 금지) · 최신 메모 ' + esc(gi.date) + '">점검 필요</span>';
+}
 function channelGroupHTML(g){
     var track = !!UPLOAD_TRACKED[g.id];
     var list = CHANNELS.filter(function(c){ return c.g === g.id; });
     var chips = list.map(function(c){
       var key = uploadKey(g, c);
-      var tr = track && !c.nt;   /* nt:1 — 일일 업로드 체크·건수에서 제외(크몽 전자책은 매일 업로드 채널이 아님) */
+      var tr = track && !c.nt;   /* nt:1 — 일일 업로드 체크·건수에서 제외(크몽 전자책·주블리 인스타는 매일 업로드 채널이 아님) */
       var on = tr && uploadDone(key);
       var a = '<a class="chan' + (on ? ' done' : '') + '" href="' + c.url + '" target="_blank" rel="noopener noreferrer" title="' + esc(c.label) + '">'
         + '<i style="background:' + c.c + '"></i>' + esc(c.short) + '</a>';
-      if(!tr) return a;
+      var flag = chanWarnHTML(c);
+      if(!tr) return a + flag;
       var tm = on ? uploadTimeLabel(key) : '';
       return '<span class="chan-col">'
         + '<span class="chan-wrap' + (on ? ' on' : '') + '">'
@@ -3896,7 +3919,7 @@ function channelGroupHTML(g){
         + ' title="' + (on ? '오늘 업로드 완료 · 눌러서 해제' : '눌러서 오늘 업로드 완료로 표시') + '">✓</button>'
         + a + '</span>'
         + (tm ? '<span class="chan-time" aria-label="오늘 올린 시각 ' + esc(tm) + '">' + esc(tm) + '</span>' : '')
-        + '</span>';
+        + '</span>' + flag;
     }).join('');
     /* 쿠팡 파트너스는 트렌드노트 칩들 옆 같은 줄에 (2026-12-03 캡틴 요청 — 따로 한 줄 쓰지 않게) */
     if(g.id === 'note'){
@@ -4325,6 +4348,7 @@ function chDetailInfo(id){
     return [
       ['블로그', 'mioswan_ · blog.naver.com/mioswan_'],
       ['인스타', '@jinsim.swan (2026-12-05부터 새 계정 · 옛 @jinsim_swan 복구 불가)'],
+      ['주블리 인스타', '@joobly_kim · 리뷰노트 고정 계정 · 체험단 릴스 제출용'],
       ['클립·스레드', '@jinsim_swan'],
       ['주간 성과', '블로그 순방문 ' + (blog.v != null ? wkNum(blog.v) : '—') + '명'
         + (noteM ? ' · 조회 ' + noteM[1] + '회' : '')
@@ -4437,11 +4461,14 @@ function biBadgeAt(list){
   var m = at.match(/^\d{4}-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
   return m ? (m[1] + '/' + m[2] + ' ' + m[3]) : at;
 }
-/* ---------- 실제 검색 · 지도 리뷰 노출 (2026-12-19 09:47 비로그인 실측 · 채널지수!A18:M25) ----------
-   · 진심스완(mioswan_) 최근 3편(회의정석·으뜸50안경·연어에 반하다): 네이버 블로그 검색·플레이스 블로그 리뷰 모두 미노출 (0/3 · 0/3)
-   · 슈까(carpe1717) 3편: 연어에 반하다(검색 1위·지도 최신 1위) · 겨울 몸살 링겔 수액(검색 1위 · 일상글이라 지도 리뷰 대상 아님) · 작렬곱창 본점(검색 1위·지도 최신 1위) → 검색 3/3 · 지도 2/2
-   · 슈까 티스토리(carpe1717.tistory.com) 전체 2편: 다음✓(site:·정확 제목) · 구글✓(site: 홈·에너지바우처 글) · 네이버✗ */
-var SEARCH_CHECK = {
+/* ---------- 실제 검색 · 지도 리뷰 노출 (시트 `채널지수` 최신 행 자동 파싱 · 2026-12-23) ----------
+   · 원본: 공용 시트 `채널지수` gviz(BLOG_IDX.rows)의 각 핸들 최신 행.
+     - 조회범위 열의 `실제검색 N/M` · `지도리뷰 N/M`
+     - 글별지수 열의 `검색: 이름✓1위·…` · `지도: 이름 최신1위✓·…` 또는 `지도 리뷰 N곳(…) 모두✗`
+     - 슈까 티스토리 행의 `노출 N/3n` 과 `구글/다음/네이버` 값 → 포털별 통과 수(네이버는 나머지로 계산)
+   · 아래 SEARCH_CHECK_SNAP · SEARCH_CHECK_TS_SNAP 은 2026-12-19 09:47 하드코딩 스냅샷이며
+     파싱 실패 · 빈 행일 때만 폴백(fallback)으로 씁니다. */
+var SEARCH_CHECK_SNAP = {
   mioswan_: {
     search:{ ok:0, n:3 }, map:{ ok:0, n:3 },
     posts:[
@@ -4459,17 +4486,21 @@ var SEARCH_CHECK = {
     ]
   }
 };
-var SEARCH_CHECK_TS = { when:'12/19 09:47', posts:'2', portals:[['다음',1],['구글',1],['네이버',0]] };
+var SEARCH_CHECK_TS_SNAP = { when:'12/19 09:47', posts:'2', portals:[['다음',1,1],['구글',1,1],['네이버',0,1]] };
+var SEARCH_CHECK = SEARCH_CHECK_SNAP;
+var SEARCH_CHECK_TS = SEARCH_CHECK_TS_SNAP;
 function bscMark(ok){ return '<b class="bsc-m ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓' : '✗') + '</b>'; }
 function bscSumHTML(x){
   return '<div class="bsc-sum"><span class="bsc-k">실제 검색</span>' + bscMark(x.search.ok > 0) + '<b class="bsc-n">' + x.search.ok + '/' + x.search.n + '</b>'
     + '<span class="bsc-sep">·</span><span class="bsc-k">지도 리뷰</span>' + bscMark(x.map.ok > 0) + '<b class="bsc-n">' + x.map.ok + '/' + x.map.n + '</b></div>';
 }
 function bscPostHTML(p){
-  var s = '검색 ' + bscMark(p.s) + (p.st ? '<span class="bsc-r">(' + chStatEsc(p.st) + ')</span>' : '');
-  var m = (p.m === null) ? ('지도 —' + (p.na ? '<span class="bsc-r">(' + chStatEsc(p.na) + ')</span>' : ''))
+  var s = (p.s === null || p.s === undefined)
+    ? '<span class="bsc-r">검색 —</span>'
+    : ('검색 ' + bscMark(p.s) + (p.st ? '<span class="bsc-r">(' + chStatEsc(p.st) + ')</span>' : ''));
+  var m = (p.m === null || p.m === undefined) ? ('지도 —' + (p.na ? '<span class="bsc-r">(' + chStatEsc(p.na) + ')</span>' : ''))
     : ('지도 ' + bscMark(p.m) + (p.mt ? '<span class="bsc-r">(' + chStatEsc(p.mt) + ')</span>' : ''));
-  return '<div class="bsc-p"><span class="bsc-d">' + chStatEsc(p.d) + '</span><span class="bsc-t">' + chStatEsc(p.t) + '</span>'
+  return '<div class="bsc-p">' + (p.d ? '<span class="bsc-d">' + chStatEsc(p.d) + '</span>' : '') + '<span class="bsc-t">' + chStatEsc(p.t) + '</span>'
     + '<span class="bsc-st">' + s + '<span class="bsc-sep">·</span>' + m + '</span></div>';
 }
 function bscBlockHTML(handle){
@@ -4480,13 +4511,168 @@ function bscBlockHTML(handle){
 function bscTistoryRowHTML(handles){
   if(handles && handles.length && handles.indexOf('carpe1717') < 0) return '';
   var t = SEARCH_CHECK_TS;
-  var ps = t.portals.map(function(p){ return chStatEsc(p[0]) + bscMark(p[1]); }).join('<span class="bsc-sep">·</span>');
+  var ps = (t.portals || []).map(function(p){
+    var ok = (p.length > 2) ? p[1] : (p[1] ? 1 : 0);
+    var tot = (p.length > 2) ? p[2] : 1;
+    var num = (ok > 0 && tot) ? (ok + '/' + tot) : '0건';
+    return chStatEsc(p[0]) + ' <b class="bsc-n">' + chStatEsc(num) + '</b> ' + bscMark(ok > 0);
+  }).join('<span class="bsc-sep">·</span>');
   return '<div class="bidx-r bidx-r-ts" data-bi="carpe1717.tistory.com">'
     + '<div class="bidx-t"><span class="bidx-n"><i class="bidx-dot" style="background:#bfa9e3"></i><b>🧁 슈까 티스토리</b></span>'
     + '<span class="bidx-s">carpe1717.tistory.com · 티스토리</span></div>'
     + '<div class="bsc"><div class="bsc-sum"><span class="bsc-k">검색 노출</span><span class="bsc-sep">·</span>' + ps
     + '<span class="bsc-when">(' + chStatEsc(t.when) + ' 기준 · 전체 ' + chStatEsc(t.posts || '2') + '편)</span></div></div>'
     + '</div>';
+}
+/* ---------- SEARCH_CHECK · SEARCH_CHECK_TS 자동 파싱 (2026-12-23) ---------- */
+function bscRatio(s, label){
+  var m = String(s == null ? '' : s).match(new RegExp(label + '\\s*(\\d+)\\s*\\/\\s*(\\d+)'));
+  return m ? { ok:+m[1], n:+m[2] } : null;
+}
+function bscWhenLabel(at){
+  var m = String(at || '').match(/^\d{4}-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
+  return m ? ((+m[1]) + '/' + (+m[2]) + ' ' + m[3]) : '';
+}
+function bscCleanRank(s){
+  return String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+}
+/* 괄호 안의 `·`(예: (블로그탭·통합))는 자르지 않고 괄호 밖 `·`만 나눕니다 */
+function bscSplitTop(s){
+  var out = [], cur = '', d = 0, x = String(s || '');
+  for(var i=0;i<x.length;i++){
+    var ch = x.charAt(i);
+    if(ch === '(' || ch === '（') d++;
+    else if(ch === ')') d = Math.max(0, d - 1);
+    if((ch === '·' || ch === '・') && d === 0){ if(cur.trim()) out.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  if(cur.trim()) out.push(cur.trim());
+  return out;
+}
+/* 검색 항목은 `이름✓1위·이름✗` 처럼 `·`로 이어지거나, `이름✗ 이름✗ 이름✗` 처럼 공백으로 나열되기도 합니다.
+   (예: 진심스완 `네이처헤어✗ 미식컴퍼니✗ 와라와라✗(블로그탭·통합)`) 공백으로 나뉜 경우만 낱개로 나누고
+   `✓ 1위` 같은 순위 표기는 앞 항목에 붙여 둡니다. */
+function bscSearchTokens(seg){
+  var out = [];
+  bscSplitTop(seg).forEach(function(piece){
+    var marks = (piece.match(/[✓✗]/g) || []).length;
+    if(marks <= 1){ out.push(piece); return; }
+    var cur = '';
+    piece.split(/\s+/).forEach(function(w){
+      if(!w) return;
+      if(/[✓✗]/.test(w)){ if(cur) out.push(cur); cur = w; }
+      else cur = cur ? (cur + ' ' + w) : w;
+    });
+    if(cur) out.push(cur);
+  });
+  return out;
+}
+function bscFromRow(b){
+  if(!b) return null;
+  var pidx = String(b.pidx || '');
+  var sm = pidx.match(/검색\s*[:：]\s*([\s\S]*?)(?=\s*·\s*지도|$)/);
+  if(!sm) return null;
+  var posts = [];
+  bscSearchTokens(sm[1]).forEach(function(tok){
+    var m = tok.match(/^(.+?)\s*([✓✗])\s*(.*)$/);
+    if(!m) return;
+    var ok = (m[2] === '✓') ? 1 : 0;
+    var rest = String(m[3] || '');
+    var st = (ok && rest && rest.charAt(0) !== '(') ? bscCleanRank(rest) : '';
+    posts.push({ d:'', t:m[1].trim(), s:ok, st:st || undefined, m:null });
+  });
+  if(!posts.length) return null;
+  var rest = pidx.slice(sm.index + sm[0].length);
+  var mm = rest.match(/^\s*·?\s*지도(?:\s*리뷰)?\s*[:：]?\s*([\s\S]*)$/);
+  if(mm){
+    var mseg = String(mm[1] || '').trim();
+    var all = mseg.match(/모두\s*([✓✗])/);
+    if(all){
+      var okAll = (all[1] === '✓') ? 1 : 0;
+      posts.forEach(function(p){ p.m = okAll; });
+    } else {
+      bscSplitTop(mseg).forEach(function(tok){
+        var mt = tok.match(/^(.+?)\s*(최신.*?)([✓✗])\s*$/) || tok.match(/^(.+?)\s*([✓✗])\s*$/);
+        if(!mt) return;
+        var ok = (mt[mt.length - 1] === '✓') ? 1 : 0;
+        var mtxt = (mt.length === 4) ? String(mt[2] || '').trim() : '';
+        var name = String(mt[1] || '').replace(/\s+/g, '');
+        var hit = null;
+        posts.forEach(function(p){ if(!hit && String(p.t).replace(/\s+/g, '') === name) hit = p; });
+        if(hit){ hit.m = ok; if(mtxt) hit.mt = mtxt; }
+        else posts.push({ d:'', t:String(mt[1] || '').trim(), s:null, m:ok, mt:mtxt || undefined });
+      });
+    }
+  }
+  var sr = bscRatio(b.range, '실제검색'), mr = bscRatio(b.range, '지도리뷰');
+  function cnt(arr, key){
+    var ok = 0, n = 0;
+    arr.forEach(function(p){ var v = p[key]; if(v === 0 || v === 1){ n++; if(v === 1) ok++; } });
+    return { ok:ok, n:n };
+  }
+  var search = sr || cnt(posts, 's');
+  var map = mr || cnt(posts, 'm');
+  if(!sr && !search.n) return null;
+  return { search:search, map:map, posts:posts };
+}
+function bscTistoryFromRow(b){
+  if(!b) return null;
+  var pidx = String(b.pidx || '');
+  if(!/구글|다음|네이버/.test(pidx)) return null;
+  var sh = String(b.shown || '').match(/^(\d+)\s*\/\s*(\d+)$/);
+  if(!sh) return null;
+  var shownN = +sh[1], shownD = +sh[2];
+  var pm = String(b.range || '').match(/글\s*(\d+)\s*편/);
+  var posts = pm ? +pm[1] : Math.round(shownD / 3);
+  if(!posts) return null;
+  var segs = pidx.split(/\s*·\s*(?=(?:구글|다음|네이버)\s*(?:[✓✗]|부분|[:：]))/);
+  var g = null, d = null;
+  segs.forEach(function(sg){
+    sg = String(sg || '').trim();
+    if(!g && /^구글/.test(sg)) g = sg;
+    else if(!d && /^다음/.test(sg)) d = sg;
+  });
+  if(!g && !d) return null;
+  function cnt(sg){
+    if(!sg) return 0;
+    var k = sg.match(/site\s*[:：]\s*(\d+)\s*건/);
+    if(k) return Math.min(posts, +k[1]);
+    var p = sg.match(/site\s*[:：]\s*(\d+)\s*편/);
+    if(p) return Math.min(posts, +p[1]);
+    return /✓/.test(String(sg).replace(/[^✓✗]/g, '').charAt(0)) ? posts : 0;
+  }
+  var gCnt = cnt(g), dCnt = cnt(d);
+  var nCnt = Math.max(0, Math.min(posts, shownN - gCnt - dCnt));
+  return { when:bscWhenLabel(b.at), posts:String(posts), portals:[['다음', dCnt, posts], ['구글', gCnt, posts], ['네이버', nCnt, posts]] };
+}
+function bscSync(){
+  var live = BLOG_IDX.rows || [];
+  if(!live.length){ SEARCH_CHECK = SEARCH_CHECK_SNAP; SEARCH_CHECK_TS = SEARCH_CHECK_TS_SNAP; return; }
+  var next = {}, atMax = '';
+  ['mioswan_', 'carpe1717'].forEach(function(h){
+    var b = null;
+    live.forEach(function(r){
+      if(r.handle !== h || String(r.verdict || '') === '미확인') return;
+      if(!b || String(r.at) >= String(b.at)) b = r;
+    });
+    if(b && String(b.at) > atMax) atMax = String(b.at);
+    next[h] = (b && bscFromRow(b)) || SEARCH_CHECK_SNAP[h];
+  });
+  SEARCH_CHECK = next;
+  var tb = null;
+  live.forEach(function(r){
+    if(r.handle !== 'carpe1717.tistory.com' || String(r.verdict || '') === '미확인') return;
+    if(!tb || String(r.at) >= String(tb.at)) tb = r;
+  });
+  if(tb && String(tb.at) > atMax) atMax = String(tb.at);
+  var ts = tb ? bscTistoryFromRow(tb) : null;
+  if(ts){
+    SEARCH_CHECK_TS = ts;
+    var lbl = bscWhenLabel(atMax || tb.at);
+    if(lbl) SEARCH_CHECK_TS.when = lbl;
+  } else {
+    SEARCH_CHECK_TS = SEARCH_CHECK_TS_SNAP;
+  }
 }
 function biRowHTML(b){
   var h = b.handle, v = String(b.verdict || '').toLowerCase();
@@ -4519,13 +4705,14 @@ function biRowHTML(b){
     + '</div>';
 }
 function biSectionHTML(handles){
+  bscSync();
   var list = biList(handles);
   if(!list.length) return '';
   var badge = '웨어이즈포스트 · ' + biBadgeAt(list) + ' 조회 ↗';
   return '<div class="bidx-h"><b>🔎 검색 노출 · 블로그 지수</b>'
     + '<a class="bidx-badge" href="https://whereispost.com/" target="_blank" rel="noopener noreferrer">' + chStatEsc(badge) + '</a></div>'
     + '<div class="card bidx-card">' + list.map(biRowHTML).join('') + bscTistoryRowHTML(handles) + '</div>'
-    + '<p class="bidx-hint">네이버 공식 지수가 아니라 외부 도구(웨어이즈포스트) 조회 시점 기준이에요 · 누락 = 당시 검색에서 안 보임(영구 제외 아님) · 실제 검색·지도 = 12/19 09:47 네이버 비로그인 확인</p>';
+    + '<p class="bidx-hint">네이버 공식 지수가 아니라 외부 도구(웨어이즈포스트) 조회 시점 기준이에요 · 누락 = 당시 검색에서 안 보임(영구 제외 아님) · 실제 검색·지도 = ' + chStatEsc(SEARCH_CHECK_TS.when) + ' 네이버 비로그인 확인 (시트 채널지수 최신 행 자동)</p>';
 }
 function biDetailSecHTML(id){
   var h = BI_HANDLE[id];
@@ -4623,7 +4810,7 @@ function kstDate(d){
 function uploadNormKey(k){
   return String(k == null ? '' : k).replace(/\s+/g, '').split('진심백조').join('진심스완');
 }
-function uploadKey(g, c){ return uploadNormKey(g.name + '_' + c.short); }
+function uploadKey(g, c){ return uploadNormKey((c && c.up) || (g.name + '_' + c.short)); }
 function uploadDone(key){
   key = uploadNormKey(key);
   if(UPLOAD.pend[key] !== undefined) return UPLOAD.pend[key];
