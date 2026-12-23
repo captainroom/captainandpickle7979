@@ -2148,13 +2148,13 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
       <div class="repform">
         <div class="rrow">
           <select id="repWho" aria-label="담당 피클">
-            <option value="0">0 대장 (체험단·설문 총괄·블로그 전담)</option>
-            <option value="1">1 첫째 (인스타·클립 제작)</option>
-            <option value="2" selected>2 둘째 (빵꿀잼·트렌드노트·K-막장·설문퀴즈)</option>
-            <option value="3">3 셋째 (캡틴 오피스)</option>
-            <option value="4">4 넷째 (체험단)</option>
-            <option value="5">5 다섯째 (유튜브 롱폼·애니·티스토리·외계맘·백업)</option>
-            <option value="6">6 여섯째 (체험단 전수 정리·보고)</option>
+            <option value="0">0 대장 (개인 일정·진심스완 블로그)</option>
+            <option value="1">1 첫째 (클립·인스타·스레드·체험단)</option>
+            <option value="2" selected>2 둘째 (트렌드노트·공모전)</option>
+            <option value="3">3 셋째 (캡틴 오피스·새벽 4시 채널 공부)</option>
+            <option value="4">4 넷째 (네이버 간편로그인 체험단)</option>
+            <option value="5">5 다섯째 (티스토리·크몽·외계맘·K-Tea·체험단)</option>
+            <option value="6">6 여섯째 (슈까 블로그·브랜드 커넥트·설문·경품)</option>
           </select>
           <input type="text" id="repText" placeholder="끝난 결과만 한 줄로" maxlength="90">
         </div>
@@ -2562,32 +2562,32 @@ var APP = {
 var PEOPLE = [
   { id:'0', name:'대장', real:'', handle:'@no_0',
     c:'#e8493f', cl:'#ffb2a9', cd:'#bf3229', rc:'#d63b31', rl:'#fde9e6', shape:'blob',
-    role:'총괄·블로그·브리핑', dutyShort:'루틴 총괄, 블로그 발행, 아침 브리핑, 공고·재수강 알림',
-    duty:'매일 04:00에 진심스완 블로그(mioswan_) 노출·발행을 정비하고, 09:00에 날씨·일정·체험단 마감을 브리핑해요. 09:00·09:15에 고려대 영어캠프·성북구 화상영어 공고를 보고, 매달 9일 초안산 도자기·15일 월계 야구 재수강을 알려드려요.' },
+    role:'개인 일정·본인인증·진심스완 블로그', dutyShort:'개인 일정·본인인증, 진심스완 블로그 단독 완결, 아침 브리핑, 공고·재수강 알림 (단순 완료 보고 대장 경유 생략)',
+    duty:'2026-12-23 캡틴 확정 재편 — 개인 일정·본인인증과 진심스완 블로그(mioswan_)를 단독으로 완결해요. 매일 09:00에 날씨·일정·체험단 마감을 브리핑하고, 09:00·09:15에 고려대 영어캠프·성북구 화상영어 공고를 보고, 매달 9일 초안산 도자기·15일 월계 야구 재수강을 알려드려요. 단순 완료 보고는 대장 경유를 생략해요.' },
   { id:'1', name:'첫째', real:'', handle:'@no_1',
     c:'#f2882c', cl:'#ffd0a0', cd:'#c86912', rc:'#e07c1e', rl:'#fdf0e0', shape:'blob',
-    role:'인스타·클립·마감점검', dutyShort:'인스타 릴스·피드 하루 1~2편, 체험단 마감·리뷰 노출 점검',
-    duty:'매일 05:00·12:00에 인스타(@jinsim.swan) 릴스·피드를 하루 1~2편 올리고 클립·스레드·유튜브를 점검해요. 체험단 마감일과 리뷰 URL·노출을 확인하고, 블로그 발행은 대장(@no_0)이 전담해요.' },
+    role:'진심스완 클립·인스타·스레드·체험단', dutyShort:'진심스완 클립·인스타·스레드, 비-네이버 체험단(디너의여왕·택배의여왕·리뷰노트) 수직 전담',
+    duty:'2026-12-23 캡틴 확정 재편 — 매일 05:00·12:00에 진심스완 클립·인스타(@jinsim.swan)·스레드를 운영해요(릴스·피드 하루 1~2편). 비-네이버 체험단 디너의여왕·택배의여왕·리뷰노트를 수직 전담하고, 블로그 발행은 대장(@no_0)이 전담해요.' },
   { id:'2', name:'둘째', real:'', handle:'@no_2',
     c:'#f2c839', cl:'#fdeaa0', cd:'#c9a011', rc:'#ddab12', rl:'#fdf8d9', shape:'blob',
-    role:'빵꿀잼·K-막장·설문·선착순', dutyShort:'빵꿀잼·트렌드노트 업로드, K-막장(K-Tea Stories) 쇼츠 제작·업로드, 쿠팡 수익 확인, 설문·선착순 응모',
-    duty:'매일 05:00(04:40 제작)에 빵꿀잼·트렌드노트를 유튜브·인스타에 올리고 쿠팡파트너스 수익·성과를 확인해요. K-막장(K-Tea Stories · @k_tea_stories) 유튜브 쇼츠를 제작·업로드하고(정기 자동 루틴 등록 전 초기 단계), 공공 설문·퀴즈·SNS 이벤트에 하루 5회 응모하고, 선착순·고당첨 이벤트를 15분마다 감시해 즉시 응모해요.' },
+    role:'트렌드노트·공모전', dutyShort:'트렌드노트·공모전 집중 (쿠팡 수익 확인 일시정지)',
+    duty:'2026-12-23 캡틴 확정 재편 — 트렌드노트 유튜브·인스타(@trend_note_kr)와 공모전에 집중해요. 매일 05:00(04:40 제작)에 트렌드노트를 올리고, 쿠팡 수익 확인은 일시정지했어요.' },
   { id:'3', name:'셋째', real:'', handle:'@no_3',
     c:'#5fc36a', cl:'#b2e8b8', cd:'#3d9a48', rc:'#45a851', rl:'#e8f7e9', shape:'blob',
-    role:'캡틴 오피스·백업', dutyShort:'5분 대화방 확인, 시트 백업·배포, 주간 성과판, Explore 정리',
-    duty:'5분마다 캡틴 오피스 대화방과 시트 오류를 확인해요. 공용 시트(체험단 현황)를 하루 2회(04:50·21:00) 백업·배포하고, 매주 월 06:00에 주간 수익·트래픽 성과판을 정리하며, 매일 02:28에 앱 Explore 제안 목록을 정리해요.' },
+    role:'캡틴 오피스·새벽 4시 채널 성장 공부·노출 점검', dutyShort:'캡틴 오피스·공용 시트, 팀 전체 새벽 4시 채널 성장 공부 1인 통합 전담, 비로그인 노출·기준 점검',
+    duty:'2026-12-23 캡틴 확정 재편 — 캡틴 오피스·공용 시트를 관리하고, 팀 전체 새벽 4시 채널 성장 공부를 1인 통합 전담해요(나머지 6피클 중복 실행 중단). 전체 채널 비로그인 노출·기준 점검을 맡아요. 5분마다 캡틴 오피스 대화방과 시트 오류를 확인하고, 공용 시트(체험단 현황)를 하루 2회(04:50·21:00) 백업·배포하며, 매주 월 06:00에 주간 수익·트래픽 성과판을 정리하고, 매일 02:28에 앱 Explore 제안 목록을 정리해요.' },
   { id:'4', name:'넷째', real:'', handle:'@no_4',
     c:'#5aa8e8', cl:'#b6dcf9', cd:'#3781c4', rc:'#4390d6', rl:'#e7f2fc', shape:'blob',
-    role:'체험단 신청·보고', dutyShort:'플랫폼 11곳 순회·0원 배송형 선신청, 컨펌 리스트 정리',
-    duty:'매일 04:00에 체험단 플랫폼 11곳을 순회해 0원 배송형·기자단을 먼저 신청하고, 방문형·가족여행 컨펌 리스트를 정리해 선정·취소를 보고해요.' },
+    role:'네이버 간편로그인 체험단', dutyShort:'네이버 간편로그인 체험단(포포몬·미블·서울오빠·네이버 쇼핑MY·체험단 브랜드커넥트) 집중',
+    duty:'2026-12-23 캡틴 확정 재편 — 네이버 간편로그인 체험단 5곳(포포몬·미블·서울오빠·네이버 쇼핑MY·체험단 브랜드커넥트)에 집중해요. 매일 04:00에 신청하고, 3시간마다(04·07·10·13·16·19·22시) 정리해 셋째(@no_3)에게 전달해요.' },
   { id:'5', name:'다섯째', real:'', handle:'@no_5',
     c:'#5a6cc0', cl:'#b0bceb', cd:'#3c4b96', rc:'#455aad', rl:'#eaecf9', shape:'blob',
-    role:'롱폼·애니·티스토리·외계맘·백업', dutyShort:'슈까 티스토리 운영·발행(정부지원금·복지·학부모 혜택), 외계맘의 비학군지 생존기(@oegyemom) 유튜브·인스타 운영, 유튜브 롱폼·가족 애니 제작, 사용량 소진 시 백업',
-    duty:'슈까 티스토리(carpe1717.tistory.com)에 정부지원금·복지·학부모 혜택 글을 조사·작성·발행해요. 외계맘의 비학군지 생존기(@oegyemom) 유튜브·인스타그램을 운영하고, 유튜브 롱폼(복구 대기)과 가족 애니메이션을 만들며, 다른 피클의 사용량이 소진되면 보조배터리로 백업해 일을 이어 받아요.' },
+    role:'티스토리·크몽·외계맘·K-Tea·체험단', dutyShort:'슈까 티스토리 운영·발행, 크몽 전자책, 외계맘의 비학군지 생존기(@oegyemom), K-Tea Stories(K-막장), 자체 로그인 체험단(강남맛집·링블)',
+    duty:'2026-12-23 캡틴 확정 재편 — 슈까 티스토리(carpe1717.tistory.com)에 정부지원금·복지·학부모 혜택 글을 조사·작성·발행하고, 크몽 전자책과 외계맘의 비학군지 생존기(@oegyemom) 유튜브·인스타, K-Tea Stories(K-막장 · @k_tea_stories) 유튜브 쇼츠를 맡아요. 자체 로그인 체험단 강남맛집·링블을 3시간마다 정리해 셋째(@no_3)에게 전달해요.' },
   { id:'6', name:'여섯째', real:'', handle:'@no_6',
     c:'#a87de0', cl:'#d9c1f4', cd:'#8355bd', rc:'#9059c9', rl:'#f3eafb', shape:'blob',
-    role:'체험단 정리·보고', dutyShort:'3시간마다 7회 전 플랫폼 체험단 정리·보고',
-    duty:'매일 04·07·10·13·16·19·22시 3시간마다 전 체험단 플랫폼의 선정·진행·리뷰완료·식사 카드 가맹 내역을 정리해 캡틴께 보고하고, 셋째의 오피스 반영을 도와요.' }
+    role:'슈까 블로그·브랜드 커넥트·설문·경품', dutyShort:'슈까 네이버 블로그(carpe1717), 네이버 브랜드 커넥트(carpe1717 · 발행 20~30편 전 보류), 공공 설문·퀴즈·선착순, 무로그인 공고 감시·경품 레이더, 자체 로그인 체험단(레뷰·리뷰플레이스)',
+    duty:'2026-12-23 캡틴 확정 재편 — 슈까 네이버 블로그(carpe1717)와 네이버 브랜드 커넥트(carpe1717 · 스페이스 ID 1030379708054624 · 발행 20~30편 전 보류)를 맡고, 공공 설문·퀴즈·선착순 응모와 무로그인 공고 감시·경품 레이더를 운영해요. 자체 로그인 체험단 레뷰·리뷰플레이스를 3시간마다 정리해 셋째(@no_3)에게 전달해요.' }
 ];
 
 /* 이름 옆에 괄호로 맡은 일을 붙여 보여 줍니다 (HTML / 순수 텍스트) */
@@ -2755,55 +2755,61 @@ function reportSheetInit(){
 
 function seed(){
   return {
-    v: 3,
+    v: 4,
     motion: true,
     checks: {},
     notice: '오전 10시 업로드 보고는 대장 피클에게. 결제는 절대 맡기지 않기!',
     tasks: {
       '0': [
         { id:'t0_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
-        { id:'t0_2', text:'매일 04:00 진심스완 블로그(mioswan_) 노출·발행 정비', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
+        { id:'t0_2', text:'매일 04:00 진심스완 블로그(mioswan_) 노출·발행 정비 — 단독 완결', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
         { id:'t0_3', text:'매일 09:00 대장 아침 브리핑 (날씨·일정·체험단 마감)', status:'doing', star:false, created:'2026-12-14T03:40:00' },
         { id:'t0_4', text:'매일 09:00·09:15 고려대 영어캠프·성북구 화상영어 공고 감시', status:'doing', star:false, created:'2026-12-14T03:30:00' },
         { id:'t0_5', text:'매달 9일 09:40 초안산 도자기 · 15일 09:00 월계 야구 재수강 알림', status:'doing', star:false, created:'2026-12-14T03:20:00' },
-        { id:'t0_6', text:'단발 대기 10건 (태릉 스케이트 1·2차, hy팩토리, 항공박물관, 한국사, 애드포스트 등)', status:'wait', star:false, created:'2026-12-14T03:10:00' }
+        { id:'t0_6', text:'개인 일정·본인인증 처리 (단독 완결 · 단순 완료 보고 대장 경유 생략)', status:'doing', star:false, created:'2026-12-23T10:22:00' },
+        { id:'t0_7', text:'단발 대기 10건 (태릉 스케이트 1·2차, hy팩토리, 항공박물관, 한국사, 애드포스트 등)', status:'wait', star:false, created:'2026-12-14T03:10:00' }
       ],
       '1': [
         { id:'t1_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
-        { id:'t1_2', text:'매일 05:00·12:00 인스타(@jinsim.swan) 릴스·피드 하루 1~2편 및 클립·스레드·유튜브 점검', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
-        { id:'t1_3', text:'체험단 마감·리뷰 URL·노출 점검', status:'doing', star:false, created:'2026-12-14T03:40:00' },
+        { id:'t1_2', text:'매일 05:00·12:00 진심스완 클립·인스타(@jinsim.swan)·스레드 운영 — 릴스·피드 하루 1~2편', status:'doing', star:true,  created:'2026-12-23T10:22:00' },
+        { id:'t1_3', text:'비-네이버 체험단 수직 전담 — 디너의여왕·택배의여왕·리뷰노트 (13:00 회차부터)', status:'doing', star:false, created:'2026-12-23T10:22:00' },
         { id:'t1_4', text:'일일 소통 루틴(12/06 중단) · 설문·퀴즈 응모', status:'pause', star:false, created:'2026-12-14T03:30:00' }
       ],
       '2': [
         { id:'t2_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
-        { id:'t2_2', text:'매일 05:00(04:40 제작) 빵꿀잼·트렌드노트 유튜브·인스타 업로드 (스레드 인증 보류)', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
-        { id:'t2_3', text:'매일 05:00 쿠팡파트너스 수익·성과 확인 보고', status:'doing', star:false, created:'2026-12-14T03:40:00' },
-        { id:'t2_4', text:'매일 5회(05·09·13·17·21시) 공공 설문·퀴즈·SNS 이벤트 응모', status:'doing', star:false, created:'2026-12-14T03:30:00' },
-        { id:'t2_5', text:'24시간 15분마다 선착순·고당첨 이벤트 실시간 감시 및 즉시 응모', status:'doing', star:false, created:'2026-12-14T03:20:00' },
-        { id:'t2_6', text:'꿀단지 매일 업로드', status:'pause', star:false, created:'2026-12-14T03:10:00' }
+        { id:'t2_2', text:'매일 05:00(04:40 제작) 트렌드노트 유튜브·인스타 업로드 (스레드 인증 보류)', status:'doing', star:true,  created:'2026-12-23T10:22:00' },
+        { id:'t2_3', text:'공모전 집중 (2026-12-23 확정 재편)', status:'doing', star:false, created:'2026-12-23T10:22:00' },
+        { id:'t2_4', text:'쿠팡파트너스 수익·성과 확인 보고 — 2026-12-23 일시정지', status:'pause', star:false, created:'2026-12-14T03:40:00' },
+        { id:'t2_5', text:'꿀단지 매일 업로드', status:'pause', star:false, created:'2026-12-14T03:10:00' }
       ],
       '3': [
         { id:'t3_1', text:'5분마다 캡틴 오피스 대화방·시트 오류 확인', status:'doing', star:true,  created:'2026-12-14T04:00:00' },
         { id:'t3_2', text:'매일 04:50·21:00 공용 시트(체험단 현황) 캡틴 오피스 자동 백업·배포', status:'doing', star:false, created:'2026-12-14T03:50:00' },
         { id:'t3_3', text:'매주 월 06:00 주간 수익·트래픽 성과판 정리·배포', status:'doing', star:false, created:'2026-12-14T03:40:00' },
-        { id:'t3_4', text:'매일 02:28 앱 Explore 제안 목록 정리', status:'doing', star:false, created:'2026-12-14T03:30:00' }
+        { id:'t3_4', text:'매일 02:28 앱 Explore 제안 목록 정리', status:'doing', star:false, created:'2026-12-14T03:30:00' },
+        { id:'t3_5', text:'매일 04:00 팀 전체 새벽 4시 채널 성장 공부 — 1인 통합 전담 (나머지 6피클 중단)', status:'doing', star:true,  created:'2026-12-23T10:22:00' },
+        { id:'t3_6', text:'전체 채널 비로그인 노출·기준 점검', status:'doing', star:false, created:'2026-12-23T10:22:00' }
       ],
       '4': [
         { id:'t4_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
-        { id:'t4_2', text:'매일 04:00 체험단 플랫폼 11곳 순회 → 0원 배송형·기자단 선신청', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
-        { id:'t4_3', text:'방문형·가족여행 컨펌 리스트 정리 및 선정·취소 보고', status:'doing', star:false, created:'2026-12-14T03:40:00' },
+        { id:'t4_2', text:'매일 04:00 네이버 간편로그인 체험단 5곳(포포몬·미블·서울오빠·네이버 쇼핑MY·체험단 브랜드커넥트) 신청', status:'doing', star:true,  created:'2026-12-23T10:22:00' },
+        { id:'t4_3', text:'3시간마다(04·07·10·13·16·19·22시) 체험단 정리 → 셋째(@no_3) 전달', status:'doing', star:false, created:'2026-12-23T10:22:00' },
         { id:'t4_4', text:'메일함 감시 · 아침 브리핑', status:'pause', star:false, created:'2026-12-14T03:30:00' }
       ],
       '5': [
         { id:'t5_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
-        { id:'t5_2', text:'유튜브 롱폼(복구 대기) · 가족 애니메이션 제작', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
-        { id:'t5_3', text:'다른 피클 사용량 소진 시 보조배터리 백업', status:'doing', star:false, created:'2026-12-14T03:40:00' },
-        { id:'t5_4', text:'둘째 백업용 설문·퀴즈 5회 응모', status:'pause', star:false, created:'2026-12-14T03:30:00' }
+        { id:'t5_2', text:'매일 05:00 슈까 티스토리 운영·발행 · 크몽 전자책 · 외계맘의 비학군지 생존기(@oegyemom)', status:'doing', star:true,  created:'2026-12-23T10:22:00' },
+        { id:'t5_3', text:'K-Tea Stories(K-막장) 유튜브 쇼츠 제작·업로드 (2026-12-23 이관)', status:'doing', star:false, created:'2026-12-23T10:22:00' },
+        { id:'t5_4', text:'자체 로그인 체험단 강남맛집·링블 3시간 정리 → 셋째(@no_3) 전달', status:'doing', star:false, created:'2026-12-23T10:22:00' },
+        { id:'t5_5', text:'유튜브 롱폼(복구 대기) · 가족 애니메이션 제작', status:'doing', star:false, created:'2026-12-14T03:50:00' },
+        { id:'t5_6', text:'다른 피클 사용량 소진 시 보조배터리 백업', status:'doing', star:false, created:'2026-12-14T03:40:00' }
       ],
       '6': [
         { id:'t6_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
-        { id:'t6_2', text:'매일 3시간마다 7회(04·07·10·13·16·19·22시) 전 체험단 플랫폼 선정·진행·리뷰완료·식사카드 정리 및 보고·오피스 전달', status:'doing', star:true,  created:'2026-12-14T03:50:00' },
-        { id:'t6_3', text:'둘째 백업용 선착순 15분 감시', status:'pause', star:false, created:'2026-12-14T03:40:00' }
+        { id:'t6_2', text:'슈까 네이버 블로그(carpe1717) · 네이버 브랜드 커넥트(carpe1717 · 20~30편 전 보류)', status:'doing', star:true,  created:'2026-12-23T10:22:00' },
+        { id:'t6_3', text:'공공 설문·퀴즈·선착순 응모 (05·09·13·17·21시 + 15분 감시 · 둘째 이관)', status:'doing', star:false, created:'2026-12-23T10:22:00' },
+        { id:'t6_4', text:'무로그인 공고 감시·경품 레이더', status:'doing', star:false, created:'2026-12-23T10:22:00' },
+        { id:'t6_5', text:'자체 로그인 체험단(레뷰·리뷰플레이스) 3시간 정리 → 셋째(@no_3) 전달 (13:00 회차부터)', status:'doing', star:false, created:'2026-12-23T10:22:00' }
       ]
     },
     memos: [
@@ -2841,6 +2847,12 @@ if((state.v || 1) < 2){
 if((state.v || 1) < 3){
   state.tasks = seed().tasks;
   state.v = 3;
+  save();
+}
+/* v4 — 2026-12-23 캡틴 확정 「피클 7인 최종 업무 재편안」으로 피클별 할 일 교체 */
+if((state.v || 1) < 4){
+  state.tasks = seed().tasks;
+  state.v = 4;
   save();
 }
 if(!state.tasks['3']) state.tasks['3'] = [];
@@ -3017,15 +3029,23 @@ function moodOf(pid){
 /* 2026-12-19 캡틴 지시 — 둘째 역할에 'K-막장(K-Tea Stories)' 유튜브 쇼츠 추가 */
 /* 2026-12-21 다섯째(@no_5) 비서 전달 — 다섯째 역할에 '외계맘의 비학군지 생존기'(@oegyemom 유튜브·인스타) 추가 */
 var SCENE_SHORT = {
-  '0': '아침 브리핑', '1': '릴스 작업', '2': 'K-막장 쇼츠', '3': '시트 반영',
+  '0': '진심스완 블로그', '1': '릴스 작업', '2': '트렌드노트', '3': '시트 반영',
   '4': '체험단 신청', '5': '티스토리', '6': '슈까 블로그'
 };
-/* 2026-12-19 캡틴 지시 — 본부 사무실 아래 7피클 역할 편성(호칭·담당) 무컨펌 즉시 반영
-   대장(선주) 미오스완 블로그 · 첫째(원준) 인스타 · 둘째(하윤) 설문조사, 빵꿀잼, 트렌드노트, K-Tea Stories
-   셋째(아빠) 캡틴오피스 · 넷째(마리아할머니) 체험단 · 다섯째(아버님) 티스토리, 크몽 · 여섯째(오빠투넘버) 슈까블로그 */
+/* 2026-12-23 캡틴 확정 「피클 7인 최종 업무 재편안」 — 본부 사무실 아래 7피클 역할 편성(호칭·담당) 반영
+   대장(선주) 진심스완 블로그, 개인 일정·본인인증 · 첫째(원준) 클립·인스타·스레드, 비-네이버 체험단(디너의여왕·택배의여왕·리뷰노트)
+   둘째(하윤) 트렌드노트, 공모전 · 셋째(아빠) 캡틴오피스·공용시트, 새벽 4시 채널 성장 공부, 비로그인 노출·기준 점검
+   넷째(마리아할머니) 네이버 간편로그인 체험단(포포몬·미블·서울오빠·네이버 쇼핑MY·체험단 브랜드커넥트)
+   다섯째(아버님) 티스토리, 크몽 전자책, 외계맘, K-Tea Stories, 자체 로그인 체험단(강남맛집·링블)
+   여섯째(오빠투넘버) 슈까 블로그, 네이버 브랜드 커넥트, 설문·퀴즈·선착순, 경품 레이더, 자체 로그인 체험단(레뷰·리뷰플레이스) */
 var SCENE_ROLE = {
-  '0': '미오스완 블로그', '1': '인스타', '2': '설문조사, 빵꿀잼, 트렌드노트, K-Tea Stories',
-  '3': '캡틴오피스', '4': '체험단', '5': '티스토리, 크몽, 외계맘', '6': '슈까블로그'
+  '0': '진심스완 블로그, 개인 일정·본인인증',
+  '1': '클립·인스타·스레드, 비-네이버 체험단(디너의여왕·택배의여왕·리뷰노트)',
+  '2': '트렌드노트, 공모전 (쿠팡 수익 확인 일시정지)',
+  '3': '캡틴오피스·공용시트, 새벽 4시 채널 성장 공부, 비로그인 노출·기준 점검',
+  '4': '네이버 간편로그인 체험단(포포몬·미블·서울오빠·네이버 쇼핑MY·체험단 브랜드커넥트)',
+  '5': '티스토리, 크몽 전자책, 외계맘, K-Tea Stories, 자체 로그인 체험단(강남맛집·링블)',
+  '6': '슈까 블로그, 네이버 브랜드 커넥트, 설문·퀴즈·선착순, 경품 레이더, 자체 로그인 체험단(레뷰·리뷰플레이스)'
 };
 var SCENE_CALL = { '0': '선주', '1': '원준', '2': '하윤', '3': '아빠', '4': '마리아할머니', '5': '아버님', '6': '오빠투넘버' };
 var SCENE_DONE_RE = /완료|반영|확인|등재|배포|정리/;
@@ -3050,7 +3070,7 @@ var SCENE_CHANNEL_OWNER = {
   '빵꿀잼_유튜브': ['2'], '빵꿀잼_인스타': ['2'], '빵꿀잼_스레드': ['2'],
   '트렌드노트_유튜브': ['2'], '트렌드노트_인스타': ['2'], '트렌드노트_스레드': ['2'],
   '슈까_블로그': ['6'], '슈까_티스토리': ['5'],
-  'K-막장_유튜브': ['2'],
+  'K-막장_유튜브': ['5'],
   '외계맘_유튜브': ['5'], '외계맘_인스타': ['5']
 };
 var SCENE_INFO = {};   /* pid → { st, why, at, next } */
@@ -4041,7 +4061,7 @@ function chStatRows(){
       main:{ v:num(kt.views), u:'회', label:'누적 조회', src:'공개' },
       delta:{ v:null, txt:'주간 집계 연동 전' },
       cells:[ {k:'영상', v:num(kt.videos), u:'편', today:1}, {k:'좋아요', v:num(kt.like), u:'개', today:1}, {k:'구독자', pend:1, txt:'미표시'} ],
-      foot:[ kt.top ? ('최근 ' + kt.top) : null, '담당 둘째 @no_2' ] },
+      foot:[ kt.top ? ('최근 ' + kt.top) : null, '담당 다섯째 @no_5' ] },
     { id:'oegye', name:'외계맘', dot:'#7fb6e0', sub:'외계맘의 비학군지 생존기 · @oegyemom · 유튜브·인스타',
       main:{ v:num(og.views), u:'회', label:'누적 조회', src:'공개' },
       delta:{ v:null, txt:'주간 집계 연동 전' },
@@ -4217,7 +4237,7 @@ function kmongShukkaHTML(){
 /* ---------- 🎬 K-막장 (K-Tea Stories) — 2026-12-19 캡틴 지시(첫째 전달 · 무컨펌 즉시 반영) ----------
    · 2026-12-19 10:12 KST 비로그인 실물 확인: https://www.youtube.com/@k_tea_stories · RSS 모두 HTTP 200
      · 채널명 'K-Tea Stories' · 핸들 @k_tea_stories · 채널 ID UCKCUyakf-mfI_I1hisPOarQ · Joined Dec 18, 2026
-     · 공개 영상 2편(About '2 videos') · 구독자 수 공개 페이지에 미표시 · 담당 둘째(@no_2)
+     · 공개 영상 2편(About '2 videos') · 구독자 수 공개 페이지에 미표시 · 담당 다섯째(@no_5) (2026-12-23 확정 재편으로 둘째 → 다섯째 이관)
    · EP01 v2(최신) https://www.youtube.com/shorts/EhWuqO8oYQ8 「My Mother-in-Law Sold My Dead Grandma's Ring — Then My Husband Stood Up #shorts」
      · 2026-12-19 10:04:54 KST 공개 발행(publishDate 2026-12-18T17:04:54-08:00 · RSS 2026-12-19T01:04:54Z) · 53.96초(YouTube 54초)
      · 비로그인 재생 OK(playabilityStatus OK · isPrivate false · isShortsEligible true)
@@ -4231,7 +4251,7 @@ function kmongShukkaHTML(){
    ========================================================= */
 var KTEAM = {
   name:'K-막장', en:'K-Tea Stories', handle:'@k_tea_stories', url:'https://www.youtube.com/@k_tea_stories',
-  cid:'UCKCUyakf-mfI_I1hisPOarQ', opened:'2026-12-18', owner:'둘째 @no_2', at:'2026-12-19 10:12',
+  cid:'UCKCUyakf-mfI_I1hisPOarQ', opened:'2026-12-18', owner:'다섯째 @no_5', at:'2026-12-19 10:12',
   topic:'미국(US) 타겟 K-막장 영어 스토리 쇼츠 · 네이트판 갈등 구조를 모티브로 영어 각색 · AI 웹툰 컷 + 영어 TTS + 영문 자막(40~55초) · 추후 8~10분 롱폼 병행 예정',
   routine:'정기 자동 루틴 등록 전(초기 단계) · EP01 v2(Then My Husband Stood Up) 공개 업로드 완료(10:04)',
   videos:[
@@ -4264,7 +4284,7 @@ function kteaCardHTML(){
     +   '<div class="ir"><span class="ik">최근 영상</span><span class="iv">' + vs.map(kteaVideoHTML).join('') + '</span></div>'
     +   '<div class="ir"><span class="ik">진행</span><span class="iv">' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
-    + '<p class="chs-hint">미국(US) 타겟 K-막장 영어 스토리 쇼츠 채널 · @k_tea_stories · 담당 둘째(@no_2)</p>'
+    + '<p class="chs-hint">미국(US) 타겟 K-막장 영어 스토리 쇼츠 채널 · @k_tea_stories · 담당 다섯째(@no_5)</p>'
     + '</div>';
 }
 
@@ -6859,7 +6879,7 @@ var tamAt = '';
 var tamBusy = false;
 /* 체험단 화면 상태 — 처음 열면 '선정·진행중'만, 조건 칩은 여러 개를 겹쳐 고를 수 있어요 (2026-12-03 캡틴 요청) */
 var tamView = { f:'go', q:'', chips:{ when:[], kind:[], area:[], plat:[], card:false }, sort:'due', fold:false };
-var TAM_SEED_AT = '2026-12-23 07:28';
+var TAM_SEED_AT = '2026-12-23 10:35';
 var TAM_SEED_RAW = [
   ["1", "취소완료", "포포몬", "오덕새 커피오마카세", "에스프레소 오마카세 5세트(2만 원 상당·1인)", "2026-12-03", "주중(월~금) 12:00~17:00", "010-7600-2654", "종로구 이화동 · 2인 동반 문의 중 · 2026-11-29 21:14 다섯째(@no_5) 요청으로 무페널티 선정 취소 요청 접수(리뷰 마감 ~12/03 이내 무페널티, 광고주 수락 시 즉시 취소 / 3일 미응답 시 12/02경 자동 취소 예정) · 2026-11-30 08시 기준 승인 대기 유지(광고주 응답 없음) · 2026-12-02 04:12 넷째(@no_4) 전달로 취소완료 전환 · 12/02 11:00 3일 무응답 자동취소 완료(페널티 0) · 12/02 여섯째(@no_6) 전수조사: 포포몬 취소 탭 목록에는 표시되지 않음(취소 6건 표시 / 8건 카운트) — 취소완료 상태는 유지", "https://popomon.com/next/campaign/348234", "https://m.place.naver.com/restaurant/1790521600/home", "", "", "", "", "", ""],
   ["2", "리뷰완료", "포포몬", "소보심 사가정", "2만 원 상당 소보로빵", "2026-12-07", "주말(토·일) 11:00~20:00(월 휴무)", "010-3024-8430 필수", "중랑구 면목동 · 11/29 방문 후 리뷰 링크 제출 완료(포포몬 '제출 1') → 광고주 리뷰 확정 대기 · 리뷰 마감 12/07 · 2026-12-20 12:08 @jinsim.swan 인스타 피드 게시 — 로그아웃 공개 실물 확인(계정 jinsim.swan · 게시 12:08:40 KST · 단일 이미지 피드 1080×1350 · 위치 태그 미등록(location null) · 캡션 685자(공백 제외 529자·26줄) · 대가관계 문구 첫머리 「본 게시물은 소보심 사가정에서 2만 원 상당의 소보로빵을 제공받아 작성했습니다.」 · 해시태그 7개 #소보심사가정 #사가정역빵집 #중랑구빵집 #서울빵맛집 #소보로빵 #빵지순례 #진심스완 · 좋아요 0·댓글 0 · 프로필 게시물 32개·팔로워 0) · 12/20 11:26 콘텐츠 작성 기준 점검: ① 영수증 미삽입 ✓ · ② 단점 없음 ✓ · ③ 매장 연락처 070-7718-8430 기재 — 네이버 플레이스 '전화번호 보기' 노출 휴대전화번호 010-9566-5080과 불일치(인허가 데이터 번호)", "https://popomon.com/next/campaign/350600", "https://m.place.naver.com/restaurant/2021878905/home", "✓", "https://blog.naver.com/mioswan_/224496205077", "https://naver.me/IgMlBGwd", "https://www.instagram.com/p/DhJ5w7vSsF7/", "https://www.instagram.com/reel/DgT36GANi1o/", "https://www.threads.com/@jinsim_swan/post/DgT4YInEnT5"],
