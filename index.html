@@ -4058,24 +4058,25 @@ function chIdxLatest(handle, name){
   return best;
 }
 function chIdxInt(v){ var m = String(v == null ? '' : v).replace(/,/g, '').match(/\d+/); return m ? m[0] : ''; }
+function chIdxNum(v){ var s = chIdxInt(v); return s ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''; }
 function chSnapSync(){
   var rows = (typeof BLOG_IDX !== 'undefined' && BLOG_IDX && BLOG_IDX.rows) || [];
   if(!rows.length) return;
   var r, d;
   r = chIdxLatest('mioswan_', '진심스완');
   if(r){
-    if(chIdxInt(r.nb)) CH_SNAP.swan.member = chIdxInt(r.nb);
-    if(chIdxInt(r.today)) CH_SNAP.swan.today = chIdxInt(r.today);
-    if(chIdxInt(r.total)) CH_SNAP.swan.total = chIdxInt(r.total);
+    if(chIdxNum(r.nb)) CH_SNAP.swan.member = chIdxNum(r.nb);
+    if(chIdxNum(r.today)) CH_SNAP.swan.today = chIdxNum(r.today);
+    if(chIdxNum(r.total)) CH_SNAP.swan.total = chIdxNum(r.total);
     d = chIdxDate(r.at); if(d) CH_SNAP.swan.at = d;
     var sm = String(r.pidx || '').match(/신규\s*(\d{2}\/\d{2})\s*\d{2}:\d{2}\s*'([^']+)'/);
     if(sm) CH_SNAP.swan.top = sm[1] + ' ' + sm[2];
   }
   r = chIdxLatest('carpe1717', '슈까');
   if(r){
-    if(chIdxInt(r.nb)) CH_SNAP.shukka.member = chIdxInt(r.nb);
-    if(chIdxInt(r.today)) CH_SNAP.shukka.today = chIdxInt(r.today);
-    if(chIdxInt(r.total)) CH_SNAP.shukka.total = chIdxInt(r.total);
+    if(chIdxNum(r.nb)) CH_SNAP.shukka.member = chIdxNum(r.nb);
+    if(chIdxNum(r.today)) CH_SNAP.shukka.today = chIdxNum(r.today);
+    if(chIdxNum(r.total)) CH_SNAP.shukka.total = chIdxNum(r.total);
     d = chIdxDate(r.at); if(d) CH_SNAP.shukka.at = d;
     var pm = String(r.range || '').match(/1페이지\s*(\d+)편/);
     if(pm) CH_SNAP.shukka.posts = pm[1];
@@ -4113,7 +4114,7 @@ function chSnapSync(){
   r = chIdxLatest('@oegyemom', '유튜브');
   if(r){
     var ov = String(r.pidx || '').match(/공개\s*영상\s*(\d+)개/); if(ov) CH_SNAP.oegye.videos = ov[1];
-    var ow = String(r.pidx || '').match(/조회수\s*([\d,]+)회/); if(ow) CH_SNAP.oegye.views = ow[1];
+    var ow = String(r.pidx || '').match(/조회수\s*([\d,]+)회/); if(ow) CH_SNAP.oegye.views = chIdxNum(ow[1]);
     d = chIdxDate(r.at); if(d) CH_SNAP.oegye.at = d;
   }
   r = chIdxLatest('@oegyemom', '인스타');
