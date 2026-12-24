@@ -1965,6 +1965,12 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .km-st{font-weight:900;color:#8a6a3f}
 #view-ch .kmk-bd{display:inline-block;font-style:normal;font-size:8.5px;font-weight:900;color:#2f7a55;background:#eaf5ee;border:1px solid #cde6d8;border-radius:999px;padding:0 5px;margin-left:2px;letter-spacing:-.1px}
 #view-ch .ts-gchip{display:inline-block;font-size:9px;font-weight:900;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:1px 7px;letter-spacing:-.2px}
+/* 2026-12-25 8회차 공부 선반영 — 인스타 해시태그·위치 태그 힌트 / 유튜브 자막 트랙 칩 / 티스토리 GSC 줄 */
+#view-ch .chg-note{margin:5px 0 0 2px;font-size:8.5px;font-weight:700;color:#b3a493;letter-spacing:-.15px;line-height:1.45}
+#view-ch .cap-gchip{font-weight:800}
+#view-ch .cap-at{font-size:8.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px}
+#view-ch .cap-hint{display:block;margin-top:3px;font-size:8.5px;font-weight:700;color:#b3a493;letter-spacing:-.15px;line-height:1.45}
+#view-ch .ts-gsc{font-weight:800}
 </style>
 
 <style id="draft1217-css">
@@ -3941,11 +3947,66 @@ function jooblyGateInfo(){
   var memo = r ? String(r.memo || '') : '';
   return /연령\s*제한/.test(memo) ? { date:String(r.date || ''), memo:memo } : null;
 }
-function chanWarnHTML(c){
-  if(!c || c.up !== '주블리_인스타') return '';
-  var gi = jooblyGateInfo();
-  if(!gi) return '';
-  return '<span class="chan-warn" title="비로그인 확인 시 인스타 `연령 제한 콘텐츠` 로그인 게이트(로그인 상태 정상 노출 · 삭제·재업로드 금지) · 최신 메모 ' + esc(gi.date) + '">점검 필요</span>';
+/* 2026-12-25 8회차 공부 선반영 — 인스타 해시태그 5개 초과 칩 · 위치 태그 없음 건수(채널 탭 최근 7일 행)
+   · `채널` 탭 행(메모)의 `해시태그 N개`를 파싱해 N>5면 인스타 칩 옆에 `태그 7/5` 칩 + 힌트
+   · 최근 7일(시트 최신 날짜 기준) 인스타 행 메모의 `위치 태그 없음`·`미등록`·`생략`·`location null` 건수
+   · UPLOAD.rows를 못 읽으면 자연스럽게 비표시 */
+function chTabRecentWindow(){
+  var rows = UPLOAD.rows || [], mx = '';
+  for(var i = 0; i < rows.length; i++){ if(rows[i].date && rows[i].date > mx) mx = rows[i].date; }
+  if(!mx) return null;
+  var dt = new Date(mx + 'T00:00:00Z'); dt.setUTCDate(dt.getUTCDate() - 6);
+  return { from: dt.toISOString().slice(0, 10), to: mx };
+}
+function chInstaTagInfo(key){
+  var rows = UPLOAD.rows || [], best = null;
+  for(var i = 0; i < rows.length; i++){
+    var x = rows[i];
+    if(x.key !== key) continue;
+    var m = String(x.memo || '').match(/해시태그\s*(\d+)\s*개/);
+    if(!m) continue;
+    if(!best || x.date >= best.date) best = { date:x.date, n:+m[1] };
+  }
+  return best;
+}
+function chInstaNoLocCount(keys){
+  var win = chTabRecentWindow();
+  if(!win) return 0;
+  var rows = UPLOAD.rows || [], n = 0;
+  for(var i = 0; i < rows.length; i++){
+    var x = rows[i];
+    if(!x.date || x.date < win.from || x.date > win.to) continue;
+    if(keys.indexOf(x.key) < 0 || x.key.indexOf('인스타') < 0) continue;
+    if(/위치\s*태그\s*(?:없음|미등록|생략)|location\s*null/i.test(String(x.memo || ''))) n++;
+  }
+  return n;
+}
+function chIsInstaChan(c){ return !!(c && /인스타/.test(String(c.label || ''))); }
+function channelGroupNotesHTML(g, list){
+  var insta = (list || []).filter(chIsInstaChan);
+  if(!insta.length) return '';
+  var over = false;
+  insta.forEach(function(c){ var ti = chInstaTagInfo(uploadKey(g, c)); if(ti && ti.n > 5) over = true; });
+  var noloc = chInstaNoLocCount(insta.map(function(c){ return uploadKey(g, c); }));
+  var out = '';
+  if(over) out += '<div class="chg-note">해시태그 ≤5 · 위치 태그 1개 · 캡션 첫 줄 검색어</div>';
+  if(noloc > 0) out += '<div class="chg-note">위치 태그 없음 ' + noloc + '건 · 릴스에 장소 자막·위치 태그 추가</div>';
+  return out;
+}
+function chanWarnHTML(g, c){
+  if(!c) return '';
+  var out = '';
+  if(c.up === '주블리_인스타'){
+    var gi = jooblyGateInfo();
+    if(gi) out += '<span class="chan-warn" title="비로그인 확인 시 인스타 `연령 제한 콘텐츠` 로그인 게이트(로그인 상태 정상 노출 · 삭제·재업로드 금지) · 최신 메모 ' + esc(gi.date) + '">점검 필요</span>';
+  }
+  if(chIsInstaChan(c) && g){
+    var ti = chInstaTagInfo(uploadKey(g, c));
+    if(ti && ti.n > 5){
+      out += '<span class="chan-warn chan-tag" title="인스타 해시태그 5개 제한(2025-12-18 공식) · 최신 메모 ' + esc(ti.date) + ' · 해시태그 ≤5 · 위치 태그 1개 · 캡션 첫 줄 검색어">태그 ' + ti.n + '/5</span>';
+    }
+  }
+  return out;
 }
 function channelGroupHTML(g){
     var track = !!UPLOAD_TRACKED[g.id];
@@ -3956,7 +4017,7 @@ function channelGroupHTML(g){
       var on = tr && uploadDone(key);
       var a = '<a class="chan' + (on ? ' done' : '') + '" href="' + c.url + '" target="_blank" rel="noopener noreferrer" title="' + esc(c.label) + '">'
         + '<i style="background:' + c.c + '"></i>' + esc(c.short) + '</a>';
-      var flag = chanWarnHTML(c);
+      var flag = chanWarnHTML(g, c);
       if(!tr) return a + flag;
       var tm = on ? uploadTimeLabel(key) : '';
       return '<span class="chan-col">'
@@ -3981,6 +4042,7 @@ function channelGroupHTML(g){
     return '<div class="chg ' + g.cls + '">'
       + '<div class="chg-h"><b>' + esc(g.name) + '</b><span>' + esc(g.handle) + '</span>' + badge + '</div>'
       + '<div class="chrow">' + chips + '</div>'
+      + channelGroupNotesHTML(g, list)
       + '</div>';
 }
 function renderChannels(){
@@ -4158,6 +4220,32 @@ function chTistoryGoogle(){
   if(w) out.when = w[1] + '/' + w[2] + ' ' + w[3];
   return out;
 }
+/* 2026-12-25 8회차 공부 선반영 — 유튜브 자막 트랙 상태 칩
+   · 채널지수 최신 행 글별지수(pidx) 메모에서 `자막 사용 불가` → none, `자막 초안` → draft, `자막 게시` → live
+   · 시트를 못 읽으면 카드 상수(fallback: KTEAM.cap·OEGYEMAM.cap) 사용 · 둘 다 없으면 표시 안 함 */
+function chCaptionInfo(handle, fallback){
+  var r = chIdxLatest(handle, '유튜브');
+  var memo = r ? String(r.pidx || '') : '';
+  var at = r ? chIdxDate(r.at) : '';
+  var st = '';
+  if(memo){
+    if(/자막\s*사용\s*불가|자막\s*없음|is_servable\s*[:=]\s*false/i.test(memo)) st = 'none';
+    else if(/자막[^·]{0,24}초안/.test(memo)) st = 'draft';
+    else if(/자막[^·]{0,24}게시/.test(memo)) st = 'live';
+    else if(/자막/.test(memo)) st = 'chk';
+  }
+  if(!st && fallback && fallback.st){ st = fallback.st; at = at || fallback.at || ''; }
+  if(!st) return null;
+  return { st:st, at:at, memo:memo, label:(st === 'none' ? '자막: 없음(확인 필요)' : (st === 'draft' ? '자막: 초안' : (st === 'live' ? '자막: 게시' : '자막: 확인 필요'))) };
+}
+function chCaptionRowHTML(info){
+  if(!info) return '';
+  var m = String(info.at || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+  var atLbl = m ? ((+m[1]) + '/' + (+m[2]) + ' 기준') : '';
+  return '<div class="ir"><span class="ik">자막 트랙</span><span class="iv"><b class="ts-gchip cap-gchip cap-' + chStatEsc(info.st) + '">' + chStatEsc(info.label) + '</b>'
+    + (atLbl ? ' <span class="cap-at">' + chStatEsc(atLbl) + '</span>' : '')
+    + '<span class="cap-hint">초안이면 게시 → CC 확인 → 타임코드 SRT</span></span></div>';
+}
 function chSnapDate(id){
   var v = (id && CH_SNAP[id] && CH_SNAP[id].at) || CH_SNAP.at || '';
   var mm = String(v).match(/^\d{4}-(\d{2})-(\d{2})$/);
@@ -4313,8 +4401,18 @@ var TISTORY_SHUKKA = {
   first:{ url:'https://carpe1717.tistory.com/4', at:'19:19',
     title:'2026년 에너지바우처 12월 31일 마감｜대상·세대별 금액·신청 방법 총정리',
     meta:'본문 4,987자(공백 제외 3,876자) · 표 2개 · 이미지 1장 · 공식 출처 링크 7개 · 태그 7개' },
-  routine:'매일 05:00 정기 발행 루틴 등록 완료(20편 달성 시 애드센스 신청)'
+  routine:'매일 05:00 정기 발행 루틴 등록 완료(20편 달성 시 애드센스 신청)',
+  /* 2026-12-25 8회차 공부 선반영 — GSC(Google Search Console) 상태 한 줄. 확인되면 아래 값만 바꾸면 됩니다.
+     gscStatus: '확인 전' | '발견됨-미색인' | '크롤링됨-미색인' | '색인됨', gscLastReq: 마지막 색인 요청일(YYYY-MM-DD · 기록 없으면 '') */
+  gscStatus:'확인 전', gscLastReq:'', gscTech:'robots·sitemap·canonical OK'
 };
+function tistoryGscHTML(t){
+  var st = t.gscStatus || '확인 전';
+  var tail = (st === '확인 전') ? '(발견됨/크롤링됨 구분)' : '';
+  var req = t.gscLastReq ? ('마지막 색인 요청 ' + t.gscLastReq) : '마지막 색인 요청 기록 없음';
+  return '<b class="ts-gchip ts-gsc">GSC: ' + chStatEsc(st + tail) + ' · ' + chStatEsc(req) + '</b>'
+    + '<span class="cap-hint">기술 정상(' + chStatEsc(t.gscTech || 'robots·sitemap·canonical OK') + ')</span>';
+}
 function tistoryShukkaHTML(){
   var t = TISTORY_SHUKKA, lt = t.latest, fs = t.first, gg = chTistoryGoogle();
   return '<div class="chd-sec ts-sec" data-ts="shukka">'
@@ -4327,6 +4425,7 @@ function tistoryShukkaHTML(){
     +   '<div class="ir"><span class="ik">최근 글</span><span class="iv"><a class="ts-link" href="' + lt.url + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(lt.title) + ' ↗</a> · ' + chStatEsc(lt.cat) + ' · ' + chStatEsc(lt.at) + ' 발행 · ' + chStatEsc(lt.meta) + '</span></div>'
     +   '<div class="ir"><span class="ik">첫 글</span><span class="iv"><a class="ts-link" href="' + fs.url + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(fs.title) + ' ↗</a> · ' + chStatEsc(fs.at) + ' 발행 · ' + chStatEsc(fs.meta) + '</span></div>'
     +   '<div class="ir"><span class="ik">검색 노출</span><span class="iv"><b class="ts-gchip">구글 웹 ' + chStatEsc(gg.web) + ' / 이미지 ' + chStatEsc(gg.img) + '건(크롤링 중)</b>' + (gg.when ? ' · ' + chStatEsc(gg.when) + ' 기준' : '') + (gg.web === '0' ? ' · 구글 웹은 아직 0건, 이미지 검색에만 걸려 크롤링 중인 상태' : '') + '</span></div>'
+    +   '<div class="ir"><span class="ik">GSC</span><span class="iv">' + tistoryGscHTML(t) + '</span></div>'
     +   '<div class="ir"><span class="ik">진행</span><span class="iv">세팅·' + chStatEsc(t.posts) + '편 공개 발행 완료 · 누적 ' + chStatEsc(t.posts) + '/' + chStatEsc(t.goal) + '편 · ' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
     + '<p class="chs-hint">네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개 채널 · 정부지원금·복지·학부모 혜택 총정리 · 구글 애드센스 수익화</p>'
@@ -4413,6 +4512,7 @@ var KTEAM = {
   cid:'UCKCUyakf-mfI_I1hisPOarQ', opened:'2026-12-18', owner:'다섯째 @no_5', at:'2026-12-24 08:27',
   topic:'미국(US) 타겟 K-막장 영어 스토리 쇼츠 · 네이트판 갈등 구조를 모티브로 영어 각색 · AI 웹툰 컷 + 영어 TTS + 영문 자막(40~55초) · 추후 8~10분 롱폼 병행 예정',
   routine:'정기 자동 루틴 등록 전(초기 단계) · 공개 6편(12/19~12/24) · 12/19 04:07 EP01 v1(bhI4miaLqmQ)은 비공개 전환 · 최신 12/24 08:18',
+  cap:{ st:'none', at:'2026-12-24' },   /* 채널지수 최신 메모 `자막 사용 불가`(12/24 09:55) — BLOG_IDX를 못 읽을 때 폴백 */
   videos:[
     { date:'12/24', at:'2026-12-24 08:18', len:'51.46초', views:'1', listViews:'1', likes:'0',
       title:'My Mother-in-Law Stole My Recipe — So I Set Her Up #shorts',
@@ -4452,6 +4552,7 @@ function kteaCardHTML(){
     +   '<div class="ir"><span class="ik">주제</span><span class="iv">' + chStatEsc(t.topic) + '</span></div>'
     +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + '</span></div>'
     +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 영상 ' + chStatEsc(k.videos || '—') + '편(' + chStatEsc(brief) + ') · 누적 조회 ' + chStatEsc(k.views || '—') + '회(영상 페이지 합 · 채널 목록 ' + chStatEsc(lv) + '회) · 좋아요 ' + chStatEsc(k.like || '—') + ' · 구독자 ' + chStatEsc(k.sub || '—') + '명 · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
+    +   chCaptionRowHTML(chCaptionInfo('@k_tea_stories', t.cap))
     +   '<div class="ir"><span class="ik">최근 영상</span><span class="iv">' + vs.map(kteaVideoHTML).join('') + '</span></div>'
     +   '<div class="ir"><span class="ik">진행</span><span class="iv">' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
@@ -4479,6 +4580,7 @@ function kteaCardHTML(){
    · 담당 다섯째(@no_5) */
 var OEGYEMAM = {
   name:'외계맘의 비학군지 생존기', at:'2026-12-21 17:20', owner:'다섯째 @no_5',
+  cap:{ st:'none', at:'2026-12-24' },   /* 채널지수 최신 메모 `자막 사용 불가`(12/24 09:55) — BLOG_IDX를 못 읽을 때 폴백 */
   yt:{ url:'https://www.youtube.com/@oegyemom', cid:'UCyPQa1QkZLTxq1ZihK5GlWw', opened:'2026-12-20 23:33',
        old:'@oegyemam_study' },
   ig:{ url:'https://www.instagram.com/oegyemom/', handle:'@oegyemom', posts:'0', followers:'0', following:'0',
@@ -4511,6 +4613,7 @@ function oegyeCardHTML(){
     +   '<div class="ir"><span class="ik">소개</span><span class="iv">' + chStatEsc(t.topic) + '</span></div>'
     +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + '</span></div>'
     +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">유튜브 공개 · 채널 공개 영상 ' + chStatEsc(k.videos || '—') + '편(v2 공개 후 v1 비공개 전환) · 최신 영상 조회 ' + chStatEsc(k.views || '—') + '회(채널 목록 ' + chStatEsc((vs[0] || {}).listViews || '—') + '회) · 구독자 수 공개 페이지에 미표시 · 인스타 공개 · 게시물 ' + chStatEsc(ig.posts || '0') + ' · 팔로워 ' + chStatEsc(ig.followers || '0') + ' · 팔로잉 ' + chStatEsc(ig.following || '0') + ' · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
+    +   chCaptionRowHTML(chCaptionInfo('@oegyemom', t.cap))
     +   '<div class="ir"><span class="ik">최근 영상</span><span class="iv">' + vs.map(oegyeVideoHTML).join('') + '</span></div>'
     +   '<div class="ir"><span class="ik">인스타 소개</span><span class="iv">' + chStatEsc(ig.bio || '—') + '</span></div>'
     +   '<div class="ir"><span class="ik">스레드</span><span class="iv">' + chStatEsc(t.threads) + '</span></div>'
@@ -4987,7 +5090,7 @@ function chSegGo(seg){
    · 쓰기: 이 기기 저장 주소(writeUrl('notice')) 웹앱 ?channel=1
    · 날짜가 오늘(KST)이 아니면 자동으로 미체크
    ========================================================= */
-var UPLOAD = { gid:'', busy:false, map:{}, at:null, ok:false, pend:{}, stamp:{}, timer:null, seq:0 };
+var UPLOAD = { gid:'', busy:false, map:{}, rows:[], at:null, ok:false, pend:{}, stamp:{}, timer:null, seq:0 };
 var UPLOAD_TRACKED = { swan:1, bbang:1, note:1, shukka:1, ktea:1, oegye:1 };
 
 function kstDate(d){
@@ -5095,12 +5198,13 @@ function uploadRead(){
   UPLOAD.busy = true;
   gvizLoad(UPLOAD.gid, '날짜', function(rows){
     UPLOAD.busy = false;
-    var map = {};
+    var map = {}, all = [];
     (rows || []).forEach(function(r){
       var k = uploadNormKey(r[1]);
       var d = String(r[0] || '').slice(0, 10);
       if(!k) return;
       var at = String(r[3] || '').trim();
+      all.push({ date:d, key:k, status:String(r[2] || ''), at:at, memo:String(r[4] || '') });
       var cur = map[k];
       /* 같은 날짜에 여러 번 올렸으면 '그날 마지막 업로드'를 남깁니다.
          (예전에는 먼저 나온 행이 남아 그날 첫 업로드 시각이 보였습니다 — 2026-12-11 수정) */
@@ -5110,6 +5214,7 @@ function uploadRead(){
       }
     });
     UPLOAD.map = map;
+    UPLOAD.rows = all;
     /* 시트에 완료 시각이 들어오면 화면이 먼저 잡아 둠 시각은 버립니다 */
     Object.keys(UPLOAD.stamp).forEach(function(k){
       var r2 = map[k];
