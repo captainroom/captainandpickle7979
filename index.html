@@ -1971,6 +1971,19 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .cap-at{font-size:8.5px;font-weight:700;color:var(--sub);letter-spacing:-.2px}
 #view-ch .cap-hint{display:block;margin-top:3px;font-size:8.5px;font-weight:700;color:#b3a493;letter-spacing:-.15px;line-height:1.45}
 #view-ch .ts-gsc{font-weight:800}
+/* 2026-12-26 9회차 공부 선반영 — 2블로그 동시 게시 칩 / 티스토리 내부링크·시즌 D-day / 쇼츠 지표 입력칸 */
+#view-ch .chg-dup{margin:5px 0 0 2px;line-height:1.45}
+#view-ch .dup-chip{display:inline-block;font-size:8.5px;font-weight:800;color:#7d7468;background:#f3f0ea;border:1px solid #e3ddd3;border-radius:999px;padding:1px 7px;letter-spacing:-.2px;white-space:nowrap}
+#view-ch .dup-hint{font-size:8.5px;font-weight:700;color:#b3a493;letter-spacing:-.15px}
+#view-ch .ts-linkchip{font-weight:800}
+#view-ch .ts-ddays{display:flex;flex-wrap:wrap;gap:3px}
+#view-ch .ts-dday{display:inline-block;font-size:9px;font-weight:800;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:1px 7px;letter-spacing:-.2px;white-space:nowrap}
+#view-ch .ts-dday b{font-weight:900;color:#7a5a38;margin-right:3px}
+#view-ch .wt-wrap{display:flex;flex-wrap:wrap;gap:5px}
+#view-ch .wt-f{display:inline-flex;align-items:center;gap:3px;flex:1 1 118px;min-width:0;font-size:8.5px;font-weight:800;color:#96795a;letter-spacing:-.2px;white-space:nowrap}
+#view-ch .wt-in{flex:1 1 auto;min-width:0;width:42px;height:24px;padding:0 5px;border:1px solid #e3ddd3;border-radius:6px;background:#fffdf9;font-size:11px;font-weight:800;color:var(--ink2);text-align:right;letter-spacing:-.2px}
+#view-ch .wt-in::placeholder{color:#c9bda9;font-weight:700}
+#view-ch .wt-u{font-size:8.5px;font-weight:800;color:#96795a}
 </style>
 
 <style id="draft1217-css">
@@ -3958,6 +3971,10 @@ function chTabRecentWindow(){
   var dt = new Date(mx + 'T00:00:00Z'); dt.setUTCDate(dt.getUTCDate() - 6);
   return { from: dt.toISOString().slice(0, 10), to: mx };
 }
+/* 2026-12-26 9회차 공부 선반영 — 인스타 `태그 N/5` 파싱 확장
+   · 채널 탭 메모(`해시태그 N개`)에 더해 채널지수(BLOG_IDX.rows) 인스타 최신 행의
+     글별지수(pidx) + 비고(14번째 열 note)의 `해시태그 N개`도 봅니다(트렌드노트 인스타 `해시태그 10개` → 태그 10/5) */
+var CH_INSTA_HANDLE = { '진심스완_인스타':'@jinsim.swan', '빵꿀잼_인스타':'@bbang_gguljaem', '트렌드노트_인스타':'@trend_note_kr_', '주블리_인스타':'@joobly_kim', '외계맘_인스타':'@oegyemom' };
 function chInstaTagInfo(key){
   var rows = UPLOAD.rows || [], best = null;
   for(var i = 0; i < rows.length; i++){
@@ -3965,9 +3982,69 @@ function chInstaTagInfo(key){
     if(x.key !== key) continue;
     var m = String(x.memo || '').match(/해시태그\s*(\d+)\s*개/);
     if(!m) continue;
-    if(!best || x.date >= best.date) best = { date:x.date, n:+m[1] };
+    if(!best || x.date >= best.date) best = { date:x.date, n:+m[1], src:'채널' };
+  }
+  var hd = CH_INSTA_HANDLE[key];
+  if(hd && typeof BLOG_IDX !== 'undefined' && BLOG_IDX && BLOG_IDX.rows){
+    var br = chIdxLatest(hd, '인스타');
+    if(br){
+      var bm = (String(br.pidx || '') + ' ' + String(br.note || '')).match(/해시태그\s*(\d+)\s*개/);
+      var bd = chIdxDate(br.at);
+      if(bm && bd && (!best || bd >= best.date)) best = { date:bd, n:+bm[1], src:'채널지수' };
+    }
   }
   return best;
+}
+/* 2026-12-26 9회차 공부 선반영 — 같은 업체 2블로그 동시 게시(유사문서) 경고
+   · `채널` 탭 최근 14일(시트 최신 날짜 기준) 진심스완_블로그 ↔ 슈까_블로그 행을 대조
+   · 메모의 `· 업체명(` 이름을 공백·기호를 뺀 키(3자 이상)로 만들어 상대 블로그 메모 전체에 있으면 1건
+   · 0건이면 표시하지 않음 · UPLOAD.rows를 못 읽으면 비표시 */
+function chTabWindow(days){
+  var rows = UPLOAD.rows || [], mx = '';
+  for(var i = 0; i < rows.length; i++){ if(rows[i].date && rows[i].date > mx) mx = rows[i].date; }
+  if(!mx) return null;
+  var dt = new Date(mx + 'T00:00:00Z'); dt.setUTCDate(dt.getUTCDate() - ((days || 14) - 1));
+  return { from: dt.toISOString().slice(0, 10), to: mx };
+}
+function chNameNorm(s){ return String(s || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); }
+function chBlogCompanyName(memo){
+  var m = String(memo || '').match(/·\s*([^·()<>「」]{2,30}?)\s*\(/);
+  return m ? m[1].trim() : '';
+}
+function chCrossBlogDupInfo(){
+  var win = chTabWindow(14), rows = UPLOAD.rows || [];
+  if(!win) return { n:0, hits:[], from:'', to:'' };
+  var sw = [], sk = [];
+  for(var i = 0; i < rows.length; i++){
+    var x = rows[i];
+    if(!x.date || x.date < win.from || x.date > win.to) continue;
+    if(x.key === '진심스완_블로그') sw.push(x);
+    else if(x.key === '슈까_블로그') sk.push(x);
+  }
+  if(!sw.length || !sk.length) return { n:0, hits:[], from:win.from, to:win.to };
+  var skText = chNameNorm(sk.map(function(x){ return x.memo; }).join(' '));
+  var swText = chNameNorm(sw.map(function(x){ return x.memo; }).join(' '));
+  var seen = {}, hits = [];
+  function pick(list, otherText){
+    list.forEach(function(x){
+      var nm = chBlogCompanyName(x.memo), k = chNameNorm(nm);
+      if(k.length < 3 || seen[k]) return;
+      if(otherText.indexOf(k) >= 0){ seen[k] = 1; hits.push({ name:nm, date:x.date }); }
+    });
+  }
+  pick(sw, skText);
+  pick(sk, swText);
+  return { n:hits.length, hits:hits, from:win.from, to:win.to };
+}
+function chCrossBlogDupHTML(g){
+  if(!g || (g.id !== 'swan' && g.id !== 'shukka')) return '';
+  var d = chCrossBlogDupInfo();
+  if(!d.n) return '';
+  var tip = '최근 14일(' + d.from + '~' + d.to + ') 진심스완_블로그·슈까_블로그 같은 업체: '
+    + d.hits.map(function(h){ return h.name + '(' + h.date.slice(5).replace('-', '/') + ')'; }).join(', ')
+    + ' · 유사문서 방지: 체험단은 슈까, 진심스완은 다른 각도·내돈내산 권장';
+  return '<div class="chg-dup"><span class="dup-chip" title="' + esc(tip) + '">동시 게시 ' + d.n + '건</span>'
+    + '<span class="dup-hint"> 유사문서 방지: 체험단은 슈까, 진심스완은 다른 각도·내돈내산 권장</span></div>';
 }
 function chInstaNoLocCount(keys){
   var win = chTabRecentWindow();
@@ -3984,13 +4061,15 @@ function chInstaNoLocCount(keys){
 function chIsInstaChan(c){ return !!(c && /인스타/.test(String(c.label || ''))); }
 function channelGroupNotesHTML(g, list){
   var insta = (list || []).filter(chIsInstaChan);
-  if(!insta.length) return '';
-  var over = false;
-  insta.forEach(function(c){ var ti = chInstaTagInfo(uploadKey(g, c)); if(ti && ti.n > 5) over = true; });
-  var noloc = chInstaNoLocCount(insta.map(function(c){ return uploadKey(g, c); }));
   var out = '';
-  if(over) out += '<div class="chg-note">해시태그 ≤5 · 위치 태그 1개 · 캡션 첫 줄 검색어</div>';
-  if(noloc > 0) out += '<div class="chg-note">위치 태그 없음 ' + noloc + '건 · 릴스에 장소 자막·위치 태그 추가</div>';
+  if(insta.length){
+    var over = false;
+    insta.forEach(function(c){ var ti = chInstaTagInfo(uploadKey(g, c)); if(ti && ti.n > 5) over = true; });
+    var noloc = chInstaNoLocCount(insta.map(function(c){ return uploadKey(g, c); }));
+    if(over) out += '<div class="chg-note">해시태그 ≤5 · 위치 태그 1개 · 캡션 첫 줄 검색어</div>';
+    if(noloc > 0) out += '<div class="chg-note">위치 태그 없음 ' + noloc + '건 · 릴스에 장소 자막·위치 태그 추가</div>';
+  }
+  out += chCrossBlogDupHTML(g);
   return out;
 }
 function chanWarnHTML(g, c){
@@ -4418,6 +4497,110 @@ function tistoryGscHTML(t){
   return '<b class="ts-gchip ts-gsc">GSC: ' + chStatEsc(st + tail) + ' · ' + chStatEsc(req) + '</b>'
     + '<span class="cap-hint">기술 정상(' + chStatEsc(t.gscTech || 'robots·sitemap·canonical OK') + ')</span>';
 }
+/* 2026-12-26 9회차 공부 선반영 — 슈까 티스토리 내부링크 현황(연결 없는 글 N편)
+   · 원본: `채널` 탭 슈까_티스토리 행(주소 /N)의 메모 — `내부링크 /10 2회·/9 2회·/6 2회`, `역방향 /K 링크 확인`
+   · 역방향 /K = 오래된 글 /K가 이 글로 돌아가는 링크를 새로 받았다는 뜻 → /K의 보내는 링크에 이 글을 더함
+   · 보내는 내부링크(+역방향으로 받은 링크)가 하나도 없는 글을 `연결 없는 글`로 셈 · 파싱 불가 시 /4·/5 기준(2편) 폴백 */
+function chTsLinkInfo(){
+  var rows = UPLOAD.rows || [], byPost = {}, i, x;
+  for(i = 0; i < rows.length; i++){
+    x = rows[i];
+    if(x.key !== '슈까_티스토리') continue;
+    var pm = String(x.memo || '').match(/carpe1717\.tistory\.com\/(\d+)/);
+    if(!pm) continue;
+    var no = +pm[1];
+    if(!byPost[no] || x.date >= byPost[no].date) byPost[no] = { date:x.date, memo:String(x.memo || '') };
+  }
+  var nos = Object.keys(byPost).map(Number).sort(function(a, b){ return a - b; });
+  if(!nos.length) return null;
+  var outMap = {};
+  nos.forEach(function(n){ outMap[n] = {}; });
+  nos.forEach(function(n){
+    var memo = byPost[n].memo;
+    var om = memo.match(/내부링크\s+([^→]*)/);
+    if(om){
+      var re = /\/(\d+)\s*(\d+)?\s*회/g, mm;
+      while((mm = re.exec(om[1]))){
+        var t = +mm[1];
+        if(t !== n && byPost[t]) outMap[n][t] = 1;
+      }
+    }
+    var rm = memo.match(/\/(\d+)[^→\/]{0,40}?역방향\s*\/(\d+)\s*링크\s*확인/);
+    if(rm){
+      var src = +rm[1], dst = +rm[2];
+      if(src !== dst && byPost[src] && byPost[dst]) outMap[src][dst] = 1;
+    }
+  });
+  var dead = nos.filter(function(n){ return Object.keys(outMap[n]).length === 0; });
+  return { posts:nos, outMap:outMap, dead:dead, at:byPost[nos[nos.length - 1]].date };
+}
+function tistoryLinkHTML(){
+  var info = chTsLinkInfo();
+  var dead, at = '', fallback = false;
+  if(info && info.posts.length){ dead = info.dead; at = info.at; }
+  else { dead = [4, 5]; fallback = true; }
+  var list = dead.length ? dead.map(function(x){ return '/' + x; }).join(', ') : '없음';
+  var tip = '채널 탭 슈까_티스토리 메모의 내부링크 파싱' + (fallback ? '(시트 확인 전 기본값)' : '') + ' · 내부링크 없는 글: ' + list;
+  return '<b class="ts-gchip ts-linkchip" title="' + chStatEsc(tip) + '">연결 없는 글 ' + dead.length + '편</b>'
+    + (at ? ' <span class="cap-at">' + chStatEsc(at.slice(5).replace('-', '/')) + ' 기준</span>' : '')
+    + '<span class="cap-hint">' + (dead.length ? ('내부링크 없음 ' + chStatEsc(list) + ' · ') : '') + '허브 글로 /6~/11 묶기·/4,/5 상향 링크 권장</span>';
+}
+/* 2026-12-26 9회차 공부 선반영 — 슈까 티스토리 시즌 D-day 1줄(KST 오늘 기준 자동 계산 · 지난 날짜 자동 숨김)
+   · 날짜·문구는 9회차 공부(2026-12-26 확인) 기준 · 새 시즌 일정은 아래 배열에 한 줄만 추가하면 됩니다 */
+var TS_SEASONS = [
+  { date:'2027-01-01', label:'최저임금 10,700원', note:'월 2,236,300원(고용노동부 고시) · 국민연금 보험료율 9.5→10%' },
+  { date:'2027-01-07', label:'국가장학금 1차 신청 마감', note:'1/7 18:00 · 서류·가구원 동의 1/14 18:00' },
+  { date:'2027-01-21', label:'신청주의 개선 6법 시행', note:'첫만남이용권 자동 지급 등' }
+];
+function tsDdays(){
+  var t0 = Date.parse(kstDate() + 'T00:00:00Z'), out = [];
+  (TS_SEASONS || []).forEach(function(s){
+    var s0 = Date.parse(String(s.date || '') + 'T00:00:00Z');
+    if(isNaN(s0)) return;
+    var d = Math.round((s0 - t0) / 86400000);
+    if(d < 0) return;   /* 지난 일정은 자동 숨김 */
+    out.push({ date:s.date, label:s.label, note:s.note || '', d:d });
+  });
+  out.sort(function(a, b){ return a.d - b.d; });
+  return out;
+}
+function tistorySeasonHTML(){
+  var list = tsDdays();
+  if(!list.length) return '<span class="cap-hint">예정된 시즌 일정 없음 · 시즌 글은 검색 급증 2~4주 전 발행</span>';
+  var chips = list.map(function(x){
+    var md = (+x.date.slice(5, 7)) + '/' + (+x.date.slice(8, 10));
+    var dd = (x.d === 0 ? 'D-DAY' : ('D-' + x.d));
+    return '<b class="ts-dday" title="' + chStatEsc(x.date + (x.note ? ' · ' + x.note : '')) + '"><b>' + dd + '</b>' + chStatEsc(x.label + '(' + md + ')') + '</b>';
+  }).join('');
+  return '<span class="ts-ddays">' + chips + '</span><span class="cap-hint">시즌 글은 검색 급증 2~4주 전 발행 · 지난 일정은 자동 숨김</span>';
+}
+/* 2026-12-26 9회차 공부 선반영 — 쇼츠 카드 수동 입력(Stayed to watch % · 평균 시청 비율 %)
+   · YouTube Studio → 콘텐츠 → 쇼츠 지표 값을 옮겨 적는 두 칸 · 이 기기(localStorage)에만 저장 */
+var CH_WATCH_KEY = 'capOfficeShortsWatch_v1';
+function chWatchAll(){
+  try{ return JSON.parse(localStorage.getItem(CH_WATCH_KEY) || '{}') || {}; }catch(e){ return {}; }
+}
+function chWatchVal(id, k){
+  var all = chWatchAll(), o = all && all[id];
+  return o ? String(o[k] || '') : '';
+}
+function chWatchSave(id, k, v){
+  var all = chWatchAll();
+  if(!all[id]) all[id] = {};
+  all[id][k] = v;
+  try{ localStorage.setItem(CH_WATCH_KEY, JSON.stringify(all)); }catch(e){}
+}
+function chShortsWatchHTML(id){
+  function field(k, label){
+    return '<label class="wt-f"><span>' + label + '</span>'
+      + '<input class="wt-in" type="text" inputmode="decimal" autocomplete="off" data-watch-id="' + chStatEsc(id) + '" data-watch="' + k + '" value="' + chStatEsc(chWatchVal(id, k)) + '" placeholder="—" aria-label="' + chStatEsc(label) + ' %">'
+      + '<span class="wt-u">%</span></label>';
+  }
+  return '<div class="ir"><span class="ik">쇼츠 지표</span><span class="iv"><span class="wt-wrap">'
+    + field('stayed', 'Stayed to watch')
+    + field('avg', '평균 시청 비율')
+    + '</span><span class="cap-hint">YouTube Studio → 콘텐츠 → 쇼츠 지표를 옮겨 적기 · 이 기기에만 저장</span></span></div>';
+}
 function tistoryShukkaHTML(){
   var t = TISTORY_SHUKKA, lt = t.latest, fs = t.first, gg = chTistoryGoogle();
   return '<div class="chd-sec ts-sec" data-ts="shukka">'
@@ -4431,6 +4614,8 @@ function tistoryShukkaHTML(){
     +   '<div class="ir"><span class="ik">첫 글</span><span class="iv"><a class="ts-link" href="' + fs.url + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(fs.title) + ' ↗</a> · ' + chStatEsc(fs.at) + ' 발행 · ' + chStatEsc(fs.meta) + '</span></div>'
     +   '<div class="ir"><span class="ik">검색 노출</span><span class="iv"><b class="ts-gchip">구글 웹 ' + chStatEsc(gg.web) + ' / 이미지 ' + chStatEsc(gg.img) + '건(크롤링 중)</b>' + (gg.when ? ' · ' + chStatEsc(gg.when) + ' 기준' : '') + (gg.web === '0' ? ' · 구글 웹은 아직 0건, 이미지 검색에만 걸려 크롤링 중인 상태' : '') + '</span></div>'
     +   '<div class="ir"><span class="ik">GSC</span><span class="iv">' + tistoryGscHTML(t) + '</span></div>'
+    +   '<div class="ir"><span class="ik">내부링크</span><span class="iv">' + tistoryLinkHTML() + '</span></div>'
+    +   '<div class="ir"><span class="ik">시즌 D-day</span><span class="iv">' + tistorySeasonHTML() + '</span></div>'
     +   '<div class="ir"><span class="ik">진행</span><span class="iv">세팅·' + chStatEsc(t.posts) + '편 공개 발행 완료 · 누적 ' + chStatEsc(t.posts) + '/' + chStatEsc(t.goal) + '편 · ' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
     + '<p class="chs-hint">네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개 채널 · 정부지원금·복지·학부모 혜택 총정리 · 구글 애드센스 수익화</p>'
@@ -4563,6 +4748,7 @@ function kteaCardHTML(){
     +   '<div class="ir"><span class="ik">담당</span><span class="iv">' + chStatEsc(t.owner) + '</span></div>'
     +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 영상 ' + chStatEsc(k.videos || '—') + '편(' + chStatEsc(brief) + ') · 누적 조회 ' + chStatEsc(k.views || '—') + '회(영상 페이지 합 · 채널 목록 ' + chStatEsc(lv) + '회) · 좋아요 ' + chStatEsc(k.like || '—') + ' · 구독자 ' + chStatEsc(k.sub || '—') + '명 · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
     +   chCaptionRowHTML(chCaptionInfo('@k_tea_stories', t.cap))
+    +   chShortsWatchHTML('ktea')
     +   '<div class="ir"><span class="ik">최근 영상</span><span class="iv">' + vs.map(kteaVideoHTML).join('') + '</span></div>'
     +   '<div class="ir"><span class="ik">진행</span><span class="iv">' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
@@ -4742,7 +4928,7 @@ function biFromRow(r){
            verdict:String(r[3]||'').trim(), shown:String(r[4]||'').trim(), miss:String(r[5]||'').trim(),
            level:String(r[6]||'').trim(), nb:String(r[7]||'').trim(), today:String(r[8]||'').trim(),
            avg:String(r[9]||'').trim(), total:String(r[10]||'').trim(), range:String(r[11]||'').trim(),
-           pidx:String(r[12]||'').trim() };
+           pidx:String(r[12]||'').trim(), note:String(r[13]||'').trim() };
 }
 function biList(handles){
   var want = (handles && handles.length) ? handles : ['mioswan_','carpe1717'];
@@ -5051,6 +5237,8 @@ function loadBlogIdx(force){
 }
 
 function renderChDetail(){
+  /* 쇼츠 지표 입력칸에 커서가 있으면 45초 갱신이 칸을 다시 그리지 않게 잠시 멈춤 */
+  if(document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-watch')) return;
   var rows = chStatRows();
   CHANNEL_GROUPS.forEach(function(g){
     var el = document.getElementById('chDetail-' + g.id);
@@ -5071,7 +5259,9 @@ function renderChDetail(){
       + (g.id === 'ktea' ? kteaCardHTML()
         : (g.id === 'oegye' ? oegyeCardHTML()
           : ('<div class="chd-sec"><div class="chs-h"><b>ℹ️ 채널 정보</b></div>'
-            + '<div class="card chd-info">' + info + '</div></div>')));
+            + '<div class="card chd-info">' + info
+            + ((g.id === 'note' || g.id === 'bbang') ? chShortsWatchHTML(g.id) : '')
+            + '</div></div>')));
   });
 }
 function chSegGo(seg){
@@ -6837,6 +7027,15 @@ document.addEventListener('input', function(ev){
     if(msw) msw.classList.toggle('hasq', !!MAPF.q.trim());
     clearTimeout(MAPF.qt);
     MAPF.qt = setTimeout(function(){ if(MAPF.on) geoDraw(); }, 160);
+  }
+  /* 쇼츠 지표 수동 입력칸(Stayed to watch % · 평균 시청 비율 %) — 이 기기에 저장 (2026-12-26 9회차) */
+  if(ev.target.getAttribute && ev.target.getAttribute('data-watch')){
+    var wid = ev.target.getAttribute('data-watch-id') || '', wk = ev.target.getAttribute('data-watch') || '';
+    if(wid && wk){
+      var wv = String(ev.target.value || '').replace(/[^0-9.]/g, '').slice(0, 5);
+      if(wv !== ev.target.value) ev.target.value = wv;
+      chWatchSave(wid, wk, wv);
+    }
   }
 });
 /* 목록 검색 — 키보드의 검색(Enter) 키로도 바로 걸러 보고 키보드를 내립니다 (2026-12-09 캡틴 지시) */
