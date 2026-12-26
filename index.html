@@ -1979,6 +1979,10 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 #view-ch .ts-ddays{display:flex;flex-wrap:wrap;gap:3px}
 #view-ch .ts-dday{display:inline-block;font-size:9px;font-weight:800;color:#8a6a3f;background:#f7efe1;border:1px solid #efe3d1;border-radius:999px;padding:1px 7px;letter-spacing:-.2px;white-space:nowrap}
 #view-ch .ts-dday b{font-weight:900;color:#7a5a38;margin-right:3px}
+/* 2026-12-27 10회차 공부 반영 — 티스토리 키워드 1페이지 칩 · 크몽 승인 D-day 칩 */
+#view-ch .ts-kwchip{display:inline-block;font-size:9px;font-weight:900;color:#7d7468;background:#f3f0ea;border:1px solid #e3ddd3;border-radius:999px;padding:1px 7px;letter-spacing:-.2px;margin-top:3px}
+#view-ch .km-dday{display:inline-block;font-size:9px;font-weight:900;color:#7d7468;background:#f3f0ea;border:1px solid #e3ddd3;border-radius:999px;padding:1px 7px;letter-spacing:-.2px}
+#view-ch .bsc-kw{margin-top:3px}
 #view-ch .wt-wrap{display:flex;flex-wrap:wrap;gap:5px}
 #view-ch .wt-f{display:inline-flex;align-items:center;gap:3px;flex:1 1 118px;min-width:0;font-size:8.5px;font-weight:800;color:#96795a;letter-spacing:-.2px;white-space:nowrap}
 #view-ch .wt-in{flex:1 1 auto;min-width:0;width:42px;height:24px;padding:0 5px;border:1px solid #e3ddd3;border-radius:6px;background:#fffdf9;font-size:11px;font-weight:800;color:var(--ink2);text-align:right;letter-spacing:-.2px}
@@ -4059,6 +4063,52 @@ function chInstaNoLocCount(keys){
   return n;
 }
 function chIsInstaChan(c){ return !!(c && /인스타/.test(String(c.label || ''))); }
+/* 2026-12-27 10회차 공부 반영 — 같은 날 2편 업로드 `하루 2편` 회색 칩
+   · 대상: 유튜브 쇼츠 채널(빵꿀잼·트렌드노트·K-막장·외계맘) — 인스타 릴스 2건/일은 정기 루틴이라 제외
+   · 감지: ① `채널` 탭 최근 7일 같은 날짜·같은 유튜브 채널 행이 2건 이상
+           ② `채널지수` 글별지수의 `신규 2편 …` 문구(같은 날짜 2편)
+   · 힌트: 1일 1편 · 첫 시험군 분산 방지 */
+var CH_D2_YT_IDX = { bbang:'@bbang_gguljaem', note:'@trend_note_kr', ktea:'@k_tea_stories', oegye:'@oegyemom' };
+function chDay2Info(g){
+  if(!g || !CH_D2_YT_IDX[g.id]) return null;
+  var win = chTabWindow(7);
+  if(!win) return null;
+  var dates = {}, rows = UPLOAD.rows || [], i, x;
+  var key = g.name + '_유튜브';
+  var cnt = {};
+  for(i = 0; i < rows.length; i++){
+    x = rows[i];
+    if(x.key !== key || !x.date || x.date < win.from || x.date > win.to) continue;
+    cnt[x.date] = (cnt[x.date] || 0) + 1;
+  }
+  Object.keys(cnt).forEach(function(d){ if(cnt[d] >= 2) dates[d] = 1; });
+  var handle = CH_D2_YT_IDX[g.id];
+  var brows = (typeof BLOG_IDX !== 'undefined' && BLOG_IDX && BLOG_IDX.rows) || [];
+  for(i = 0; i < brows.length; i++){
+    var r = brows[i];
+    if(!r || r.handle !== handle || r.name !== '유튜브') continue;
+    var d = chIdxDate(r.at);
+    if(!d || d < win.from || d > win.to) continue;
+    var segs = String(r.pidx || '').split(/\s+·\s+/);
+    for(var j = 0; j < segs.length; j++){
+      if(!/신규\s*2편/.test(segs[j])) continue;
+      var dm = segs[j].match(/\d{2}\/\d{2}/g);
+      if(dm && dm.length && dm.every(function(v){ return v === dm[0]; })) dates[d] = 1;
+    }
+  }
+  var list = Object.keys(dates).sort();
+  return list.length ? { dates:list, from:win.from, to:win.to } : null;
+}
+function chDay2HTML(g){
+  var d = chDay2Info(g);
+  if(!d) return '';
+  var all = d.dates.map(function(x){ return x.slice(5).replace('-', '/'); });
+  var short = all.slice(-2).join('·');
+  var tip = '최근 7일(' + d.from.slice(5).replace('-', '/') + '~' + d.to.slice(5).replace('-', '/') + ') 같은 날 2편 업로드: '
+    + all.join(', ') + ' · 1일 1편 권장(쇼츠 첫 시험군 분산 방지)';
+  return '<div class="chg-dup"><span class="dup-chip" title="' + esc(tip) + '">하루 2편</span>'
+    + '<span class="dup-hint" title="' + esc(tip) + '"> 1일 1편 · 첫 시험군 분산 방지' + (short ? ' · ' + esc(short) + ' 유튜브' : '') + '</span></div>';
+}
 function channelGroupNotesHTML(g, list){
   var insta = (list || []).filter(chIsInstaChan);
   var out = '';
@@ -4070,6 +4120,7 @@ function channelGroupNotesHTML(g, list){
     if(noloc > 0) out += '<div class="chg-note">위치 태그 없음 ' + noloc + '건 · 릴스에 장소 자막·위치 태그 추가</div>';
   }
   out += chCrossBlogDupHTML(g);
+  out += chDay2HTML(g);
   return out;
 }
 function chanWarnHTML(g, c){
@@ -4288,17 +4339,26 @@ function chMissDays(handle){
   }
   return n > 1 ? (n - 1) : 1;
 }
-/* 슈까 티스토리 구글 노출 — 채널지수 최신 행 pidx의 `구글: site: N건` · `이미지 결과 ... M건` 파싱 */
+/* 슈까 티스토리 구글 노출 — 채널지수 최신 행 pidx 파싱
+   · 옛 형식: `구글: site: N건` · `이미지 결과 ... M건`
+   · 2026-12-26 새 형식: `구글✓ site: 9편(/4~/12)+홈·키워드 제목 1페이지 미노출(browser 확인) · 다음: site 6편(…) · 네이버: site /4·/5✓ …`
+   · 구글 구간만 잘라서 읽습니다 — `다음: site 6편`의 숫자를 구글로 잘못 읽지 않게 */
 function chTistoryGoogle(){
-  var out = { web:'0', img:'2', when:'' };
+  var out = { web:'0', img:'2', when:'', home:false, kwMiss:false, newFmt:false, ts:null };
   var r = chIdxLatest('carpe1717.tistory.com', '슈까_티스토리');
   if(!r) return out;
   var p = String(r.pidx || '');
-  var wm = p.match(/구글\s*:\s*site\s*:\s*(\d+)\s*건/); if(wm) out.web = wm[1];
-  var im = p.match(/이미지\s*결과\s*([^()]*)/);
+  var gseg = p, cut = p.search(/\s*·\s*(?=다음|네이버)/);
+  if(cut >= 0) gseg = p.slice(0, cut);
+  var wm = gseg.match(/site\s*[:：]?\s*(\d+)\s*(편|건)/);
+  if(wm){ out.web = wm[1]; out.newFmt = (wm[2] === '편'); }
+  if(/site\s*[:：]?\s*\d+\s*편[^·]{0,24}홈/.test(gseg)) out.home = true;
+  var im = gseg.match(/이미지\s*결과\s*([^()]*)/);
   if(im){ var im2 = im[1].match(/(\d+)\s*건/); if(im2) out.img = im2[1]; }
+  out.kwMiss = /키워드\s*제목\s*1페이지\s*미노출/.test(p);
   var w = String(r.at || '').match(/^\d{4}-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
   if(w) out.when = w[1] + '/' + w[2] + ' ' + w[3];
+  out.ts = (typeof bscTistoryFromRow === 'function') ? bscTistoryFromRow(r) : null;
   return out;
 }
 /* 2026-12-25 8회차 공부 선반영 — 유튜브 자막 트랙 상태 칩
@@ -4606,6 +4666,30 @@ function chShortsWatchHTML(id){
     + field('avg', '평균 시청 비율')
     + '</span><span class="cap-hint">YouTube Studio → 콘텐츠 → 쇼츠 지표를 옮겨 적기 · 이 기기에만 저장</span></span></div>';
 }
+/* 2026-12-27 10회차 공부 반영 — 티스토리 검색 노출 줄
+   · 새 형식(12/26 09:55~)이면 구글 site: 9편(+홈) ✓ · 다음 6/9 · 네이버 2/9 를 칩으로,
+     `키워드 제목 1페이지 미노출` 문구가 있으면 회색 칩 `색인 9/9 ✓ · 키워드 1페이지 0` 을 함께 붙입니다.
+   · 옛 형식이면 기존 문구(구글 웹 0 / 이미지 2건(크롤링 중)) 그대로 */
+function tistorySearchHTML(gg){
+  var ts = gg.ts || (typeof SEARCH_CHECK_TS !== 'undefined' ? SEARCH_CHECK_TS : null) || {};
+  var when = gg.when || ts.when || '';
+  var whenHtml = when ? '<span class="cap-at"> · ' + chStatEsc(when) + ' 기준</span>' : '';
+  if(gg.newFmt){
+    var map = {};
+    ((ts && ts.portals) || []).forEach(function(x){ map[x[0]] = x; });
+    var gx = map['구글'] || [null, gg.web, (ts && ts.posts) || gg.web];
+    var dx = map['다음'], nx = map['네이버'];
+    var out = '<b class="ts-gchip">구글 site: ' + chStatEsc(gg.web) + '편' + (gg.home ? '(+홈)' : '') + ' ' + (+gx[1] > 0 ? '✓' : '✗') + '</b>';
+    if(dx) out += ' <b class="ts-gchip">다음 ' + chStatEsc(dx[1]) + '/' + chStatEsc(dx[2]) + '</b>';
+    if(nx) out += ' <b class="ts-gchip">네이버 ' + chStatEsc(nx[1]) + '/' + chStatEsc(nx[2]) + '</b>';
+    out += whenHtml;
+    if(gg.kwMiss){
+      out += '<br><b class="ts-kwchip" title="구글 site: 색인은 되었지만 키워드 제목 검색은 1페이지에 없음">색인 ' + chStatEsc(gx[1]) + '/' + chStatEsc((ts && ts.posts) || gg.web) + ' ✓ · 키워드 1페이지 0</b>';
+    }
+    return out;
+  }
+  return '<b class="ts-gchip">구글 웹 ' + chStatEsc(gg.web) + ' / 이미지 ' + chStatEsc(gg.img) + '건(크롤링 중)</b>' + whenHtml + (gg.web === '0' ? ' · 구글 웹은 아직 0건, 이미지 검색에만 걸려 크롤링 중인 상태' : '');
+}
 function tistoryShukkaHTML(){
   var t = TISTORY_SHUKKA, lt = t.latest, fs = t.first, gg = chTistoryGoogle();
   return '<div class="chd-sec ts-sec" data-ts="shukka">'
@@ -4617,7 +4701,7 @@ function tistoryShukkaHTML(){
     +   '<div class="ir"><span class="ik">실측 상태</span><span class="iv">공개 · 전체 글 ' + chStatEsc(t.posts) + '편(' + chStatEsc(t.posts) + '편 발행 완료 · 목표 ' + chStatEsc(t.goal) + '편) · 방문자 ' + chStatEsc(t.visitors) + '명(오늘 ' + chStatEsc(t.today) + ') · 제목 「' + chStatEsc(t.title) + '」 · ' + chStatEsc(t.skin) + ' 스킨 · 카테고리 ' + chStatEsc(t.cats) + ' · 필수 페이지 ' + chStatEsc(t.pages) + '종(블로그 소개·개인정보처리방침·문의) · ' + chStatEsc(t.at) + ' 비로그인 실측</span></div>'
     +   '<div class="ir"><span class="ik">최근 글</span><span class="iv"><a class="ts-link" href="' + lt.url + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(lt.title) + ' ↗</a> · ' + chStatEsc(lt.cat) + ' · ' + chStatEsc(lt.at) + ' 발행 · ' + chStatEsc(lt.meta) + '</span></div>'
     +   '<div class="ir"><span class="ik">첫 글</span><span class="iv"><a class="ts-link" href="' + fs.url + '" target="_blank" rel="noopener noreferrer">' + chStatEsc(fs.title) + ' ↗</a> · ' + chStatEsc(fs.at) + ' 발행 · ' + chStatEsc(fs.meta) + '</span></div>'
-    +   '<div class="ir"><span class="ik">검색 노출</span><span class="iv"><b class="ts-gchip">구글 웹 ' + chStatEsc(gg.web) + ' / 이미지 ' + chStatEsc(gg.img) + '건(크롤링 중)</b>' + (gg.when ? ' · ' + chStatEsc(gg.when) + ' 기준' : '') + (gg.web === '0' ? ' · 구글 웹은 아직 0건, 이미지 검색에만 걸려 크롤링 중인 상태' : '') + '</span></div>'
+    +   '<div class="ir"><span class="ik">검색 노출</span><span class="iv">' + tistorySearchHTML(gg) + '</span></div>'
     +   '<div class="ir"><span class="ik">GSC</span><span class="iv">' + tistoryGscHTML(t) + '</span></div>'
     +   '<div class="ir"><span class="ik">내부링크</span><span class="iv">' + tistoryLinkHTML() + '</span></div>'
     +   '<div class="ir"><span class="ik">시즌 D-day</span><span class="iv">' + tistorySeasonHTML() + '</span></div>'
@@ -4661,6 +4745,33 @@ var KMONG_SHUKKA = {
     { no:'10호', id:'954346', badge:'판매중', title:'정부24 모바일 신분증 생활 민원 30선 백서 39쪽' }
   ]
 };
+/* 2026-12-27 10회차 공부 반영 — 크몽 승인 경과 D-day
+   · KMONG_SHUKKA.approvedAt('12/23 18:49') 기준 KST 날짜로 `승인 D+N · 루키 자격 D-M`
+   · 루키 광고 자격 = 승인 후 60일(2027-02-21 마감) · 지난 날짜면 루키 자격은 자동 숨김 · 날짜를 못 읽으면 줄을 숨김 */
+function chParseMD(s){
+  var m = String(s || '').match(/(?:(\d{4})[-\/.])?\s*(\d{1,2})\s*[\/\.]\s*(\d{1,2})/);
+  if(!m) return '';
+  var today = kstDate(), y = m[1] ? +m[1] : +today.slice(0, 4);
+  var iso = y + '-' + pad(+m[2]) + '-' + pad(+m[3]);
+  if(!m[1] && iso > today) iso = (y - 1) + '-' + pad(+m[2]) + '-' + pad(+m[3]);
+  return iso;
+}
+function kmongDdayInfo(){
+  var t = KMONG_SHUKKA || {}, ap = chParseMD(t.approvedAt);
+  if(!ap) return null;
+  var t0 = Date.parse(kstDate() + 'T00:00:00Z'), a0 = Date.parse(ap + 'T00:00:00Z');
+  if(isNaN(a0) || isNaN(t0)) return null;
+  var rk = new Date(a0 + 60 * 86400000).toISOString().slice(0, 10);
+  return { ap:ap, dn:Math.round((t0 - a0) / 86400000), rk:rk, rn:Math.round((Date.parse(rk + 'T00:00:00Z') - t0) / 86400000) };
+}
+function kmongDdayHTML(){
+  var d = kmongDdayInfo();
+  if(!d) return '';
+  var txt = '승인 D+' + d.dn + (d.rn >= 0 ? (' · 루키 자격 D-' + d.rn) : '');
+  var rk = d.rn >= 0 ? (' · 루키 마감 ' + d.rk.slice(5).replace('-', '/')) : '';
+  return '<b class="km-dday" title="승인일 ' + chStatEsc(d.ap) + ' · 루키 광고 자격 승인 후 60일' + rk + '">' + chStatEsc(txt) + '</b>'
+    + '<span class="cap-hint">문의 알림 ON · 5~10분 내 응답 · 진입가 20~30%↓ · 리뷰 5개 목표' + rk + '</span>';
+}
 function kmongBookHTML(b){
   var bd = b.badge || KMONG_SHUKKA.badge || KMONG_SHUKKA.status;
   return '<span class="kmk">'
@@ -4670,7 +4781,7 @@ function kmongBookHTML(b){
     + '</span>';
 }
 function kmongShukkaHTML(){
-  var t = KMONG_SHUKKA;
+  var t = KMONG_SHUKKA, kmdd = kmongDdayHTML();
   return '<div class="chd-sec km-sec" data-km="shukka">'
     + '<div class="chs-h"><b>🧁 슈까 크몽</b><span class="chs-badge">' + chStatEsc(t.at) + ' 실측</span></div>'
     + '<div class="card chd-info km-card">'
@@ -4679,6 +4790,7 @@ function kmongShukkaHTML(){
     +   '<div class="ir"><span class="ik">전자책</span><span class="iv"><b class="km-st">' + chStatEsc(t.status) + ' · 공개 ' + chStatEsc(t.count) + '종 노출</b> (승인 완료 확인: ' + chStatEsc(t.approvedAt) + ') · 1~10호 전자책 10권 · 6~10호 12/20 00:17~00:48 심사 제출</span></div>'
     +   '<div class="ir"><span class="ik">목록</span><span class="iv">' + (t.books || []).map(kmongBookHTML).join('') + '</span></div>'
     +   '<div class="ir"><span class="ik">공개 상태</span><span class="iv">공개 10종 노출 (승인 완료 확인: ' + chStatEsc(t.approvedAt) + ') · 프로필 비로그인 공개(서비스 10) · 총 작업 수 0개 · 만족도 0% · ' + chStatEsc(t.at) + ' 실측</span></div>'
+    +   (kmdd ? ('<div class="ir"><span class="ik">승인 경과</span><span class="iv">' + kmdd + '</span></div>') : '')
     + '</div>'
     + '<p class="chs-hint">크몽(kmong.com/@슈까) 프로필 비로그인 공개 · 전자책 10권 공개 10종 노출 · 루키 광고 가능(승인 후 60일 이내 · 서비스당 1회 · 49,000원/2주, 캡틴 결제 승인 필요) · 담당 다섯째(@no_5)</p>'
     + '</div>';
@@ -4836,6 +4948,27 @@ var CH_DETAIL_META = {
   ktea:  { emoji:'🎬', name:'K-막장',     sub:'K-Tea Stories · @k_tea_stories · 유튜브 쇼츠' },
   oegye: { emoji:'👽', name:'외계맘의 비학군지 생존기', sub:'@oegyemom · 유튜브·인스타(신규) · 다섯째 담당' }
 };
+/* 2026-12-27 10회차 공부 반영 — 진심스완 클립 한 줄(채널지수 최신 @jinsim_swan 클립 행 동적 파싱)
+   · 콘텐츠 105편 · 조회수 9~434회 · 신규 클립 '이도청담' → `클립 105편 · 조회 9~434회` */
+function chSwanClipInfo(){
+  var r = chIdxLatest('@jinsim_swan', '클립');
+  if(!r) return null;
+  var range = String(r.range || ''), pidx = String(r.pidx || '');
+  var cm = range.match(/콘텐츠\s*([\d,]+)/) || pidx.match(/콘텐츠\s*([\d,]+)/);
+  var vm = pidx.match(/조회수\s*([\d,]+)\s*~\s*([\d,]+)\s*회/);
+  var lm = pidx.match(/신규\s*클립\s*'([^']+)'/) || pidx.match(/최신\s*클립\s*'?([^\s'(]+)/);
+  return { count: cm ? cm[1] : '', lo: vm ? vm[1] : '', hi: vm ? vm[2] : '',
+           latest: lm ? lm[1] : '', at: chIdxDate(r.at) };
+}
+function chSwanClipLine(){
+  var c = chSwanClipInfo();
+  if(!c) return '';
+  var out = '클립' + (c.count ? (' ' + c.count + '편') : '');
+  if(c.lo && c.hi) out += ' · 조회 ' + c.lo + '~' + c.hi + '회';
+  if(c.latest) out += ' · 최신 ' + c.latest;
+  out += ' · @jinsim_swan' + (c.at ? ' (' + c.at.slice(5).replace('-', '/') + ' 실측)' : '');
+  return out;
+}
 function chDetailInfo(id){
   var P = WEEKLY_PANEL || {}, k = P.kpi || {};
   var blog = k.blog || {}, best = k.best || {}, sh = k.coupang || {};
@@ -4849,7 +4982,8 @@ function chDetailInfo(id){
       ['블로그', 'mioswan_ · blog.naver.com/mioswan_'],
       ['인스타', '@jinsim.swan (2026-12-05부터 새 계정 · 옛 @jinsim_swan 복구 불가)'],
       ['주블리 인스타', '@joobly_kim · 리뷰노트 고정 계정 · 체험단 릴스 제출용'],
-      ['클립·스레드', '@jinsim_swan'],
+      ['클립', (chSwanClipLine() || '@jinsim_swan')],
+      ['스레드', '@jinsim_swan'],
       ['주간 성과', '블로그 순방문 ' + (blog.v != null ? wkNum(blog.v) : '—') + '명'
         + (noteM ? ' · 조회 ' + noteM[1] + '회' : '')
         + (reelsM ? ' · 인스타 릴스 ' + reelsM[1] + '회' : '')
@@ -5017,11 +5151,13 @@ function bscTistoryRowHTML(handles){
     var num = (ok > 0 && tot) ? (ok + '/' + tot) : '0건';
     return chStatEsc(p[0]) + ' <b class="bsc-n">' + chStatEsc(num) + '</b> ' + bscMark(ok > 0);
   }).join('<span class="bsc-sep">·</span>');
+  var gx = (t.portals || []).filter(function(p){ return p[0] === '구글'; })[0];
+  var kw = (t.kwMiss && gx && gx[1] > 0) ? ('<div class="bsc-kw"><b class="ts-kwchip">색인 ' + chStatEsc(gx[1]) + '/' + chStatEsc(gx[2]) + ' ✓ · 키워드 1페이지 0</b></div>') : '';
   return '<div class="bidx-r bidx-r-ts" data-bi="carpe1717.tistory.com">'
     + '<div class="bidx-t"><span class="bidx-n"><i class="bidx-dot" style="background:#bfa9e3"></i><b>🧁 슈까 티스토리</b></span>'
     + '<span class="bidx-s">carpe1717.tistory.com · 티스토리</span></div>'
     + '<div class="bsc"><div class="bsc-sum"><span class="bsc-k">검색 노출</span><span class="bsc-sep">·</span>' + ps
-    + '<span class="bsc-when">(' + chStatEsc(t.when) + ' 기준 · 전체 ' + chStatEsc(t.posts || '2') + '편)</span></div></div>'
+    + '<span class="bsc-when">(' + chStatEsc(t.when) + ' 기준 · 전체 ' + chStatEsc(t.posts || '2') + '편)</span></div>' + kw + '</div>'
     + '</div>';
 }
 /* ---------- SEARCH_CHECK · SEARCH_CHECK_TS 자동 파싱 (2026-12-23) ---------- */
@@ -5135,15 +5271,15 @@ function bscTistoryFromRow(b){
   if(!g && !d) return null;
   function cnt(sg){
     if(!sg) return 0;
-    var k = sg.match(/site\s*[:：]\s*(\d+)\s*건/);
+    /* 12/26 새 형식 `구글✓ site: 9편` · `다음: site 6편`(site 뒤 콜론 없음)도 읽도록 `site` 뒤 콜론을 선택으로 */
+    var k = sg.match(/site\s*[:：]?\s*(\d+)\s*(?:건|편)/);
     if(k) return Math.min(posts, +k[1]);
-    var p = sg.match(/site\s*[:：]\s*(\d+)\s*편/);
-    if(p) return Math.min(posts, +p[1]);
     return /✓/.test(String(sg).replace(/[^✓✗]/g, '').charAt(0)) ? posts : 0;
   }
   var gCnt = cnt(g), dCnt = cnt(d);
   var nCnt = Math.max(0, Math.min(posts, shownN - gCnt - dCnt));
-  return { when:bscWhenLabel(b.at), posts:String(posts), portals:[['다음', dCnt, posts], ['구글', gCnt, posts], ['네이버', nCnt, posts]] };
+  return { when:bscWhenLabel(b.at), posts:String(posts), portals:[['다음', dCnt, posts], ['구글', gCnt, posts], ['네이버', nCnt, posts]],
+           kwMiss:/키워드\s*제목\s*1페이지\s*미노출/.test(pidx) };
 }
 function bscSync(){
   var live = BLOG_IDX.rows || [];
