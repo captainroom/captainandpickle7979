@@ -3923,15 +3923,16 @@ function renderCalendar(){
 var CHANNELS = [
   { g:'swan',  label:'진심스완 블로그', short:'블로그', url:'https://blog.naver.com/mioswan_',                c:'#8ed4b8' },
   { g:'swan',  label:'진심스완 클립',   short:'클립',   url:'https://clip.naver.com/@jinsim_swan',            c:'#7cc9f0' },
-  /* 진심스완 인스타는 2026-12-05부터 새 계정 @jinsim.swan (옛 @jinsim_swan 복구 불가). 클립·스레드는 기존 @jinsim_swan 유지 */
+  /* 진심스완 인스타는 2026-12-05부터 새 계정 @jinsim.swan (옛 @jinsim_swan 복구 불가). 클립·스레드는 기존 @jinsim_swan 유지
+     · 2026-12-29 12회차 공부 반영 — 스레드 3계정 휴지(진심스완 로그인 세션 `계정 잠금` · 빵꿀잼 로그인 벽 · 트렌드노트 최신 12/04) → nt:1(일일 업로드 분모 제외) */
   { g:'swan',  label:'진심스완 인스타', short:'인스타', url:'https://www.instagram.com/jinsim.swan/',          c:'#f6a99e' },
-  { g:'swan',  label:'진심스완 스레드', short:'스레드', url:'https://www.threads.com/@jinsim_swan',           c:'#c9bce9' },
+  { g:'swan',  label:'진심스완 스레드', short:'스레드', url:'https://www.threads.com/@jinsim_swan',           c:'#c9bce9', nt:1 },
   /* 2026-12-23 대장(@no_0) 비서 요청(캡틴 12/19 무컨펌 즉시 진행 지시) — 리뷰노트 고정 계정 @joobly_kim 인스타 카드 추가.
      시트 `채널` 탭의 `주블리_인스타` 행과 맞추도록 up:키를 쓰고, 매일 업로드 채널이 아니라 nt:1(일일 업로드 체크·분모 제외) */
   { g:'swan',  label:'주블리 인스타', short:'주블리', up:'주블리_인스타', url:'https://www.instagram.com/joobly_kim/', c:'#f6a99e', nt:1 },
   { g:'bbang', label:'빵꿀잼 유튜브',   short:'유튜브', url:'https://www.youtube.com/@bbang_gguljaem',        c:'#f4a3a3' },
   { g:'bbang', label:'빵꿀잼 인스타',   short:'인스타', url:'https://www.instagram.com/bbang_gguljaem/',      c:'#f6a99e' },
-  { g:'bbang', label:'빵꿀잼 스레드',   short:'스레드', url:'https://www.threads.com/@bbang_gguljaem',        c:'#c9bce9' },
+  { g:'bbang', label:'빵꿀잼 스레드',   short:'스레드', url:'https://www.threads.com/@bbang_gguljaem',        c:'#c9bce9', nt:1 },
   { g:'shukka', label:'슈까 블로그',   short:'블로그', url:'https://blog.naver.com/carpe1717',              c:'#bfa9e3' },
   /* 2026-12-18 캡틴 지시 — 새 티스토리 채널 '슈까'(다섯째 담당) 등록 */
   { g:'shukka', label:'슈까 티스토리', short:'티스토리', url:'https://carpe1717.tistory.com',              c:'#f0a35c' },
@@ -3939,7 +3940,7 @@ var CHANNELS = [
   { g:'shukka', label:'슈까 크몽',   short:'크몽',   url:'https://kmong.com/@슈까',                     c:'#f2c14e', nt:1 },
   { g:'note',  label:'트렌드노트 유튜브', short:'유튜브', url:'https://www.youtube.com/@trend_note_kr',       c:'#f4a3a3' },
   { g:'note',  label:'트렌드노트 인스타', short:'인스타', url:'https://www.instagram.com/trend_note_kr_/',    c:'#f6a99e' },
-  { g:'note',  label:'트렌드노트 스레드', short:'스레드', url:'https://www.threads.com/@trend_note_kr_',      c:'#c9bce9' },
+  { g:'note',  label:'트렌드노트 스레드', short:'스레드', url:'https://www.threads.com/@trend_note_kr_',      c:'#c9bce9', nt:1 },
   /* 2026-12-19 캡틴 지시 — 둘째 신규 유튜브 채널 'K-막장'(K-Tea Stories) 등록 */
   { g:'ktea', label:'K-막장 유튜브', short:'유튜브', url:'https://www.youtube.com/@k_tea_stories', c:'#d9a05b' },
   /* 2026-12-21 다섯째(@no_5) 비서 전달 · 무컨펌 즉시 반영 — '외계맘의 비학군지 생존기' 유튜브(핸들 @oegyemam_study→@oegyemom 변경) + 인스타(@oegyemom 신규 개설) 등록 */
@@ -4261,7 +4262,8 @@ function chChanMissItems(){
       seg = seg.split(/\s+·\s+/)[0];
       seg = seg.split(/·해시태그|·위치\s*태그|·\s*전\s*릴스|·\s*EP\d+\s+\d+회|·\s*\d+회\s*유지/)[0];
       var items = [], m2;
-      var rxA = /(\d{2}\/\d{2})\s*(?:(\d{2}:\d{2})\s*)?'[^']{0,80}'\(([0-9A-Za-z_-]{11})\)/g;
+      /* 2026-12-29 12회차 — 블로그 글번호 12자리(`224534198947`)·날짜 뒤 `:`(`12/28: 11:53`) 허용 */
+      var rxA = /(\d{2}\/\d{2})\s*:?\s*(?:(\d{2}:\d{2})\s*)?'[^']{0,80}'\(([0-9A-Za-z_-]{9,14})\)/g;
       while((m2 = rxA.exec(seg))) items.push({ md:m2[1], tm:m2[2] || '', id:m2[3] });
       var rxB = /(\d{2}\/\d{2})\s+(\d{2}:\d{2})\s+'[^']*'\s*\([^()]*?,\s*(\d{9,15})\)/g;
       while((m2 = rxB.exec(seg))) items.push({ md:m2[1], tm:m2[2], id:m2[3] });
@@ -4292,6 +4294,30 @@ function chChanMissHTML(g){
   return '<div class="chg-dup"><span class="dup-chip" title="' + esc(tip) + '">기록 누락 ' + list.length + '건</span>'
     + '<span class="dup-hint" title="' + esc(tip) + '"> 채널지수 신규 · 채널 탭 그날 행에 없음</span></div>';
 }
+/* 2026-12-29 12회차 공부 반영 — 스레드 3계정 상태 칩(진심스완 로그인 세션 `계정 잠금` · 빵꿀잼/트렌드노트 `휴지`)
+   · 진심스완 스레드(@jinsim_swan): 12/28 첫째 실측 — 공개 프로필은 정상 열람(최신 글 12/02)되나 로그인 세션만 `해킹 보호 계정 잠금`
+     → `계정 잠금` 칩 + 힌트(복구: 캡틴 폰에서 인증코드/이메일 → 로그인 기기 정리 → 2FA · 피클은 로그인 세션 재시도 금지)
+   · 빵꿀잼 스레드(비로그인 로그인 벽) · 트렌드노트 스레드(최신 12/04) → `휴지` 칩 · 스레드 3개는 nt:1로 일일 업로드 분모에서 제외
+   · `채널지수` 스레드 최신 행에 `계정 잠금`·`해킹 보호` 문구가 올라오면 자동으로 잠금으로 봅니다. */
+var CH_THREAD_STATE = {
+  '@jinsim_swan':    { lock:1, since:'12/02', at:'12/28', memo:'공개 프로필 정상(최신 글 12/02) · 로그인 세션만 해킹 보호 `계정 잠금`(12/28 첫째 확인) · 휴지 · 복구: 캡틴 폰에서 인증코드/이메일 → 로그인 기기 정리 → 2FA' },
+  '@bbang_gguljaem': { lock:0, since:'',      at:'',      memo:'공개 프로필 비로그인 로그인 벽 · 최신 확인 불가 · 휴지(일일 업로드 집계 제외)' },
+  '@trend_note_kr_': { lock:0, since:'12/04', at:'',      memo:'공개 프로필 정상 · 최신 스레드 12/04 · 휴지(일일 업로드 집계 제외)' }
+};
+function chThreadInfo(c){
+  var m = String((c && c.url) || '').match(/threads\.com\/@([^\/?#]+)/); if(!m) return null;
+  var h = '@' + m[1], st = CH_THREAD_STATE[h] || { lock:0, since:'', at:'', memo:'휴지(일일 업로드 집계 제외)' };
+  var r = chIdxLatest(h, '스레드');
+  var txt = r ? (String(r.pidx || '') + ' ' + String(r.note || '')) : '';
+  var locked = !!st.lock || /계정\s*잠금|해킹\s*보호/.test(txt);
+  return { handle:h, lock:locked, label:(locked ? '계정 잠금' : '휴지'), memo:st.memo, since:st.since, at:st.at };
+}
+function chThreadLockNoteHTML(list){
+  var lock = null;
+  (list || []).forEach(function(c){ var x = chThreadInfo(c); if(x && x.lock && !lock) lock = x; });
+  if(!lock) return '';
+  return '<div class="chg-note">스레드 ' + esc(lock.handle) + ' 계정 잠금 · 공개 프로필은 정상, 로그인 세션만 잠김(' + esc(lock.at || '12/28') + ') · 최신 글 ' + esc(lock.since || '12/02') + '(휴지) · 복구는 캡틴 폰에서 인증코드/이메일 → 로그인 기기 정리 → 2FA</div>';
+}
 function channelGroupNotesHTML(g, list){
   var insta = (list || []).filter(chIsInstaChan);
   var out = '';
@@ -4303,6 +4329,7 @@ function channelGroupNotesHTML(g, list){
     if(noloc > 0) out += '<div class="chg-note">위치 태그 없음 ' + noloc + '건 · 릴스에 장소 자막·위치 태그 추가</div>';
   }
   out += chChanMissHTML(g);
+  out += chThreadLockNoteHTML(list);
   out += chCrossBlogDupHTML(g);
   out += chDay2HTML(g);
   return out;
@@ -4310,6 +4337,8 @@ function channelGroupNotesHTML(g, list){
 function chanWarnHTML(g, c){
   if(!c) return '';
   var out = '';
+  var th = chThreadInfo(c);
+  if(th) out += '<span class="chan-warn' + (th.lock ? ' chan-lock' : '') + '" title="스레드 ' + esc(th.handle) + ' · ' + esc(th.memo) + '">' + th.label + '</span>';
   if(c.up === '주블리_인스타'){
     var gi = jooblyGateInfo();
     if(gi) out += '<span class="chan-warn" title="비로그인 확인 시 인스타 `연령 제한 콘텐츠` 로그인 게이트(로그인 상태 정상 노출 · 삭제·재업로드 금지) · 최신 메모 ' + esc(gi.date) + '">점검 필요</span>';
@@ -4440,6 +4469,10 @@ function chIdxLatest(handle, name){
 }
 function chIdxInt(v){ var m = String(v == null ? '' : v).replace(/,/g, '').match(/\d+/); return m ? m[0] : ''; }
 function chIdxNum(v){ var s = chIdxInt(v); return s ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''; }
+/* 2026-12-29 12회차 공부 반영 — `채널지수` 최신 행의 최신 글 문장 유연화
+   · `신규 1편 12/28 '제목'(id) Good`(시간 생략·쉼표·긴 제목) · `신규 2편 12/28: 11:53 '제목'(id) 2회` · `신규 없음(최신 12/27 21:45 '제목'…)` · `최신 12/19 04:46 '커피' 112회`
+   · [1]=날짜(MM/DD) [2]=제목 [3]=조회수(있을 때만) */
+var CH_TOP_RX = /(?:신규\s*(?:\d+\s*편)?\s*|최신\s*)(\d{2}\/\d{2})\s*:?\s*(?:\d{2}:\d{2})?\s*'([^']+)'(?:\s*\([^)]*\))?\s*(?:(\d+)회)?/;
 function chSnapSync(){
   var rows = (typeof BLOG_IDX !== 'undefined' && BLOG_IDX && BLOG_IDX.rows) || [];
   if(!rows.length) return;
@@ -4450,7 +4483,7 @@ function chSnapSync(){
     if(chIdxNum(r.today)) CH_SNAP.swan.today = chIdxNum(r.today);
     if(chIdxNum(r.total)) CH_SNAP.swan.total = chIdxNum(r.total);
     d = chIdxDate(r.at); if(d) CH_SNAP.swan.at = d;
-    var sm = String(r.pidx || '').match(/신규\s*(\d{2}\/\d{2})\s*\d{2}:\d{2}\s*'([^']+)'/);
+    var sm = String(r.pidx || '').match(CH_TOP_RX);
     if(sm) CH_SNAP.swan.top = sm[1] + ' ' + sm[2];
   }
   r = chIdxLatest('carpe1717', '슈까');
@@ -4461,21 +4494,21 @@ function chSnapSync(){
     d = chIdxDate(r.at); if(d) CH_SNAP.shukka.at = d;
     var pm = String(r.range || '').match(/1페이지\s*(\d+)편/);
     if(pm) CH_SNAP.shukka.posts = pm[1];
-    var tm = String(r.pidx || '').match(/신규\s*(\d{2}\/\d{2})\s*\d{2}:\d{2}\s*'([^']+)'/);
+    var tm = String(r.pidx || '').match(CH_TOP_RX);
     if(tm) CH_SNAP.shukka.top = tm[1] + ' ' + tm[2];
   }
   r = chIdxLatest('@bbang_gguljaem', '유튜브');
   if(r){
     var bv = String(r.pidx || '').match(/공개\s*영상\s*(\d+)개/); if(bv) CH_SNAP.bbang.videos = bv[1];
-    var bt = String(r.pidx || '').match(/최신\s*(\d{2}\/\d{2})\s*\d{2}:\d{2}\s*'([^']+)'(?:\s*(\d+)회)?/);
+    var bt = String(r.pidx || '').match(CH_TOP_RX);
     if(bt) CH_SNAP.bbang.top = bt[1] + ' ' + bt[2] + (bt[3] ? (' ' + bt[3] + '회') : '');
     d = chIdxDate(r.at); if(d) CH_SNAP.bbang.at = d;
   }
   r = chIdxLatest('@trend_note_kr', '유튜브');
   if(r){
     var nv = String(r.pidx || '').match(/공개\s*영상\s*(\d+)개/); if(nv) CH_SNAP.note.videos = nv[1];
-    var nt = String(r.pidx || '').match(/신규\s*\d+편\((\d{2}\/\d{2})\s*\d{2}:\d{2}\s*'([^']+)'\s*(\d+)회/);
-    if(nt) CH_SNAP.note.top = nt[1] + ' ' + nt[2] + ' ' + nt[3] + '회';
+    var nt = String(r.pidx || '').match(CH_TOP_RX);
+    if(nt) CH_SNAP.note.top = nt[1] + ' ' + nt[2] + (nt[3] ? (' ' + nt[3] + '회') : '');
     d = chIdxDate(r.at); if(d) CH_SNAP.note.at = d;
   }
   r = chIdxLatest('@k_tea_stories', '유튜브');
@@ -5372,14 +5405,15 @@ function bscWhenLabel(at){
 function bscCleanRank(s){
   return String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
 }
-/* 괄호 안의 `·`(예: (블로그탭·통합))는 자르지 않고 괄호 밖 `·`만 나눕니다 */
+/* 괄호 안의 `·`·`,`(예: (블로그탭·통합) · (리뷰 1,585))는 자르지 않고 괄호 밖 `·`와 `,`만 나눕니다
+   · 2026-12-29 12회차 공부 반영 — 12/24부터 `채널지수` 검색·지도 문장이 쉼표 구분(`이름✓블로그 1위·통합 1위, 이름✓…`)으로 바뀌어 쉼표도 구분자로 */
 function bscSplitTop(s){
   var out = [], cur = '', d = 0, x = String(s || '');
   for(var i=0;i<x.length;i++){
     var ch = x.charAt(i);
     if(ch === '(' || ch === '（') d++;
     else if(ch === ')') d = Math.max(0, d - 1);
-    if((ch === '·' || ch === '・') && d === 0){ if(cur.trim()) out.push(cur.trim()); cur = ''; }
+    if((ch === '·' || ch === '・' || ch === ',' || ch === '，') && d === 0){ if(cur.trim()) out.push(cur.trim()); cur = ''; }
     else cur += ch;
   }
   if(cur.trim()) out.push(cur.trim());
@@ -5401,7 +5435,13 @@ function bscSearchTokens(seg){
     });
     if(cur) out.push(cur);
   });
-  return out;
+  /* 2026-12-29 12회차 — 구분자로 잘린 `통합 1위`·`제목 1위` 같은 순위 조각(✓✗ 없음)을 앞 항목에 다시 붙입니다 */
+  var merged = [];
+  out.forEach(function(tok){
+    if(!/[✓✗]/.test(tok) && merged.length && /[✓✗]/.test(merged[merged.length - 1])) merged[merged.length - 1] += '·' + tok;
+    else merged.push(tok);
+  });
+  return merged;
 }
 function bscFromRow(b){
   if(!b) return null;
@@ -5428,15 +5468,21 @@ function bscFromRow(b){
       posts.forEach(function(p){ p.m = okAll; });
     } else {
       bscSplitTop(mseg).forEach(function(tok){
-        var mt = tok.match(/^(.+?)\s*(최신.*?)([✓✗])\s*$/) || tok.match(/^(.+?)\s*([✓✗])\s*$/);
-        if(!mt) return;
-        var ok = (mt[mt.length - 1] === '✓') ? 1 : 0;
-        var mtxt = (mt.length === 4) ? String(mt[2] || '').trim() : '';
-        var name = String(mt[1] || '').replace(/\s+/g, '');
+        /* 2026-12-29 12회차 — 꼬리 괄호(예: `최신1위✓(리뷰 1,585)` · `최신1번째✓(12/28)`) 허용: 괄호 안은 ` · 리뷰 1,585`처럼 붙여 표시 */
+        var m1 = tok.match(/^(.+?)\s*(최신.*?)([✓✗])\s*(?:\(([^)]*)\))?\s*$/);
+        var nm, ok, mtxt = '', tail = '';
+        if(m1){ nm = m1[1]; ok = (m1[3] === '✓') ? 1 : 0; mtxt = String(m1[2] || '').trim(); tail = String(m1[4] || '').trim(); }
+        else {
+          var m2 = tok.match(/^(.+?)\s*([✓✗])\s*(?:\(([^)]*)\))?\s*$/);
+          if(!m2) return;
+          nm = m2[1]; ok = (m2[2] === '✓') ? 1 : 0; tail = String(m2[3] || '').trim();
+        }
+        if(tail) mtxt = mtxt ? (mtxt + ' · ' + tail) : tail;
+        var name = String(nm || '').replace(/\s+/g, '');
         var hit = null;
         posts.forEach(function(p){ if(!hit && String(p.t).replace(/\s+/g, '') === name) hit = p; });
         if(hit){ hit.m = ok; if(mtxt) hit.mt = mtxt; }
-        else posts.push({ d:'', t:String(mt[1] || '').trim(), s:null, m:ok, mt:mtxt || undefined });
+        else posts.push({ d:'', t:String(nm || '').trim(), s:null, m:ok, mt:mtxt || undefined });
       });
     }
   }
