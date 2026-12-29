@@ -1974,6 +1974,7 @@ body.tamscrolled .tamfix .tam-top{gap:5px}
 /* 2026-12-26 9회차 공부 선반영 — 2블로그 동시 게시 칩 / 티스토리 내부링크·시즌 D-day / 쇼츠 지표 입력칸 */
 #view-ch .chg-dup{margin:5px 0 0 2px;line-height:1.45}
 #view-ch .dup-chip{display:inline-block;font-size:8.5px;font-weight:800;color:#7d7468;background:#f3f0ea;border:1px solid #e3ddd3;border-radius:999px;padding:1px 7px;letter-spacing:-.2px;white-space:nowrap}
+#view-ch .dup-chip.ok{color:#2f7a55;background:#eaf5ee;border-color:#cde6d8}
 #view-ch .dup-hint{font-size:8.5px;font-weight:700;color:#b3a493;letter-spacing:-.15px}
 /* 2026-12-28 11회차 공부 반영 — 3등분 확인 2블로그 1줄 비교 · 미달(노랑)/누락(회색) 칩 */
 #view-ch .dup-cmp{margin:4px 0 0 2px;padding-top:4px;border-top:1px dashed #ebe5db}
@@ -3989,22 +3990,51 @@ function chTabRecentWindow(){
    2026-12-28 11회차 공부 반영 — `해시태그 각 10개`(트렌드노트 인스타 12/26·27)·`해시태그 정확히 5개`(진심스완 12/27)도 읽도록
      `해시태그\s*(?:정확히|각)?\s*(\d+)\s*개` 로 확장 */
 var CH_INSTA_HANDLE = { '진심스완_인스타':'@jinsim.swan', '빵꿀잼_인스타':'@bbang_gguljaem', '트렌드노트_인스타':'@trend_note_kr_', '주블리_인스타':'@joobly_kim', '외계맘_인스타':'@oegyemom' };
+/* 2026-12-30 13회차 공부 반영 — `해시태그 고유 5개`·`해시태그 # 토큰 7개·고유 6개` 형식 + 오래된 기준일 표시
+   · 후보: `해시태그 [# 토큰] [정확히|각|고유] N개` / `고유 N개` → 같은 메모에 토큰 수와 고유 수가 있으면 `고유 N개` 우선
+   · 기준일: 메모의 `최신 MM/DD` 가 행 날짜와 다르면 basis(MM/DD)로 저장 → 칩 `태그 10/5 · 12/18 기준`
+   · 같은 날짜면 더 늦은 시각(at) 기준으로 채널 탭 행·채널지수 행 중 최신을 씁니다 */
+function chInstaTagPick(text){
+  var s = String(text || '');
+  if(s.indexOf('해시태그') < 0) return null;
+  var mu = s.match(/고유\s*(\d+)\s*개/);
+  if(mu) return +mu[1];
+  var mt = s.match(/해시태그\s*#\s*토큰\s*(\d+)\s*개/);
+  if(mt) return +mt[1];
+  var m = s.match(/해시태그\s*(?:정확히|각)?\s*(\d+)\s*개/);
+  return m ? +m[1] : null;
+}
+function chInstaTagTs(date, at){
+  var d = String(date || ''), a = String(at || '');
+  if(/^\d{4}-\d{2}-\d{2}/.test(a)) return a.slice(0, 16);
+  if(/^\d{2}:\d{2}/.test(a)) return d + ' ' + a.slice(0, 5);
+  return d;
+}
+function chInstaBasisMd(text, rowDate){
+  var m = String(text || '').match(/최신\s*(\d{2}\/\d{2})/);
+  var rowMd = String(rowDate || '').slice(5, 7) + '/' + String(rowDate || '').slice(8, 10);
+  return (m && m[1] !== rowMd) ? m[1] : '';
+}
 function chInstaTagInfo(key){
   var rows = UPLOAD.rows || [], best = null;
   for(var i = 0; i < rows.length; i++){
     var x = rows[i];
     if(x.key !== key) continue;
-    var m = String(x.memo || '').match(/해시태그\s*(?:정확히|각)?\s*(\d+)\s*개/);
-    if(!m) continue;
-    if(!best || x.date >= best.date) best = { date:x.date, n:+m[1], src:'채널' };
+    var memo = String(x.memo || '');
+    var n = chInstaTagPick(memo);
+    if(n === null) continue;
+    var ts = chInstaTagTs(x.date, x.at);
+    if(!best || ts >= best.ts) best = { date:x.date, ts:ts, n:n, src:'채널', basis:chInstaBasisMd(memo, x.date) };
   }
   var hd = CH_INSTA_HANDLE[key];
   if(hd && typeof BLOG_IDX !== 'undefined' && BLOG_IDX && BLOG_IDX.rows){
     var br = chIdxLatest(hd, '인스타');
     if(br){
-      var bm = (String(br.pidx || '') + ' ' + String(br.note || '')).match(/해시태그\s*(?:정확히|각)?\s*(\d+)\s*개/);
+      var btxt = String(br.pidx || '') + ' ' + String(br.note || '');
+      var bn = chInstaTagPick(btxt);
       var bd = chIdxDate(br.at);
-      if(bm && bd && (!best || bd >= best.date)) best = { date:bd, n:+bm[1], src:'채널지수' };
+      var bts = String(br.at || '').slice(0, 16);
+      if(bn !== null && bd && (!best || bts >= best.ts)) best = { date:bd, ts:bts, n:bn, src:'채널지수', basis:chInstaBasisMd(btxt, bd) };
     }
   }
   return best;
@@ -4168,7 +4198,10 @@ function chInstaNoLocCount(keys){
     var x = rows[i];
     if(!x.date || x.date < win.from || x.date > win.to) continue;
     if(keys.indexOf(x.key) < 0 || x.key.indexOf('인스타') < 0) continue;
-    if(/위치\s*태그\s*(?:없음|미등록|생략)|location\s*null/i.test(String(x.memo || ''))) n++;
+    /* 2026-12-30 13회차 — `위치 태그` 뒤 첫 절(다음 `·` 전)에서만 없음|미등록|생략을 봅니다
+       (12/29 06:24 삼구랭면의 `위치 태그 삼구랭면 …(… location null …)` 오탐 제거) */
+    var mm = String(x.memo || '').match(/위치\s*태그([^·]*)/);
+    if(mm && /(?:없음|미등록|생략)/.test(mm[1])) n++;
   }
   return n;
 }
@@ -4252,28 +4285,34 @@ function chChanMissItems(){
     if(!byKey[k] || String(r.at) >= String(byKey[k].at)) byKey[k] = r;
   }
   var memos = ups.map(function(x){ return String(x.memo || ''); });
-  var out = [];
+  var out = [], seen = {};
   Object.keys(byKey).forEach(function(k){
     var mp = CH_MISS_MAP[k]; if(!mp) return;
     var text = String(byKey[k].pidx || '') + ' ' + String(byKey[k].note || '');
     var re = /신규/g, mm;
     while((mm = re.exec(text))){
-      var seg = text.slice(mm.index, mm.index + 260);
-      seg = seg.split(/\s+·\s+/)[0];
-      seg = seg.split(/·해시태그|·위치\s*태그|·\s*전\s*릴스|·\s*EP\d+\s+\d+회|·\s*\d+회\s*유지/)[0];
-      var items = [], m2;
-      /* 2026-12-29 12회차 — 블로그 글번호 12자리(`224534198947`)·날짜 뒤 `:`(`12/28: 11:53`) 허용 */
-      var rxA = /(\d{2}\/\d{2})\s*:?\s*(?:(\d{2}:\d{2})\s*)?'[^']{0,80}'\(([0-9A-Za-z_-]{9,14})\)/g;
-      while((m2 = rxA.exec(seg))) items.push({ md:m2[1], tm:m2[2] || '', id:m2[3] });
-      var rxB = /(\d{2}\/\d{2})\s+(\d{2}:\d{2})\s+'[^']*'\s*\([^()]*?,\s*(\d{9,15})\)/g;
+      /* 2026-12-30 13회차 — `신규` 뒤 문장을 `·` 첫 조각으로 자르지 않고 종료 표지 앞까지 읽습니다
+         (2번째 항목 날짜 생략 `· 11:40 '…'(id)` · 공백 없는 `·` `(id)·11:55 '…'(id)` 대응)
+         종료 표지: `· 검색|지도|오전|임베드|유료|EP\d|해시태그|위치 태그|전 릴스|자막|변동` */
+      var seg = text.slice(mm.index);
+      seg = seg.split(/\s*·\s*(?:검색|지도|오전|임베드|유료|EP\d|해시태그|위치\s*태그|전\s*릴스|자막|변동)/)[0];
+      var items = [], m2, curMd = '';
+      /* 날짜는 앞 항목에서 이어받고(`curMd`), 날짜·시간 모두 없을 수 있습니다 */
+      var rxA = /(?:(\d{2}\/\d{2})\s*:?\s*)?(?:(\d{2}:\d{2})\s*)?'[^']{0,120}'\(([0-9A-Za-z_-]{9,14})\)/g;
+      while((m2 = rxA.exec(seg))){
+        if(m2[1]) curMd = m2[1];
+        if(!curMd) continue;
+        items.push({ md:curMd, tm:m2[2] || '', id:m2[3] });
+      }
+      var rxB = /(\d{2}\/\d{2})\s*:?\s*(\d{2}:\d{2})\s+'[^']*'\s*\([^()]*?,\s*(\d{9,15})\)/g;
       while((m2 = rxB.exec(seg))) items.push({ md:m2[1], tm:m2[2], id:m2[3] });
-      var rxC = /신규\s+EP\d+\(([0-9A-Za-z_-]{11})[^)]{0,120}\)\s*(\d{2}\/\d{2})\s+(\d{2}:\d{2})/g;
+      var rxC = /신규\s+EP\d+\(([0-9A-Za-z_-]{11})[^)]{0,120}\)\s*(\d{2}\/\d{2})\s*:?\s*(\d{2}:\d{2})/g;
       while((m2 = rxC.exec(seg))) items.push({ md:m2[2], tm:m2[3], id:m2[1] });
       items.forEach(function(it){
-        if(it.md !== md) return;
+        if(it.md !== md || seen[it.id]) return;
         var hit = false;
         for(var j = 0; j < memos.length; j++){ if(memos[j].indexOf(it.id) >= 0){ hit = true; break; } }
-        if(!hit) out.push({ g:mp.g, key:mp.key, md:latest.slice(5, 7) + '/' + latest.slice(8, 10), tm:it.tm, id:it.id });
+        if(!hit){ seen[it.id] = 1; out.push({ g:mp.g, key:mp.key, md:latest.slice(5, 7) + '/' + latest.slice(8, 10), tm:it.tm, id:it.id }); }
       });
     }
   });
@@ -4318,6 +4357,39 @@ function chThreadLockNoteHTML(list){
   if(!lock) return '';
   return '<div class="chg-note">스레드 ' + esc(lock.handle) + ' 계정 잠금 · 공개 프로필은 정상, 로그인 세션만 잠김(' + esc(lock.at || '12/28') + ') · 최신 글 ' + esc(lock.since || '12/02') + '(휴지) · 복구는 캡틴 폰에서 인증코드/이메일 → 로그인 기기 정리 → 2FA</div>';
 }
+/* 2026-12-30 13회차 공부 반영 — 클립 점검 칩
+   · `진심스완_클립` 최신 메모의 `# 없이 일반 텍스트 N개` → 회색 `클립 # 누락 N` 칩 + 힌트
+   · 같은 메모의 `방문 인증 태그 있음` → `방문인증 ✓` 칩(전언과 title이 다르면 `플레이스 상호명 그대로`) */
+function chClipInfo(){
+  var r = (UPLOAD.map || {})['진심스완_클립'];
+  if(!r) return null;
+  var memo = String(r.memo || '');
+  var mm = memo.match(/(\d+)\s*개(?:는|가)?\s*#\s*없이\s*일반\s*텍스트|#\s*없이\s*일반\s*텍스트\s*(\d+)\s*개/);
+  var miss = mm ? +(mm[1] || mm[2]) : 0;
+  var visit = /방문\s*인증\s*태그\s*있음/.test(memo);
+  if(!miss && !visit) return null;
+  var mt = memo.match(/방문\s*인증\s*태그\s*있음\([^)]*?title\s*([^·)]+)/);
+  var sameName = /한\s*단어\s*차이/.test(memo);
+  return { date:String(r.date || ''), miss:miss, visit:visit, title:(mt ? mt[1].trim() : ''), sameName:sameName };
+}
+function chClipCheckHTML(g){
+  if(!g || g.id !== 'swan') return '';
+  var d = chClipInfo();
+  if(!d) return '';
+  var out = '';
+  if(d.miss > 0){
+    var tipH = '클립 최신 메모(' + d.date + ') · 하단 키워드 # 누락 ' + d.miss + '개 · 해시태그는 #으로 표기 · 클립 노출은 해시태그 개수와 무관(공식) · 카테고리·장소 태그가 노출에 영향';
+    out += '<div class="chg-dup"><span class="dup-chip" title="' + esc(tipH) + '">클립 # 누락 ' + d.miss + '</span>'
+      + '<span class="dup-hint" title="' + esc(tipH) + '"> #으로 표기 · 노출은 개수 무관, 카테고리·장소 태그</span></div>';
+  }
+  if(d.visit){
+    var tipV = '클립 최신 메모(' + d.date + ') · 방문 인증 태그 있음' + (d.title ? (' · place title ' + d.title) : '') + (d.sameName ? ' · 플레이스 상호명 그대로' : '');
+    out += '<div class="chg-dup"><span class="dup-chip ok" title="' + esc(tipV) + '">방문인증 ✓</span>'
+      + (d.sameName ? '<span class="dup-hint" title="' + esc(tipV) + '"> 플레이스 상호명 그대로' + (d.title ? ('(' + esc(d.title) + ')') : '') + '</span>' : '')
+      + '</div>';
+  }
+  return out;
+}
 function channelGroupNotesHTML(g, list){
   var insta = (list || []).filter(chIsInstaChan);
   var out = '';
@@ -4332,6 +4404,7 @@ function channelGroupNotesHTML(g, list){
   out += chThreadLockNoteHTML(list);
   out += chCrossBlogDupHTML(g);
   out += chDay2HTML(g);
+  out += chClipCheckHTML(g);
   return out;
 }
 function chanWarnHTML(g, c){
@@ -4346,7 +4419,8 @@ function chanWarnHTML(g, c){
   if(chIsInstaChan(c) && g){
     var ti = chInstaTagInfo(uploadKey(g, c));
     if(ti && ti.n > 5){
-      out += '<span class="chan-warn chan-tag" title="인스타 해시태그 5개 제한(2025-12-18 공식) · 최신 메모 ' + esc(ti.date) + ' · 해시태그 ≤5 · 위치 태그 1개 · 캡션 첫 줄 검색어">태그 ' + ti.n + '/5</span>';
+      /* 2026-12-30 13회차 — 빵꿀잼처럼 최신 메모가 오래된 릴스를 가리키면 `· 12/18 기준`을 붙입니다 */
+      out += '<span class="chan-warn chan-tag" title="인스타 해시태그 5개 제한(2025-12-18 공식) · 최신 메모 ' + esc(ti.date) + (ti.basis ? (' · 기준일 ' + esc(ti.basis)) : '') + ' · 해시태그 ≤5 · 위치 태그 1개 · 캡션 첫 줄 검색어">태그 ' + ti.n + '/5' + (ti.basis ? (' · ' + esc(ti.basis) + ' 기준') : '') + '</span>';
     }
   }
   return out;
@@ -4473,7 +4547,7 @@ function chIdxNum(v){ var s = chIdxInt(v); return s ? s.replace(/\B(?=(\d{3})+(?
 /* 2026-12-29 12회차 공부 반영 — `채널지수` 최신 행의 최신 글 문장 유연화
    · `신규 1편 12/28 '제목'(id) Good`(시간 생략·쉼표·긴 제목) · `신규 2편 12/28: 11:53 '제목'(id) 2회` · `신규 없음(최신 12/27 21:45 '제목'…)` · `최신 12/19 04:46 '커피' 112회`
    · [1]=날짜(MM/DD) [2]=제목 [3]=조회수(있을 때만) */
-var CH_TOP_RX = /(?:신규\s*(?:\d+\s*편)?\s*|최신\s*)(\d{2}\/\d{2})\s*:?\s*(?:\d{2}:\d{2})?\s*'([^']+)'(?:\s*\([^)]*\))?\s*(?:(\d+)회)?/;
+var CH_TOP_RX = /(?:신규\s*(?:\d+\s*편)?\s*:?\s*|최신\s*)(\d{2}\/\d{2})\s*:?\s*(?:\d{2}:\d{2})?\s*'([^']+)'(?:\s*\([^)]*\))?\s*(?:(\d+)회)?/;
 function chSnapSync(){
   var rows = (typeof BLOG_IDX !== 'undefined' && BLOG_IDX && BLOG_IDX.rows) || [];
   if(!rows.length) return;
