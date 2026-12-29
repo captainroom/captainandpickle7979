@@ -8433,7 +8433,7 @@ function tamDaysText(set){
   }
   return parts.join('·');
 }
-/* 예약이 필요한지 — 'need'(예약필수) · 'free'(상시방문) · 'check'(예약확인필요) · 'ship'(배송지입력) */
+/* 예약이 필요한지 — 'need'(예약필수) · 'free'(상시방문) · 'check'(예약확인필요) · 'ship'(배송지입력) · 'none'(비방문: 재택·온라인·기자단) */
 function tamBookNeed(r){
   if(tamCat(r[1]) !== 'go') return '';                       /* 선정·진행중 카드에만 */
   if(tamVisitDone(r) || tamBookText(r)) return '';          /* 이미 방문·예약 확정된 건은 기존 배지 */
@@ -8441,6 +8441,7 @@ function tamBookNeed(r){
   if(TAM_BOOKNEED_MAP[nm]) return TAM_BOOKNEED_MAP[nm];
   var t = tamDayText([r[6], r[7], r[8]].join(' · '));
   if(/배송형|배송지\s*입력|택배\s*발송|배송\s*전용/.test(t)) return 'ship';
+  if(/재택|온라인|방문\s*없음/.test(t)) return 'none';   /* 재택·온라인·기자단(방문 없음) — 배송형(ship)과 분리 (2026-12-29) */
   if(/예약\s*없이|예약\s*불필요|예약\s*필요\s*없|예약\s*없음|상시\s*방문|자유\s*방문|워크인|walk-?in|예약\s*없는/.test(t)) return 'free';
   if(/예약\s*(?:필수|완료|확정|조율|전날|전\s*일)|[0-9]+\s*[~\-]\s*[0-9]+\s*일\s*전|네이버\s*예약|전화\s*예약|문자\s*예약|담당자\s*예약|예약금|상담사\s*조율|카톡|톡톡/.test(t)) return 'need';
   if(/\d{2,4}-\d{3,4}-\d{4}/.test(String(r[7] == null ? '' : r[7]))) return 'need';   /* 예약·문의 칸에 연락처만 있어도 문의가 필요한 건 */
@@ -8449,6 +8450,7 @@ function tamBookNeed(r){
 function tamNeedBadge(r){
   var k = tamBookNeed(r);
   if(!k) return '';
+  if(k === 'none') return '<span class="tbk"><span class="tbk-d d-none">비방문</span></span>';   /* 재택·온라인·기자단 — 요일을 읽지 않고 '비방문'만 */
   var res = { need:['r-need','예약필수'], free:['r-free','상시방문'], check:['r-check','예약확인필요'], ship:['r-ship','배송지입력'] }[k];
   var cond = '', cls = '';
   var t6 = tamDayText(r[6]);
