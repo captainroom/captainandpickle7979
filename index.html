@@ -9198,6 +9198,7 @@ function tamRowHTML(r, i, forceOpen){
   var dd = (due && cat !== 'done') ? dday(due) : '';
   var camp = tamUrl(r[9]);
   var place = tamUrl(r[10]);
+  var titleHref = place || (cat === 'go' ? camp : '');   /* 선정·진행중인데 플레이스가 없으면(배송형 등) 제목을 캠페인 URL로 — 119번 이미지민 */
   var num = String(r[0] || '').trim() || String(i + 1);
   var title = esc(tamTypeTitleFix(tamFixName(r[3] || ''), r));   /* 업체명 뒤 '(#번호)' 꼬리는 화면에서 뗌 (2026-12-03 캡틴 요청) · [릴스] 등 유형 접두는 배지로 옮김(2026-12-16) */
   /* 상태 필터가 '선정·진행중'이면 모든 카드가 같은 칩이라 제목 줄 칩을 빼 업체명·요일·💳 카드 배지가
@@ -9212,8 +9213,8 @@ function tamRowHTML(r, i, forceOpen){
   var head = '<span class="tno ' + cls + '">' + esc(num) + '</span>'
     + '<div class="tb">'
     +   '<div class="tt">' + (dupChip ? '' : '<span class="tchip ' + cls + '">' + esc(r[1] || '선정·진행중') + '</span>')
-    +     (place
-            ? '<a class="ttl" href="' + esc(place) + '" target="_blank" rel="noopener noreferrer">' + title + '<i>↗</i></a>'
+    +     (titleHref
+            ? '<a class="ttl" href="' + esc(titleHref) + '" target="_blank" rel="noopener noreferrer">' + title + '<i>↗</i></a>'
             : title)
     +     tamTitleBadges(r)
     +     mealCardBadge(r)
