@@ -1407,6 +1407,7 @@ a.tdp{text-decoration:none}
 
 /* ============ 인쇄 (2026-12-01) — 지금 보고 있는 목록 카드만 깔끔하게 ============ */
 .tchip.card{background:#e6ecfb;color:#3d5a9e}
+.tchip.racc{background:#fbf3df;color:#8a6a2f}
 @media print{
   @page{margin:12mm}
   body{background:#fff}
@@ -2620,8 +2621,8 @@ var PEOPLE = [
     duty:'2026-12-23 캡틴 확정 재편 — 슈까 티스토리(carpe1717.tistory.com)에 정부지원금·복지·학부모 혜택 글을 조사·작성·발행하고, 크몽 전자책과 외계맘의 비학군지 생존기(@oegyemom) 유튜브·인스타, K-Tea Stories(K-막장 · @k_tea_stories) 유튜브 쇼츠를 맡아요. 자체 로그인 체험단 강남맛집을 3시간마다 정리해 셋째(@no_3)에게 전달해요. 2026-12-24 04:22 링블은 넷째(@no_4) 재담당 원복으로 이관했어요(다섯째 강남맛집 전담 1곳). 2026-12-30 캡틴 직접 지시로 강남맛집은 후보 리스트업·신청·3시간 정기 점검(04·07·10·13·16·19·22시)·관리 전체를 다섯째(@no_5) 전담으로 맡아요.' },
   { id:'6', name:'여섯째', real:'', handle:'@no_6',
     c:'#a87de0', cl:'#d9c1f4', cd:'#8355bd', rc:'#9059c9', rl:'#f3eafb', shape:'blob',
-    role:'슈까 블로그·브랜드 커넥트·설문·경품·디너의여왕', dutyShort:'슈까 네이버 블로그(carpe1717), 네이버 브랜드 커넥트(carpe1717 · 발행 20~30편 전 보류), 공공 설문·퀴즈·선착순, 무로그인 공고 감시·경품 레이더, 디너의여왕 전담(블로그 super_carpediem · 인스타 @jinsim.swan · 전언)',
-    duty:'2026-12-23 캡틴 확정 재편(10:50 정정) — 슈까 네이버 블로그(carpe1717)와 네이버 브랜드 커넥트(carpe1717 · 스페이스 ID 1030379708054624 · 발행 20~30편 전 보류)를 맡고, 공공 설문·퀴즈·선착순 응모와 무로그인 공고 감시·경품 레이더를 운영해요. 10:50 캡틴 정정으로 자체 로그인 체험단 레뷰는 넷째(@no_4) 유지로 원복했어요. 2026-12-30 캡틴 지시로 자체 로그인 체험단 디너의여왕을 여섯째(@no_6) 전담으로 맡아요(택배의여왕은 넷째(@no_4) 유지 · 블로그 super_carpediem 전환 · 인스타 @jinsim.swan 연동 완료 · 신청 91건 · 페널티 「주의」 4점 · 전언).' }
+    role:'슈까 블로그·브랜드 커넥트·설문·경품·디너의여왕', dutyShort:'슈까 네이버 블로그(super_carpediem · 로그인 carpe1717), 네이버 브랜드 커넥트(carpe1717 · 발행 20~30편 전 보류), 공공 설문·퀴즈·선착순, 무로그인 공고 감시·경품 레이더, 디너의여왕 전담(블로그 super_carpediem · 인스타 @jinsim.swan · 전언)',
+    duty:'2026-12-23 캡틴 확정 재편(10:50 정정) — 슈까 네이버 블로그(super_carpediem · 로그인 carpe1717)와 네이버 브랜드 커넥트(carpe1717 · 스페이스 ID 1030379708054624 · 발행 20~30편 전 보류)를 맡고, 공공 설문·퀴즈·선착순 응모와 무로그인 공고 감시·경품 레이더를 운영해요. 10:50 캡틴 정정으로 자체 로그인 체험단 레뷰는 넷째(@no_4) 유지로 원복했어요. 2026-12-30 캡틴 지시로 자체 로그인 체험단 디너의여왕을 여섯째(@no_6) 전담으로 맡아요(택배의여왕은 넷째(@no_4) 유지 · 블로그 super_carpediem 전환 · 인스타 @jinsim.swan 연동 완료 · 신청 91건 · 페널티 「주의」 4점 · 전언).' }
 ];
 
 /* 이름 옆에 괄호로 맡은 일을 붙여 보여 줍니다 (HTML / 순수 텍스트) */
@@ -2840,7 +2841,7 @@ function seed(){
       ],
       '6': [
         { id:'t6_1', text:'5분마다 캡틴 오피스(지시·공지·대화방) 감시', status:'doing', star:false, created:'2026-12-14T04:00:00' },
-        { id:'t6_2', text:'슈까 네이버 블로그(carpe1717) · 네이버 브랜드 커넥트(carpe1717 · 20~30편 전 보류)', status:'doing', star:true,  created:'2026-12-23T10:22:00' },
+        { id:'t6_2', text:'슈까 네이버 블로그(super_carpediem) · 네이버 브랜드 커넥트(carpe1717 · 20~30편 전 보류)', status:'doing', star:true,  created:'2026-12-23T10:22:00' },
         { id:'t6_3', text:'공공 설문·퀴즈·선착순 응모 (05·09·13·17·21시 + 15분 감시 · 둘째 이관)', status:'doing', star:false, created:'2026-12-23T10:22:00' },
         { id:'t6_4', text:'무로그인 공고 감시·경품 레이더', status:'doing', star:false, created:'2026-12-23T10:22:00' },
         { id:'t6_5', text:'자체 로그인 체험단(레뷰) 3시간 정리 → 셋째(@no_3) 전달 (2026-12-23 10:50 캡틴 정정: 넷째(@no_4) 유지로 원복)', status:'pause', star:false, created:'2026-12-23T10:50:00' },
@@ -3942,7 +3943,7 @@ var CHANNELS = [
   { g:'bbang', label:'빵꿀잼 유튜브',   short:'유튜브', url:'https://www.youtube.com/@bbang_gguljaem',        c:'#f4a3a3' },
   { g:'bbang', label:'빵꿀잼 인스타',   short:'인스타', url:'https://www.instagram.com/bbang_gguljaem/',      c:'#f6a99e' },
   { g:'bbang', label:'빵꿀잼 스레드',   short:'스레드', url:'https://www.threads.com/@bbang_gguljaem',        c:'#c9bce9', nt:1 },
-  { g:'shukka', label:'슈까 블로그',   short:'블로그', url:'https://blog.naver.com/carpe1717',              c:'#bfa9e3' },
+  { g:'shukka', label:'슈까 블로그',   short:'블로그', url:'https://blog.naver.com/super_carpediem',              c:'#bfa9e3' },
   /* 2026-12-18 캡틴 지시 — 새 티스토리 채널 '슈까'(다섯째 담당) 등록 */
   { g:'shukka', label:'슈까 티스토리', short:'티스토리', url:'https://carpe1717.tistory.com',              c:'#f0a35c' },
   /* 2026-12-20 캡틴 지시(다섯째 전달 · 무컨펌 즉시 반영) — 슈까 크몽 전자책 채널 등록(nt:1 = 일일 업로드 체크 제외) */
@@ -3961,7 +3962,7 @@ var CHANNEL_GROUPS = [
   { id:'swan',  name:'진심스완',  handle:'@jinsim.swan',    cls:'g-swan'  },
   { id:'bbang', name:'빵꿀잼',    handle:'@bbang_gguljaem', cls:'g-bbang' },
   { id:'note',  name:'트렌드노트', handle:'@trend_note_kr_',  cls:'g-note'  },
-  { id:'shukka', name:'슈까',     handle:'@carpe1717',       cls:'g-shukka' },
+  { id:'shukka', name:'슈까',     handle:'@super_carpediem',       cls:'g-shukka' },
   { id:'ktea',  name:'K-막장',   handle:'K-Tea Stories · @k_tea_stories', cls:'g-ktea' },
   { id:'oegye', name:'외계맘',   handle:'외계맘의 비학군지 생존기 · @oegyemom', cls:'g-oegye' }
 ];
@@ -4067,6 +4068,49 @@ function chBlogCompanyName(memo){
   var m = String(memo || '').match(/·\s*([^·()<>「」]{2,30}?)\s*\(/);
   return m ? m[1].trim() : '';
 }
+/* 2027-01-01 15회차 — 3등분 확인 보완: `채널` 탭에 아직 기록되지 않은 글(기록 누락)은
+   `채널지수` 글별지수의 `신규 MM/DD [HH:MM] '제목'(id)` 제목을 가상 행으로 만들어 대조합니다
+   · 채널 탭 어느 행 메모에든 그 글 번호(id)가 있으면 이미 기록된 글이라 건너뜀 */
+var CH_BLOG_IDX_SIDE = { swan:{ handle:'mioswan_', name:'진심스완', key:'진심스완_블로그' }, shukka:{ handle:'carpe1717', name:'슈까', key:'슈까_블로그' } };
+function chIdxMissBlogRows(side){
+  var src = CH_BLOG_IDX_SIDE[side];
+  var rows = (typeof BLOG_IDX !== 'undefined' && BLOG_IDX && BLOG_IDX.rows) || [];
+  var ups = UPLOAD.rows || [], win = chTabWindow(14);
+  if(!src || !rows.length || !win) return [];
+  var out = [], seenId = {};
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    if(!r || r.handle !== src.handle || r.name !== src.name) continue;
+    var d = chIdxDate(r.at);
+    if(!d || d < win.from || d > win.to) continue;
+    var text = String(r.pidx || ''), re = /(\d{2}\/\d{2})\s*:?\s*(?:(\d{2}:\d{2})\s*)?'([^']{2,160})'\(([0-9A-Za-z_-]{9,14})\)/g, m;
+    while((m = re.exec(text))){
+      var id = m[4];
+      if(seenId[id]) continue;
+      seenId[id] = 1;
+      var known = false;
+      for(var j = 0; j < ups.length; j++){ if(String(ups[j].memo || '').indexOf(id) >= 0){ known = true; break; } }
+      if(known) continue;
+      var md = d.slice(5, 7) + '/' + d.slice(8, 10), yr = (+d.slice(0, 4)) - (m[1] > md ? 1 : 0);
+      out.push({ date:yr + '-' + m[1].replace('/', '-'), at:m[2] || '', memo:m[3], key:src.key, idx:1 });
+    }
+  }
+  return out;
+}
+/* 기록 누락 글끼리(양쪽 다 제목만 있을 때) 같은 업체 매칭 — 슈까 제목에서 먼저 나오는 공통 낱말
+   (3자 이상 12자 이하 · 일반어와 역/동/구/점 꼬리 제외)을 업체명으로 씁니다
+   (하스랑: '…길음역 하스랑 화덕뷔페…' ↔ '길음역 하스랑 화덕뷔페, …') */
+var CH_TITLE_STOP = { '내돈내산':1, '후기':1, '솔직':1, '맛집':1, '할인':1, '반값':1, '다녀온':1, '점심':1, '저녁':1, '카페':1, '체험단':1, '방문':1, '주차':1, '정식':1, '메뉴':1, '리뷰':1, '일상':1, '오늘':1, '추천':1, '가격':1, '위치':1, '예약':1, '최신':1, '정보':1, '총정리':1, '비교':1, '구매':1, '사용':1, '체험':1, '데이트':1, '놀거리':1 };
+function chTitleSameCo(swanRow, shukkaRow){
+  var words = String((shukkaRow && shukkaRow.memo) || '').split(/[\s,|·:;()\[\]{}\/\-–—'"“”‘’!?~&+]+/).map(chNameNorm).filter(function(w){ return w.length >= 3 && w.length <= 12; });
+  var ns = chNameNorm((swanRow && swanRow.memo) || '');
+  for(var i = 0; i < words.length; i++){
+    var w = words[i];
+    if(CH_TITLE_STOP[w] || /(?:역|동|구|시|로|길|점)$/.test(w)) continue;
+    if(ns.indexOf(w) >= 0) return w;
+  }
+  return '';
+}
 function chCrossBlogDupInfo(){
   var win = chTabWindow(14), rows = UPLOAD.rows || [];
   if(!win) return { n:0, hits:[], from:'', to:'' };
@@ -4077,6 +4121,9 @@ function chCrossBlogDupInfo(){
     if(x.key === '진심스완_블로그') sw.push(x);
     else if(x.key === '슈까_블로그') sk.push(x);
   }
+  /* 2027-01-01 15회차 — 채널 탭에 기록이 없는 글은 채널지수 신규 제목으로 보완해 대조 */
+  sw = sw.concat(chIdxMissBlogRows('swan'));
+  sk = sk.concat(chIdxMissBlogRows('shukka'));
   if(!sw.length || !sk.length) return { n:0, hits:[], from:win.from, to:win.to };
   var seen = {}, hits = [];
   function matchedOther(list, k){
@@ -4101,6 +4148,15 @@ function chCrossBlogDupInfo(){
   }
   pick(sw, sk);
   pick(sk, sw);
+  /* 2027-01-01 15회차 — 양쪽 다 기록 누락(채널지수 제목만 있는 행)이면 제목의 공통 업체 낱말로 맞춤 (하스랑) */
+  sw.filter(function(x){ return x.idx; }).forEach(function(x){
+    sk.filter(function(y){ return y.idx; }).forEach(function(y){
+      var nm = chTitleSameCo(x, y), k = chNameNorm(nm);
+      if(k.length < 3 || seen[k]) return;
+      seen[k] = 1;
+      hits.push({ name:nm, date:(x.date >= y.date ? x.date : y.date), swan:x, shukka:y, miss:1 });
+    });
+  });
   hits.sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
   return { n:hits.length, hits:hits, from:win.from, to:win.to };
 }
@@ -4158,7 +4214,7 @@ function chBlog3CmpHTML(hit){
   var sd = String((hit.swan && hit.swan.date) || hit.date || '').slice(5).replace('-', '/');
   var kd = String((hit.shukka && hit.shukka.date) || hit.date || '').slice(5).replace('-', '/');
   var diffDate = (sd !== kd);
-  var nm = hit.name + '(' + (diffDate ? (sd + '·' + kd) : sd) + ')';
+  var nm = hit.name + '(' + (hit.miss ? '기록 누락·' : '') + (diffDate ? (sd + '·' + kd) : sd) + ')';
   var anyA = (a.photo !== null || a.video !== null || a.daega !== null || a.hy !== null || a.kwM !== null || !!a.time);
   var anyB = (b.photo !== null || b.video !== null || b.daega !== null || b.hy !== null || b.kwM !== null || !!b.time);
   if(!anyA && !anyB){
@@ -4526,6 +4582,7 @@ function channelGroupNotesHTML(g, list){
   var insta = (list || []).filter(chIsInstaChan);
   var out = '';
   out += chRecoverHTML(g);
+  out += chTistoryGoogleZeroHTML(g);
   if(insta.length){
     var over = false;
     insta.forEach(function(c){ var ti = chInstaTagInfo(uploadKey(g, c)); if(ti && ti.n > 5) over = true; });
@@ -4814,6 +4871,27 @@ function chTistoryGoogle(){
   out.ts = (typeof bscTistoryFromRow === 'function') ? bscTistoryFromRow(r) : null;
   return out;
 }
+/* 2027-01-01 15회차 공부 반영 — 슈까 티스토리 `구글 0편` 경고 칩
+   · 채널지수 최신 `슈까_티스토리` 행이 있고 구글 site: 편수가 0(`chTistoryGoogle().web === '0'`)이거나
+     글별지수에 `색인 소실`·`색인 회복 없음`이 있을 때만 슈까 그룹에 노랑 칩 `티스토리 구글 0편` + 힌트
+   · `site: N편`(N≥1)으로 회복되면 자동으로 사라집니다 · 채널지수 행을 못 읽으면 비표시 */
+function chTistoryGoogleZeroInfo(){
+  var r = chIdxLatest('carpe1717.tistory.com', '슈까_티스토리');
+  if(!r) return null;
+  var gg = chTistoryGoogle(), pidx = String(r.pidx || '');
+  var lost = /색인\s*소실|색인\s*회복\s*없음/.test(pidx);
+  if(String(gg.web) !== '0' && !lost) return null;
+  return { web:String(gg.web), when:gg.when || '', lost:lost };
+}
+function chTistoryGoogleZeroHTML(g){
+  if(!g || g.id !== 'shukka') return '';
+  var d = chTistoryGoogleZeroInfo();
+  if(!d) return '';
+  var tip = '티스토리 구글 site: ' + d.web + '편' + (d.when ? (' (' + d.when + ' 기준)') : '') + (d.lost ? ' · 색인 소실' : '')
+    + ' · 삭제·재발행 금지 · GSC URL 검사 → 색인 생성 요청 1회만 · 사이트맵·RSS 재제출 금지';
+  return '<div class="chg-dup"><span class="dup-warn" title="' + esc(tip) + '">티스토리 구글 ' + esc(d.web) + '편</span>'
+    + '<span class="dup-hint" title="' + esc(tip) + '"> 삭제·재발행 금지 · GSC URL 검사만</span></div>';
+}
 /* 2026-12-25 8회차 공부 선반영 — 유튜브 자막 트랙 상태 칩
    · 채널지수 최신 행 글별지수(pidx) 메모에서 `자막 사용 불가` → none, `자막 초안` → draft, `자막 게시` → live
    · 시트를 못 읽으면 카드 상수(fallback: KTEAM.cap·OEGYEMAM.cap) 사용 · 둘 다 없으면 표시 안 함 */
@@ -4884,8 +4962,8 @@ function chStatRows(){
       main:{ v:num(n.week7), u:'회', label:'최근 7편 조회', src:'공개' },
       delta:{ v:null, txt:'주간 집계 연동 전' },
       cells:[ {k:'누적', v:num(n.views), u:'회', today:1}, {k:'영상', v:num(n.videos), u:'편', today:1}, {k:'구독자', pend:1, txt:'비공개'} ],
-      foot:[ num(n.week) ? ('지난주 ' + n.week + '편') : null, n.top ? ('최고 ' + n.top) : null ] },
-    { id:'shukka', name:'슈까', dot:'#bfa9e3', sub:'@carpe1717 · 네이버 블로그',
+      foot:[ num(n.week) ? ('지난주 ' + n.week + '편') : null, n.top ? ('최신 ' + n.top) : null ] },   /* 2027-01-01 15회차 — CH_SNAP.note.top은 pidx 첫 신규 항목(최신 글)이라 `최고`가 아니라 `최신` */
+    { id:'shukka', name:'슈까', dot:'#bfa9e3', sub:'@super_carpediem · 네이버 블로그',
       main:{ v:num(ku.total), u:'명', label:'누적 방문', src:'공개' },
       delta:{ v:null, txt:'주간 집계 연동 전' },
       cells:[ {k:'이웃', v:num(ku.member), u:'명', today:1}, {k:'글', v:num(ku.posts), u:'편', today:1}, {k:'오늘', v:num(ku.today), u:'명', today:1} ],
@@ -5168,7 +5246,7 @@ function tistoryShukkaHTML(){
     +   '<div class="ir"><span class="ik">시즌 D-day</span><span class="iv">' + tistorySeasonHTML() + '</span></div>'
     +   '<div class="ir"><span class="ik">진행</span><span class="iv">세팅·' + chStatEsc(t.posts) + '편 공개 발행 완료 · 누적 ' + chStatEsc(t.posts) + '/' + chStatEsc(t.goal) + '편 · ' + chStatEsc(t.routine) + '</span></div>'
     + '</div>'
-    + '<p class="chs-hint">네이버 블로그(blog.naver.com/carpe1717 · 여섯째)와 별개 채널 · 정부지원금·복지·학부모 혜택 총정리 · 구글 애드센스 수익화</p>'
+    + '<p class="chs-hint">네이버 블로그(blog.naver.com/super_carpediem · 여섯째)와 별개 채널 · 정부지원금·복지·학부모 혜택 총정리 · 구글 애드센스 수익화</p>'
     + '</div>';
 }
 
@@ -5425,7 +5503,7 @@ var CH_DETAIL_META = {
   swan:  { emoji:'🦢', name:'진심스완',   sub:'@mioswan_ · 블로그·인스타·클립·스레드' },
   bbang: { emoji:'🍯', name:'빵꿀잼',     sub:'@bbang_gguljaem · 유튜브·인스타·스레드' },
   note:  { emoji:'📈', name:'트렌드노트', sub:'@trend_note_kr · 유튜브·인스타·스레드' },
-  shukka:{ emoji:'🧁', name:'슈까',       sub:'@carpe1717 · 블로그(여섯째) · 티스토리·크몽(다섯째)' },
+  shukka:{ emoji:'🧁', name:'슈까',       sub:'@super_carpediem · 블로그(여섯째) · 티스토리·크몽(다섯째)' },
   ktea:  { emoji:'🎬', name:'K-막장',     sub:'K-Tea Stories · @k_tea_stories · 유튜브 쇼츠' },
   oegye: { emoji:'👽', name:'외계맘의 비학군지 생존기', sub:'@oegyemom · 유튜브·인스타(신규) · 다섯째 담당' }
 };
@@ -5491,7 +5569,7 @@ function chDetailInfo(id){
     var kk = CH_SNAP.shukka || {};
     var ksnap = chSnapDate('shukka');
     return [
-      ['네이버 블로그', (kk.name || '슈까의 맛집,여행 블로그') + ' · blog.naver.com/carpe1717'],
+      ['네이버 블로그', (kk.name || '슈까의 맛집,여행 블로그') + ' · blog.naver.com/super_carpediem'],
       ['크몽', 'kmong.com/@슈까 · 승인 완료 · 공개 10종 노출(승인 완료 확인: 12/23 18:49) · 전자책 1~10호'],
       ['담당', '네이버 블로그 여섯째 @no_6 · 티스토리·크몽 다섯째 @no_5'],
       ['공개 페이지', '누적 방문 ' + (kk.total || '—') + '명 · 이웃 ' + (kk.member || '—') + '명 · 전체 글 ' + (kk.posts || '—') + '편'
@@ -5518,7 +5596,7 @@ function chDetailInfo(id){
     ['인스타·스레드', '@trend_note_kr_'],
     ['주간 성과', '성과판에 트렌드노트 항목 없음 (주간 집계 연동 전)'],
     ['공개 페이지', '누적 조회 ' + (n.views || '—') + '회 · 영상 ' + (n.videos || '—') + '편 · 최근 7편 ' + (n.week7 || '—') + '회' + (snap ? ' (' + snap + ' 실측)' : '')],
-    ['최고 조회', n.top || '—'],
+    ['최신 영상', n.top || '—'],   /* 2027-01-01 15회차 — CH_SNAP.note.top은 최신 글(최고 조회 아님) */
     ['구독자', '비공개 (유튜브 공개 페이지에 표시되지 않음)']
   ];
 }
@@ -5539,6 +5617,8 @@ var BLOG_IDX = {
 var BI_HANDLE = { swan:'mioswan_', shukka:'carpe1717' };
 var BI_EMOJI  = { mioswan_:'🦢', carpe1717:'🧁' };
 var BI_DOT    = { mioswan_:'#8ed4b8', carpe1717:'#bfa9e3' };
+/* 2027-01-01 15회차 — 화면 표시 이름만 super_carpediem (시트·매핑 키는 carpe1717 그대로) */
+var BI_LABEL  = { carpe1717:'super_carpediem' };
 
 function biNum(v){
   var s = String(v == null ? '' : v).trim();
@@ -5875,7 +5955,7 @@ function biRowHTML(b){
   return '<div class="bidx-r" data-bi="' + chStatEsc(h) + '">'
     + '<div class="bidx-t"><span class="bidx-n"><i class="bidx-dot" style="background:' + chStatEsc(BI_DOT[h] || '#c9bce9') + '"></i><b>'
     + chStatEsc((BI_EMOJI[h] ? BI_EMOJI[h] + ' ' : '') + (b.name || h)) + '</b></span>'
-    + '<span class="bidx-s">@' + chStatEsc(h) + ' · 블로그</span>'
+    + '<span class="bidx-s">@' + chStatEsc(BI_LABEL[h] || h) + ' · 블로그</span>'
     + '<span class="bidx-v ' + cls + '">' + chStatEsc(b.verdict || '—') + '</span></div>'
     + '<span class="bidx-big">' + big + '</span>'
     + (cells ? '<div class="bidx-cells">' + cells + '</div>' : '')
@@ -8787,6 +8867,18 @@ function tamMealCard(r){
 function mealCardBadge(r){
   return tamMealCard(r) ? '<span class="tchip card" title="식사 카드 가맹점">💳 카드</span>' : '';
 }
+/* 2027-01-01 15회차 — 강남맛집 연동 블로그가 12/31 super_carpediem으로 바뀌어도
+   선정 당시 계정(mioswan_)으로 리뷰를 써야 하는 건(비고의 `선정 당시 계정 mioswan_` 문구): 제목 옆 노랑 칩 */
+function tamReviewAcct(r){
+  var m = String(r[8] == null ? '' : r[8]).match(/선정\s*당시\s*계정\s*(mioswan_|super_carpediem)/);
+  return m ? m[1] : '';
+}
+function tamReviewAcctBadge(r){
+  var a = tamReviewAcct(r);
+  if(!a) return '';
+  var due = tamDate(r[5]);
+  return '<span class="tchip racc" title="강남맛집 연동 블로그가 super_carpediem으로 바뀌어도 이 건은 선정 당시 계정 ' + esc(a) + '으로 리뷰 작성 필수(공식 FAQ 전언)' + (due ? (' · 마감 ' + esc(tamShort(due))) : '') + '">리뷰 계정 ' + esc(a) + '</span>';
+}
 var tamDoneOpen = {};   /* 리뷰완료 카드 상세 펼침 상태 — 번호 기준으로 기억해요 */
 var tamPhoneCopyT = 0;  /* ☎ 복사 후 '복사됨!' 표시를 되돌리는 타이머 */
 var tamMsgCopyT = 0;    /* 📋 문구 복사 후 버튼 색을 되돌리는 타이머 */
@@ -9221,6 +9313,7 @@ function tamRowHTML(r, i, forceOpen){
             : title)
     +     tamTitleBadges(r)
     +     mealCardBadge(r)
+    +     tamReviewAcctBadge(r)
     +   '</div>';
   var chb = tamChbAny(r) ? tamChbHTML(r, true) : '';   /* 채널 체크는 표시된 채널만 (2026-12-03 캡틴 요청 — 빈 ○ 줄 없애기) */
   var phone = tamPhone(r);
