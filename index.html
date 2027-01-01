@@ -4254,10 +4254,12 @@ function chCrossBlogDupHTML(g){
     + '<span class="dup-hint" title="' + esc(tip) + '">' + esc(hint) + '</span></div>'
     + d.hits.slice(0, 5).map(chBlog3CmpHTML).join('');
 }
-function chInstaNoLocCount(keys){
+/* 2027-01-02 16회차 — 위치 태그 없음 건수에 더해 연속 구간(최신 날짜부터 거꾸로, 그날 생략 릴스가 1건 이상인 날을 이어 셈)
+   · 12/28~1/1 이면 7건·5일 연속 → `위치 태그 없음 8건 · 12/28~ 7건·5일 연속` */
+function chInstaNoLocInfo(keys){
   var win = chTabRecentWindow();
-  if(!win) return 0;
-  var rows = UPLOAD.rows || [], n = 0;
+  if(!win) return { n:0, streak:null };
+  var rows = UPLOAD.rows || [], list = [], n = 0;
   for(var i = 0; i < rows.length; i++){
     var x = rows[i];
     if(!x.date || x.date < win.from || x.date > win.to) continue;
@@ -4265,10 +4267,28 @@ function chInstaNoLocCount(keys){
     /* 2026-12-30 13회차 — `위치 태그` 뒤 첫 절(다음 `·` 전)에서만 없음|미등록|생략을 봅니다
        (12/29 06:24 삼구랭면의 `위치 태그 삼구랭면 …(… location null …)` 오탐 제거) */
     var mm = String(x.memo || '').match(/위치\s*태그([^·]*)/);
-    if(mm && /(?:없음|미등록|생략)/.test(mm[1])) n++;
+    var none = !!(mm && /(?:없음|미등록|생략)/.test(mm[1]));
+    if(none) n++;
+    list.push({ date:x.date, at:String(x.at || ''), none:none });
   }
-  return n;
+  if(!n) return { n:0, streak:null };
+  var byDay = {}, lastD = '';
+  list.forEach(function(it){
+    if(!byDay[it.date]) byDay[it.date] = { total:0, none:0 };
+    byDay[it.date].total++; if(it.none) byDay[it.date].none++;
+    if(it.date > lastD) lastD = it.date;
+  });
+  function dayBefore(ds){ var dt = new Date(ds + 'T00:00:00Z'); dt.setUTCDate(dt.getUTCDate() - 1); return dt.toISOString().slice(0, 10); }
+  var cnt = 0, days = 0, start = lastD;
+  for(var cur = lastD; cur >= win.from; cur = dayBefore(cur)){
+    var b = byDay[cur];
+    if(!b || !b.none) break;
+    cnt += b.none; days++; start = cur;
+    if(cur === win.from) break;
+  }
+  return { n:n, streak:(days ? { from:start, to:lastD, cnt:cnt, days:days } : null) };
 }
+function chInstaNoLocCount(keys){ return chInstaNoLocInfo(keys).n; }
 function chIsInstaChan(c){ return !!(c && /인스타/.test(String(c.label || ''))); }
 /* 2026-12-27 10회차 공부 반영 — 같은 날 2편 업로드 `하루 2편` 회색 칩
    · 대상: 유튜브 쇼츠 채널(빵꿀잼·트렌드노트·K-막장·외계맘) — 인스타 릴스 2건/일은 정기 루틴이라 제외
@@ -4389,10 +4409,17 @@ function chChanMissItems(){
       });
     }
     if(k === '클립|@jinsim_swan'){
+      /* 2027-01-02 16회차 — 따옴표 없는 `신규 하스랑 화덕뷔페 10시간 전 10회` 형식도 이름을 뽑습니다
+         (기존 `신규 '궁서채 창동역점'` 따옴표 형식은 그대로 우선) */
       var cm = text.match(/신규\s*'([^']{1,40})'/);
-      if(cm){
-        var cn = chNameNorm(cm[1]), cl = clipDay['진심스완_클립'] || [], okC = false;
-        var ctoks = String(cm[1]).split(/\s+/).map(chNameNorm).filter(function(t){ return t.length >= 2; });
+      var cname = cm ? cm[1] : '';
+      if(!cname){
+        var cu = text.match(/신규\s+(?:EP\s*\d+\s*)?(.{1,40}?)(?=\s+(?:\d+\s*(?:분|시간|일)\s*전|어제|방금|\d{2}:\d{2}|\d+회))/);
+        if(cu) cname = cu[1].trim();
+      }
+      if(cname){
+        var cn = chNameNorm(cname), cl = clipDay['진심스완_클립'] || [], okC = false;
+        var ctoks = String(cname).split(/\s+/).map(chNameNorm).filter(function(t){ return t.length >= 2; });
         for(var c = 0; c < cl.length && !okC; c++){
           if(cn && cl[c].indexOf(cn) >= 0){ okC = true; break; }
           if(ctoks.length > 1){
@@ -4403,7 +4430,7 @@ function chChanMissItems(){
         }
         if(cn && !okC && !seen['nm:' + cn]){
           seen['nm:' + cn] = 1;
-          out.push({ g:mp.g, key:mp.key, md:latest.slice(5, 7) + '/' + latest.slice(8, 10), tm:'', id:'', name:cm[1] });
+          out.push({ g:mp.g, key:mp.key, md:latest.slice(5, 7) + '/' + latest.slice(8, 10), tm:'', id:'', name:cname });
         }
       }
     }
@@ -4489,16 +4516,20 @@ function chClipCheckHTML(g){
 function chReelRatioInfo(){
   var win = chTabRecentWindow();
   if(!win) return null;
-  var rows = UPLOAD.rows || [], hits = [];
+  var rows = UPLOAD.rows || [], hits = [], reels = [];
   for(var i = 0; i < rows.length; i++){
     var x = rows[i];
     if(!x.date || x.date < win.from || x.date > win.to || x.key !== '진심스완_인스타') continue;
     var memo = String(x.memo || '');
+    if(/릴스/.test(memo)) reels.push({ date:x.date, at:String(x.at || ''), memo:memo });
     if(/1\s*:\s*1\s*정방형/.test(memo) || /재생본\s*720×720/.test(memo) || /dimensions\s*1080×1080/.test(memo)){
       hits.push({ date:x.date, at:String(x.at || ''), name:chBlogCompanyName(memo) });
     }
   }
   if(!hits.length) return null;
+  /* 2027-01-02 16회차 — 최신 진심스완_인스타 릴스가 9:16(재생본 720×1280)으로 복귀했으면 경고 칩을 숨깁니다 */
+  reels.sort(function(a, b){ return String(b.date + ' ' + b.at) > String(a.date + ' ' + a.at) ? 1 : -1; });
+  if(reels.length && /재생본\s*720×1280/.test(reels[0].memo) && !/1\s*:\s*1\s*정방형/.test(reels[0].memo)) return null;
   hits.sort(function(a, b){ return String(b.date + ' ' + b.at) > String(a.date + ' ' + a.at) ? 1 : -1; });
   return { n:hits.length, hit:hits[0] };
 }
@@ -4586,9 +4617,16 @@ function channelGroupNotesHTML(g, list){
   if(insta.length){
     var over = false;
     insta.forEach(function(c){ var ti = chInstaTagInfo(uploadKey(g, c)); if(ti && ti.n > 5) over = true; });
-    var noloc = chInstaNoLocCount(insta.map(function(c){ return uploadKey(g, c); }));
+    var noloc = chInstaNoLocInfo(insta.map(function(c){ return uploadKey(g, c); }));
     if(over) out += '<div class="chg-note">해시태그 ≤5 · 위치 태그 1개 · 캡션 첫 줄 검색어</div>';
-    if(noloc > 0) out += '<div class="chg-note">위치 태그 없음 ' + noloc + '건 · 릴스에 장소 자막·위치 태그 추가</div>';
+    if(noloc.n > 0){
+      var ns = noloc.streak;
+      var nst = ns ? (' · ' + ns.from.slice(5).replace('-', '/') + '~ ' + ns.cnt + '건·' + ns.days + '일 연속') : '';
+      var ntip = '최근 7일 인스타 릴스 위치 태그 없음 ' + noloc.n + '건'
+        + (ns ? (' · ' + ns.from.slice(5).replace('-', '/') + '~' + ns.to.slice(5).replace('-', '/') + ' ' + ns.cnt + '건 연속(' + ns.days + '일 연속 생략)') : '')
+        + ' · 다음 릴스엔 위치 태그 추가';
+      out += '<div class="chg-note" title="' + esc(ntip) + '">위치 태그 없음 ' + noloc.n + '건' + esc(nst) + ' · 릴스에 장소 자막·위치 태그 추가</div>';
+    }
   }
   out += chChanMissHTML(g);
   out += chThreadLockNoteHTML(list);
@@ -4876,21 +4914,46 @@ function chTistoryGoogle(){
    · 채널지수 최신 `슈까_티스토리` 행이 있고 구글 site: 편수가 0(`chTistoryGoogle().web === '0'`)이거나
      글별지수에 `색인 소실`·`색인 회복 없음`이 있을 때만 슈까 그룹에 노랑 칩 `티스토리 구글 0편` + 힌트
    · `site: N편`(N≥1)으로 회복되면 자동으로 사라집니다 · 채널지수 행을 못 읽으면 비표시 */
+function chTistoryGoogleWebOf(p){
+  var s = String(p || ''), gseg = s, cut = s.search(/\s*·\s*(?=다음|네이버)/);
+  if(cut >= 0) gseg = s.slice(0, cut);
+  var wm = gseg.match(/site\s*[:：]?\s*(\d+)\s*(편|건)/);
+  return wm ? wm[1] : '';
+}
 function chTistoryGoogleZeroInfo(){
   var r = chIdxLatest('carpe1717.tistory.com', '슈까_티스토리');
   if(!r) return null;
   var gg = chTistoryGoogle(), pidx = String(r.pidx || '');
   var lost = /색인\s*소실|색인\s*회복\s*없음/.test(pidx);
   if(String(gg.web) !== '0' && !lost) return null;
-  return { web:String(gg.web), when:gg.when || '', lost:lost };
+  /* 2027-01-02 16회차 — 채널지수 `슈까_티스토리` 행을 최신부터 거꾸로 세어 구글 0편 연속 회차·일수(동적 계산) */
+  var rows = (typeof BLOG_IDX !== 'undefined' && BLOG_IDX && BLOG_IDX.rows) || [], tr = [];
+  for(var i = 0; i < rows.length; i++){
+    var x = rows[i];
+    if(!x || x.handle !== 'carpe1717.tistory.com' || x.name !== '슈까_티스토리') continue;
+    if(String(x.verdict || '') === '미확인' || !chIdxDate(x.at)) continue;
+    tr.push(x);
+  }
+  tr.sort(function(a, b){ return String(a.at) < String(b.at) ? -1 : 1; });
+  var runs = 0, dates = {}, from = '';
+  for(var j = tr.length - 1; j >= 0; j--){
+    var tx = String(tr[j].pidx || '');
+    var zero = chTistoryGoogleWebOf(tx) === '0' || /색인\s*소실|색인\s*회복\s*없음/.test(tx);
+    if(!zero) break;
+    runs++; dates[chIdxDate(tr[j].at)] = 1; from = chIdxDate(tr[j].at);
+  }
+  var days = Object.keys(dates).length;
+  return { web:String(gg.web), when:gg.when || '', lost:lost, runs:runs, days:days, from:from };
 }
 function chTistoryGoogleZeroHTML(g){
   if(!g || g.id !== 'shukka') return '';
   var d = chTistoryGoogleZeroInfo();
   if(!d) return '';
+  var st = d.runs ? (' · ' + d.runs + '회 연속' + (d.days ? ('·' + d.days + '일째') : '')) : '';
   var tip = '티스토리 구글 site: ' + d.web + '편' + (d.when ? (' (' + d.when + ' 기준)') : '') + (d.lost ? ' · 색인 소실' : '')
+    + (d.runs ? (' · ' + (d.from ? d.from.slice(5).replace('-', '/') + '부터 ' : '') + d.runs + '회 연속(' + d.days + '일째)') : '')
     + ' · 삭제·재발행 금지 · GSC URL 검사 → 색인 생성 요청 1회만 · 사이트맵·RSS 재제출 금지';
-  return '<div class="chg-dup"><span class="dup-warn" title="' + esc(tip) + '">티스토리 구글 ' + esc(d.web) + '편</span>'
+  return '<div class="chg-dup"><span class="dup-warn" title="' + esc(tip) + '">티스토리 구글 ' + esc(d.web) + '편' + esc(st) + '</span>'
     + '<span class="dup-hint" title="' + esc(tip) + '"> 삭제·재발행 금지 · GSC URL 검사만</span></div>';
 }
 /* 2026-12-25 8회차 공부 선반영 — 유튜브 자막 트랙 상태 칩
